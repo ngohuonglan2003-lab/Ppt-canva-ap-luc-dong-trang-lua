@@ -93,6 +93,24 @@ Nhân vật chính: **Gà Con** (bản tiếng Anh: **Little Chick**).
   - Video song ngữ Anh–Việt cho trẻ gốc Việt ở nước ngoài.
   - Video giúp bé chuyển hoạt động ("hết giờ xem rồi").
 
+## Số liệu YouTube Shorts (người dùng gửi, khoảng 29/11/2026, kênh @littlechickforbaby)
+| Video | Lượt xem | Thích | Sau |
+|---|---|---|---|
+| Let's Share! (bánh, EN) | 970 | 7 | 17 giờ |
+| I'm Sorry! (Ep15) | 904 | 6 | 3 giờ |
+| Gentle Hands (Ep14) | 867 | 4 | 4 giờ |
+| Me First! Taking Turns (Ep13) | 863 | 3 | 5 giờ |
+| Share the Ball (Ep12) | 342 | 1 | 7 giờ |
+| Noel (VI) | 96 | 0 | 9 giờ |
+| Christmas (EN) | 11 | 0 | 8 giờ |
+| Pitter Patter Rain (EN) | 2 | 0 | 13 giờ |
+
+**Kết luận:**
+- **Thắng:** truyện cư xử có XUNG ĐỘT giữa hai bạn rồi giải quyết. Tiêu đề mở bằng câu nói của bé ("I'm Sorry!", "Me First!", "Let's Share!").
+- **Thua đậm:** ru ngủ, lễ Tết, đếm số.
+- Share the Ball yếu hơn có thể vì trùng chủ đề với tập Chia bánh.
+- **Hướng tiếp:** mỗi tập 1 xung đột thật của trẻ 1–3 tuổi giữa Gà Con và bạn. Tiêu đề là câu bé hay nói. Hạn chế tập theo mùa và ru ngủ.
+
 ## Bộ màu và chữ (giữ cố định)
 | Thành phần | Màu |
 |---|---|
