@@ -105,6 +105,13 @@ Nhân vật chính: **Gà Con** (bản tiếng Anh: **Little Chick**).
 | Christmas (EN) | 11 | 0 | 8 giờ |
 | Pitter Patter Rain (EN) | 2 | 0 | 13 giờ |
 
+**Tỷ lệ xem trung bình (YouTube báo thấp hơn mức thường của kênh, mũi tên xuống):**
+- Taking Turns: 39,7%
+- I'm Sorry: 36,0%
+- Gentle Hands: 28,7%
+
+Video dài khoảng 41 giây, nghĩa là người xem rời đi sau khoảng 12–16 giây. 4 giây intro có logo cộng với câu mở chậm đang làm mất khán giả.
+
 **Kết luận:**
 - **Thắng:** truyện cư xử có XUNG ĐỘT giữa hai bạn rồi giải quyết. Tiêu đề mở bằng câu nói của bé ("I'm Sorry!", "Me First!", "Let's Share!").
 - **Thua đậm:** ru ngủ, lễ Tết, đếm số.
