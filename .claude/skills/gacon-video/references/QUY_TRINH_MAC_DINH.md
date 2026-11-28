@@ -1,5 +1,32 @@
 # QUY TRÌNH MẶC ĐỊNH – làm tập mới Little Chick (nhanh, đúng ngay lần đầu)
 
+## KHUÔN NGẮN – MẶC ĐỊNH TỪ TẬP 32
+Lý do: tỷ lệ xem trung bình của khuôn cũ chỉ 29–40%, người xem rời đi ở khoảng giây 12–16.
+
+**Cấu trúc video:**
+- **Không intro.** Giây 0 là xung đột luôn, có `bigWord` bật lên.
+- **7–9 câu**, dài **28–34 giây**.
+- Logo kênh thành huy hiệu "🐥 Little Chick" ở góc trái dưới.
+- Màn kết dài 2 giây.
+
+**Cách viết:**
+- `setupEpisode(LINES,{ep})` mặc định dùng khuôn ngắn. Muốn dùng khuôn cũ thì truyền `{short:false}`.
+- Câu đầu tiên là câu bé hay nói ("That's mine!", "Me first!"). Tiêu đề YouTube cũng mở bằng câu này.
+- Mỗi tập có một xung đột thật giữa Gà Con và bạn, rồi đến bài học, làm hòa, ăn mừng, bye.
+- Lời thoại không có "Hi! It's Little Chick!" ở đầu, chỉ có "See you soon!" ở cuối (tự thêm).
+
+**Vị trí chuẩn trong vùng an toàn:**
+- Gà Con `selChick(62,226,.5,...)`.
+- Vịt `duckStand(122,252,{s:1.5})`.
+- Ếch `frogAt(126,266,{},1.6)`.
+- Đạo cụ ở y ≤ 272, x ≤ 150.
+- Camera cy 224–250.
+
+**Bản xem trước** xuất ở 540×960 (rõ hơn, vẫn nhanh).
+- Mẫu tham khảo: `episodes/_template_body.js` (tập 32 That's Mine).
+- Tập 32–41: That's Mine, No Biting, I Want It NOW, Oops I Broke It, You Can't Play, Stop, My Special Teddy, I Lost the Race, Too Loud, Excuse Me.
+
+
 **Áp dụng cho mọi tập từ tập 22 trở đi. Chỉ làm tiếng Anh.**
 
 ## 0. Chuẩn bị (một lần mỗi phiên)

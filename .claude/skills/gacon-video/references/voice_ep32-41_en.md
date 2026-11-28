@@ -1,0 +1,19 @@
+# Voice script (English, one paragraph)
+
+Paste into ElevenLabs v3 as one generation (Stability: Creative/Natural, bright cheerful young female voice).
+
+```
+[playfully] That's mine! Give it back! [sweetly] Grabbing makes friends sad. [excited] Froggy, ask first! [sweetly] Can I play, please? [delighted] Yes! Let's trade! [cheerfully] Car for you, ball for me! [joyful] Vroom! Boing! So much fun! [cheerfully] Ask first, then play! Bye-bye! [happily] See you soon! [surprised] Ouch! Don't bite me! [sweetly] Duckie is very mad. [cheerfully] Teeth are for food! [excited] Use your words, Duckie! [playfully] I am mad! Grrr! [cheerfully] Let's stomp it out! [joyful] Stomp, stomp! All better! [cheerfully] No biting, use words! Bye-bye! [happily] See you soon! [playfully] Cookie! I want it now! [cheerfully] The cookies are still hot. [sweetly] Waiting is hard! [excited] Let's sing while we wait! [playfully] Tick tock, tick tock! [joyful] Ding! Cookies are ready! [delighted] Yummy! Waiting was worth it! [cheerfully] We can wait! Bye-bye! [happily] See you soon! [surprised] Oops! Teddy's ear fell off! [sweetly] It's Duckie's teddy. [curious] Should I hide it? [excited] No! Tell the truth! [sweetly] Duckie, I broke your teddy. I'm sorry. [happily] Thank you for telling me! [cheerfully] Let's fix it together! [joyful] All fixed! Hooray! [cheerfully] Always tell the truth! Bye-bye! [happily] See you soon! [playfully] No! You can't play! [sweetly] Froggy feels sad. [curious] Duckie, how would you feel? [sweetly] Being left out hurts. [excited] Come play with us, Froggy! [delighted] Thank you, friends! [joyful] Three friends, more fun! [cheerfully] Everyone can play! Bye-bye! [happily] See you soon! [surprised] Too tight! Stop! [sweetly] Duckie, I don't like that. [sweetly] Okay! I will stop. [cheerfully] When a friend says stop, we stop! [curious] Can I have a gentle hug? [delighted] Yes, please! [joyful] A soft, gentle hug! [cheerfully] Stop means stop! Bye-bye! [happily] See you soon! [playfully] No! Not my teddy! [sweetly] Teddy is extra special. [cheerfully] It's okay to keep special toys. [excited] Let's put Teddy away! [cheerfully] Here, Duckie! Play with the ball! [delighted] Thank you! [joyful] Sharing other toys is fun! [cheerfully] Keep it safe, share the rest! Bye-bye! [happily] See you soon! [excited] Ready, set, go! [delighted] Froggy wins! [playfully] No fair! I lost! [sweetly] Losing feels bad. [cheerfully] Say: good job, Froggy! [happily] Good job, Froggy! [excited] Let's race again! Go! [cheerfully] Win or lose, we have fun! Bye-bye! [happily] See you soon! [excited] Yaaay! Wheee! [surprised] Waaah! The baby woke up! [curious] Oops! Too loud. [sweetly] Inside, we use a quiet voice. [sweetly] Shh! Quiet voice, like this. [happily] The baby is sleeping again. [excited] Outside, we can be loud! Yay! [cheerfully] Quiet inside, loud outside! Bye-bye! [happily] See you soon! [surprised] Bump! Oh no, the tower! [sweetly] Little Chick did not look. [excited] Say: excuse me! [sweetly] Excuse me, Froggy. I'm sorry! [happily] That's okay! [cheerfully] Let's build it together! [joyful] One, two, three! All done! [cheerfully] Say excuse me! Bye-bye! [happily] See you soon!
+```
+
+Lines spoken by friends (optional: a second, higher voice):
+- That's Mine!: frog: "Can I play, please?"
+- No Biting!: duck: "I am mad! Grrr!"
+- I Want It NOW!: mom: "The cookies are still hot."
+- Oops, I Broke It!: duck: "Thank you for telling me!"
+- You Can't Play!: duck: "No! You can't play!"
+- You Can't Play!: frog: "Thank you, friends!"
+- Stop! I Don't Like That!: duck: "Okay! I will stop."
+- Stop! I Don't Like That!: duck: "Can I have a gentle hug?"
+- My Special Teddy: duck: "Thank you!"
+- Excuse Me!: frog: "That's okay!"

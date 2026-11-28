@@ -3,7 +3,7 @@
 (function(){const st=document.createElement('style');st.textContent=`#cap{top:236px!important;max-width:470px!important;font-size:46px!important;padding:14px 30px 8px!important;border-radius:34px!important}#logo{top:260px!important}#ep{top:450px!important}`;document.head.appendChild(st);})();
 if(typeof EP!=='undefined'&&EP.init)EP.init();  // tập mới: tính mốc thời gian từ LINES trước khi engine đọc EP
 // Gà Con engine: shared drawing, camera, intro, captions, render. Episode file must define EP before loading.
-const INTRO=EP.INTRO||4, MAIN=EP.MAIN, TOTAL=INTRO+MAIN, END=EP.END;
+const INTRO=EP.INTRO??4, MAIN=EP.MAIN, TOTAL=INTRO+MAIN, END=EP.END;
 
 const C={sky0:'#9EDCFF',sky1:'#E6F7FF',ground:'#7CCB5E',ground2:'#6BBE4E',grass:'#5DB548',body:'#FFCC33',wing:'#FFB81C',beak:'#FF8C2B',eye:'#2E2A3B',cheek:'#FF8FA8',
  apple:'#F2545B',leaf:'#3FAE5A',trunk:'#A86A3D',canopy:'#3FAE5A',canopy2:'#5CC46F',cloud:'#FFFFFF',ink:'#1D3557',num:'#FF8C2B',sun:'#FFD84D',ray:'#FFE58A',bird:'#45B6F0',bird2:'#FF8FA8'};
@@ -238,11 +238,12 @@ function renderAt(T,l){
   }
   logo.style.visibility='hidden'; ep.style.visibility='hidden';
   const t=T-INTRO;
-  fl.style.opacity=t<0.3?(1-t/0.3)*0.95:0;
+  fl.style.opacity=(INTRO>0&&t<0.3)?(1-t/0.3)*0.95:0;
   document.getElementById('svg').innerHTML=main(t);
   const [txt,sc]=capAt(t);
   cap.style.visibility=sc>0.01?'visible':'hidden'; cap.textContent=txt; cap.style.transform=`translateX(-50%) scale(${sc})`;
   const eo=clamp((t-END)/0.5);
+  {const bd=document.getElementById('badge'); if(bd) bd.style.opacity=1-eo;}
   end.style.opacity=eo; end.style.visibility=eo>0?'visible':'hidden';
   if(eo>0){document.getElementById('endName').textContent=LANG[lang].name;document.getElementById('endSub').textContent=LANG[lang].sub;
     const w=-(100+25*Math.sin((t-35)*2*Math.PI*2));
@@ -290,15 +291,16 @@ function mix(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const
 // LINES: [[tag, text, speaker?], ...]  speaker: 'chick'(mặc định)|'duck'|'frog'|'mom'|'owl'|'baby'
 // Thời lượng mỗi câu tự tính theo số chữ (đủ chỗ cho giọng đọc vui, không bị đè câu sau).
 function wordCount(text){return text.replace(/ /g,' ').split(/\s+/).filter(Boolean).reduce((n,w)=>n+w.split('-').filter(Boolean).length,0);}
-function buildLines(lines,start=1.2){
+function buildLines(lines,start=1.2,gap=0.4){
   let t=start; const caps=[],at=[],spk=[],tags=[];
-  for(const [tag,text,who] of lines){const w=wordCount(text); const d=Math.min(5.0,Math.max(2.4,1.2+0.44*w)); caps.push([+t.toFixed(2),+(t+d).toFixed(2),text]); at.push(+t.toFixed(2)); spk.push(who||'chick'); tags.push(tag); t+=d+0.4;}
+  for(const [tag,text,who] of lines){const w=wordCount(text); const d=Math.min(5.0,Math.max(2.4,1.2+0.44*w)); caps.push([+t.toFixed(2),+(t+d).toFixed(2),text]); at.push(+t.toFixed(2)); spk.push(who||'chick'); tags.push(tag); t+=d+gap;}
   return {caps,at,spk,tags,endAt:+t.toFixed(2)};
 }
 // Khởi tạo EP từ LINES. Gọi: const B=setupEpisode(LINES,{ep:'Bye-Bye, Mommy!', sub:'See you next time!'});
 function setupEpisode(lines,o={}){
-  const B=buildLines(lines);
-  EP.SHIFT=EP.SHIFT??26; EP.INTRO=4; EP.END=+(B.endAt+0.4).toFixed(2); EP.MAIN=+(B.endAt+3.2).toFixed(2);
+  const short=o.short!==false; // KHUÔN MỚI mặc định: không intro, vào thẳng xung đột, huy hiệu góc
+  const B=short?buildLines(lines,0.25,0.3):buildLines(lines);
+  EP.SHIFT=EP.SHIFT??26; EP.INTRO=short?0:4; EP.BADGE=short; EP.END=+(B.endAt+0.1).toFixed(2); EP.MAIN=+(B.endAt+(short?2.4:3.2)).toFixed(2);
   EP.LANG={en:{caps:B.caps,name:'Little Chick',sub:o.sub||'See you next time!',ep:o.ep||''}};
   EP.LINES=lines; EP.B=B; return B;
 }
@@ -344,3 +346,16 @@ function toyCar(x,y,rot=0,sc=1,c='#45B6F0'){return `<g transform="translate(${x}
 function teddy(x,y,s=1){return `<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-7" cy="-13" r="4" fill="#A86A3D"/><circle cx="7" cy="-13" r="4" fill="#A86A3D"/><ellipse cx="0" cy="5" rx="10" ry="8" fill="#A86A3D"/><circle cx="0" cy="-7" r="9" fill="#B97A48"/><ellipse cx="0" cy="-4" rx="4.5" ry="3.4" fill="#E8C9A0"/><circle cx="0" cy="-5" r="1.4" fill="#2E2A3B"/><circle cx="-3.5" cy="-9" r="1.3" fill="#2E2A3B"/><circle cx="3.5" cy="-9" r="1.3" fill="#2E2A3B"/></g>`;}
 function speech(x,y,text,sub,t,t0){if(t<t0)return '';const sc=popScale(t,t0);return `<g transform="translate(${x} ${y}) scale(${sc})"><rect x="-44" y="-20" width="88" height="${sub?38:28}" rx="12" fill="#fff" stroke="#FFCC33" stroke-width="2.5"/><path d="M-8 ${sub?18:8} l6 10 l6 -10 Z" fill="#fff"/><text y="-1" text-anchor="middle" font-family="'Baloo 2'" font-weight="800" font-size="15" fill="#E63946">${text}</text>${sub?`<text y="13" text-anchor="middle" font-family="'Baloo 2'" font-weight="700" font-size="8" fill="#59637F">${sub}</text>`:''}</g>`;}
 function partyNotes(x,y,t){let s='';for(let k=0;k<3;k++){const ph=((t*0.7+k/3)%1); s+=`<text x="${x+Math.sin(t*2+k)*10+k*8}" y="${y-ph*40}" font-size="${10+(k%2)*3}" fill="${['#F2545B','#45B6F0','#9B6CE0'][k]}" opacity="${Math.sin(Math.PI*ph)}">${k%2?'♪':'♫'}</text>`;}return s;}
+
+// Huy hiệu kênh nhỏ ở góc (khuôn không intro). Vùng an toàn: trái, ngay trên dải tên kênh.
+(function(){ if(typeof EP==='undefined'||!EP.BADGE)return; const st=document.getElementById('stage'); if(!st)return;
+  const b=document.createElement('div'); b.id='badge'; b.style.cssText='position:absolute;left:24px;top:872px;padding:8px 18px 4px;border-radius:999px;background:rgba(255,255,255,.88);color:#1D3557;font-weight:800;font-size:30px;box-shadow:0 4px 0 rgba(29,53,87,.18);z-index:5';
+  b.textContent='🐥 Little Chick'; st.appendChild(b);})();
+
+/* ---------- KHUÔN NGẮN (tập 32+): bối cảnh & nhân vật đặt sẵn đúng vùng an toàn ---------- */
+// Vị trí chuẩn: Gà Con (62,226,.5) · Vịt (122,252,s1.5) · Ếch frogAt(126,266) · đạo cụ y ≤ 272, x ≤ 150
+function frogAt(x,y,o={},s=1.6){return `<g transform="translate(${x} ${y}) scale(${s}) translate(${-x} ${-y})">${frog(x,y,o)}</g>`;}
+function roomBg(wall='#FFF1DC',floor='#E8C9A0'){return `<rect x="-40" y="-40" width="260" height="440" fill="${wall}"/><rect x="-40" y="258" width="260" height="180" fill="${floor}"/><rect x="-40" y="256" width="260" height="4" fill="${mix(floor,'#000000',0.1)}"/><rect x="22" y="112" width="48" height="52" rx="4" fill="#9EDCFF" stroke="#fff" stroke-width="5"/><circle cx="56" cy="128" r="6" fill="#FFD84D"/>`;}
+function timerProp(x,y,t,ring){const sh=ring?Math.sin(t*50)*6:0; return `<g transform="translate(${x} ${y}) rotate(${sh})"><circle r="10" fill="#F2545B"/><circle r="7.5" fill="#fff"/><path d="M0 0 L0 -5 M0 0 L4 0" stroke="${C.ink}" stroke-width="1.4" stroke-linecap="round" transform="rotate(${t*90})"/><rect x="-3" y="-14" width="6" height="4" rx="1.5" fill="#F2545B"/></g>`;}
+function crib(x,y){return `<g transform="translate(${x} ${y})"><rect x="-26" y="-22" width="52" height="24" rx="4" fill="#fff" stroke="#C9C3E8" stroke-width="2"/>${[-18,-9,0,9,18].map(d=>`<rect x="${d-1}" y="-22" width="2" height="24" fill="#C9C3E8"/>`).join('')}<rect x="-28" y="0" width="56" height="5" rx="2" fill="#9B6CE0"/></g>`;}
+function stdMouth(B,t,who){return mouthFor(B,t,who);}

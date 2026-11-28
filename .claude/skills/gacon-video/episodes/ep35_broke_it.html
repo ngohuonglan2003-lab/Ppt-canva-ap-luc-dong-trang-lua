@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap">
+<style>
+html,body{margin:0;padding:0;background:#000}
+#stage{position:relative;width:720px;height:1280px;overflow:hidden;font-family:'Baloo 2',sans-serif}
+#svg{position:absolute;inset:0;width:720px;height:1280px}
+#cap{position:absolute;left:50%;top:64px;transform-origin:50% 50%;background:#fff;color:#1D3557;border-radius:44px;padding:18px 40px 10px;font-weight:800;font-size:62px;line-height:1.08;text-align:center;width:max-content;max-width:600px;box-shadow:0 8px 0 rgba(29,53,87,.18)}
+#cap::after{content:"";position:absolute;left:30%;bottom:-26px;border:16px solid transparent;border-top:20px solid #fff}
+#logo{position:absolute;left:0;right:0;top:190px;text-align:center;font-weight:800;font-size:150px;line-height:1;color:#FFCC33;white-space:nowrap}
+#logo span{display:inline-block;transform-origin:50% 90%;text-shadow:0 7px 0 #1D3557,5px 0 0 #1D3557,-5px 0 0 #1D3557,0 -5px 0 #1D3557,4px 4px 0 #1D3557,-4px 4px 0 #1D3557,4px -4px 0 #1D3557,-4px -4px 0 #1D3557}
+#ep{position:absolute;left:50%;top:385px;transform-origin:50% 50%;background:#F2545B;color:#fff;border-radius:40px;padding:14px 38px 6px;font-weight:800;font-size:60px;white-space:nowrap;box-shadow:0 7px 0 #B8323A}
+#flash{position:absolute;inset:0;background:#fff;pointer-events:none}
+#end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#9EDCFF;color:#1D3557;text-align:center}
+#end .n{font-size:120px;font-weight:800;line-height:1}
+#end .s{font-size:64px;font-weight:700;color:#fff;text-shadow:0 4px 0 #1D3557,3px 0 0 #1D3557,-3px 0 0 #1D3557,0 -3px 0 #1D3557}
+</style></head>
+<body><div id="stage"><svg id="svg" viewBox="0 0 180 320"></svg><div id="logo"></div><div id="ep"></div><div id="cap"></div><div id="end"><svg id="endsvg" viewBox="-80 -90 160 170" width="360" height="380"></svg><div class="n" id="endName"></div><div class="s" id="endSub"></div></div><div id="flash"></div></div>
+<script>
+// Tập 35 · Oops, I Broke It! (nói thật)
+const EP={};
+const LINES=[['surprised',"Oops! Teddy's ear fell off!"],['sweetly',"It's Duckie's teddy."],['curious','Should I hide it?'],['excited','No! Tell the truth!'],['sweetly',"Duckie, I broke your teddy. I'm sorry."],['happily','Thank you for telling me!','duck'],['cheerfully',"Let's fix it together!"],['joyful','All fixed! Hooray!'],['cheerfully','Always tell the truth! Bye-bye!']];
+let B;
+EP.init=function(){B=setupEpisode(LINES,{ep:'Oops, I Broke It!'});
+ EP.SHOTS=shotsAt(B,[[-1,1.4,80,232,1.48,80,232],[2,1.55,64,226,1.62,64,224],[3,1.15,90,238,1.2,90,238],[5,1.5,118,244,1.58,118,242],[6,1.3,92,238,1.36,92,238],[8,1.1,92,238,1.15,92,238]]);
+ const A=B.at; EP.SFX=[[0.3,'crack',.6],[0.35,'boing',.3],[A[2],'rustle',.3],[A[3],'ting2093',.35],[A[6]+0.4,'pop',.4],[A[7],'ting2637',.35],[A[7],'applause',1]];};
+function teddyEar(x,y,s,earOff,fixed){let g=teddy(x,y,s); if(earOff&&!fixed) g=g.replace(`<circle cx="7" cy="-13" r="4" fill="#A86A3D"/>`,''); if(fixed) g+=`<g transform="translate(${x+7*s} ${y-13*s}) rotate(30)"><rect x="-5" y="-2" width="10" height="4" rx="2" fill="#FF8FA8"/></g>`; return g;}
+EP.main=function(t){const A=B.at,on=i=>lineOn(B,t,i); let w=meadow(t);
+ const off=t>0.3, fixed=t>A[7]; let tx=86, ty=254;
+ if(t>A[4]){tx=lerp(86,104,eOut(prog(t,A[4],A[4]+0.6)));}
+ w+=duckStand(t<A[4]-0.3?170:lerp(170,128,eOut(prog(t,A[4]-0.3,A[4]+0.3))),252,{s:1.5,eyes:'happy',flap:(t>A[7]?(Math.sin(t*12)+1)/2:0),quack:mouthFor(B,t,'duck')});
+ w+=teddyEar(tx,ty,1.6,off,fixed);
+ if(t>0.3&&t<A[6]){const u=prog(t,0.3,0.8); w+=`<circle cx="${tx+12+u*6}" cy="${ty-20+u*30}" r="5" fill="#A86A3D"/>`;}
+ let ce='wow',cwl=0,cwr=0,cj=0,rot=0;
+ if(t>1.2)ce='sad'; if(on(2)){ce='open';rot=Math.sin(t*3)*8;} if(on(3))ce='happy'; if(on(4))ce='sad'; if(t>A[5])ce='happy';
+ if(on(6)){cwr=-60+20*Math.sin(t*10);}
+ if(on(7)){cj=8*Math.abs(Math.sin(t*Math.PI*1.6));cwl=110;cwr=-110;}
+ if(t>A[8])cwr=waveWR(t,A[8]);
+ w+=selChick(56,226,.48,{rot,jump:cj,wl:cwl,wr:cwr,eyes:ce,mouth:mouthFor(B,t,'chick')},t);
+ if(on(2))w+=fxQ(56,178,t,A[2]+0.1); if(on(3))w+=fxBulb(56,178,t,A[3]);
+ if(t>A[5])w+=fxHearts(96,212,t,A[5]); if(on(7))w+=fxSparkle(104,240,t,A[7],34); w+=wind(t);
+ return `<g transform="${cam(t)}">${w}</g>`+bigWord('OOPS!',t,0.2,A[1]-0.1,118,'#F2545B')+bigWord('TRUTH!',t,A[3]+0.1,A[4]-0.1,118,'#3FAE5A')+bigWord('FIXED!',t,A[7],A[8]-0.1,118,'#45B6F0')+confetti(t,A[7],3);};
+
+</script>
+<script src="engine.js"></script></body></html>

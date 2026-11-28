@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap">
+<style>
+html,body{margin:0;padding:0;background:#000}
+#stage{position:relative;width:720px;height:1280px;overflow:hidden;font-family:'Baloo 2',sans-serif}
+#svg{position:absolute;inset:0;width:720px;height:1280px}
+#cap{position:absolute;left:50%;top:64px;transform-origin:50% 50%;background:#fff;color:#1D3557;border-radius:44px;padding:18px 40px 10px;font-weight:800;font-size:62px;line-height:1.08;text-align:center;width:max-content;max-width:600px;box-shadow:0 8px 0 rgba(29,53,87,.18)}
+#cap::after{content:"";position:absolute;left:30%;bottom:-26px;border:16px solid transparent;border-top:20px solid #fff}
+#logo{position:absolute;left:0;right:0;top:190px;text-align:center;font-weight:800;font-size:150px;line-height:1;color:#FFCC33;white-space:nowrap}
+#logo span{display:inline-block;transform-origin:50% 90%;text-shadow:0 7px 0 #1D3557,5px 0 0 #1D3557,-5px 0 0 #1D3557,0 -5px 0 #1D3557,4px 4px 0 #1D3557,-4px 4px 0 #1D3557,4px -4px 0 #1D3557,-4px -4px 0 #1D3557}
+#ep{position:absolute;left:50%;top:385px;transform-origin:50% 50%;background:#F2545B;color:#fff;border-radius:40px;padding:14px 38px 6px;font-weight:800;font-size:60px;white-space:nowrap;box-shadow:0 7px 0 #B8323A}
+#flash{position:absolute;inset:0;background:#fff;pointer-events:none}
+#end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#9EDCFF;color:#1D3557;text-align:center}
+#end .n{font-size:120px;font-weight:800;line-height:1}
+#end .s{font-size:64px;font-weight:700;color:#fff;text-shadow:0 4px 0 #1D3557,3px 0 0 #1D3557,-3px 0 0 #1D3557,0 -3px 0 #1D3557}
+</style></head>
+<body><div id="stage"><svg id="svg" viewBox="0 0 180 320"></svg><div id="logo"></div><div id="ep"></div><div id="cap"></div><div id="end"><svg id="endsvg" viewBox="-80 -90 160 170" width="360" height="380"></svg><div class="n" id="endName"></div><div class="s" id="endSub"></div></div><div id="flash"></div></div>
+<script>
+// Tập 33 · No Biting!
+const EP={};
+const LINES=[['surprised',"Ouch! Don't bite me!"],['sweetly','Duckie is very mad.'],['cheerfully','Teeth are for food!'],['excited','Use your words, Duckie!'],['playfully','I am mad! Grrr!','duck'],['cheerfully',"Let's stomp it out!"],['joyful','Stomp, stomp! All better!'],['cheerfully','No biting, use words! Bye-bye!']];
+let B;
+EP.init=function(){B=setupEpisode(LINES,{ep:'No Biting!'});
+ EP.SHOTS=shotsAt(B,[[-1,1.35,92,236,1.42,92,236],[1,1.55,118,244,1.62,118,242],[2,1.15,92,238,1.2,92,238],[4,1.55,118,244,1.62,118,242],[5,1.05,92,238,1.1,92,238]]);
+ const A=B.at; EP.SFX=[[0.1,'whoosh',.4],[0.35,'thud',.4],[0.4,'boing',.3],[A[2]+0.4,'munch',.6],[A[4],'boing',.2],...[0,1,2,3].map(k=>[A[6]+k*0.5,'thud',.45]),[A[6],'applause',1]];};
+EP.main=function(t){const A=B.at,on=i=>lineOn(B,t,i); let w=meadow(t);
+ let dx=t<A[0]+0.9?lerp(122,100,Math.sin(Math.PI*prog(t,0,0.9))):122, de='sad', dq=mouthFor(B,t,'duck'), df=0, dj=0;
+ if(on(0)&&t<0.9)dq=Math.max(dq,0.9);
+ if(on(2)&&t>A[2]+0.4){dq=Math.abs(Math.sin(t*12));de='happy';}
+ if(t>A[3])de='happy'; if(on(4)){de='sad';df=Math.abs(Math.sin(t*10));}
+ let ce='wow',cwl=0,cwr=0,cj=0,rot=0;
+ if(t>0.9)ce='open'; if(t>A[2])ce='happy'; if(on(0)){rot=-8;cwr=50;}
+ const st=(on(5)||on(6))?Math.abs(Math.sin(t*Math.PI*2)):0; cj=8*st; dj=8*Math.abs(Math.sin(t*Math.PI*2+1))*(on(5)||on(6)?1:0);
+ if(t>A[7])cwr=waveWR(t,A[7]);
+ w+=selChick(62,226,.5,{rot,jump:cj,wl:cwl,wr:cwr,eyes:ce,mouth:mouthFor(B,t,'chick')},t);
+ w+=duckStand(dx,252-dj,{s:1.5,flap:df||(t>A[7]?(Math.sin(t*12)+1)/2:0),eyes:de,quack:dq});
+ if(on(2)){const bite=t>A[2]+0.4; w+=`<g transform="translate(${dx-26} 236)"><circle r="8" fill="#F2545B"/>${bite?'<circle cx="-6" cy="-2" r="4" fill="#BFE7FA"/>':''}<path d="M0 -8 q2 -5 4 -6" stroke="#6B3F24" stroke-width="1.5" fill="none"/></g>`;}
+ if(on(1)||on(4))w+=fxSteam(122,214,t);
+ if(on(0))w+=`<path d="M86 218 l5 -5 m0 5 l-5 -5" stroke="#F2545B" stroke-width="2"/>`;
+ if(t>A[6])w+=fxHearts(92,210,t,A[6]); w+=wind(t);
+ return `<g transform="${cam(t)}">${w}</g>`+bigWord('OUCH!',t,0.15,A[1]-0.1,118,'#F2545B')+bigWord('TEETH = FOOD',t,A[2],A[3]-0.1,118,'#FF8C2B')+bigWord('STOMP!',t,A[5]+0.2,A[7]-0.1,118,'#9B6CE0')+confetti(t,A[6],3);};
+
+</script>
+<script src="engine.js"></script></body></html>
