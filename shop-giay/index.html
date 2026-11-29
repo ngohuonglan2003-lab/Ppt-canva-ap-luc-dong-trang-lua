@@ -99,6 +99,7 @@ section{padding:34px 0 10px}
 .card .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .brand{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
 .price{display:inline-block;align-self:flex-start;background:var(--pink);color:#fff;font-family:var(--display);font-weight:800;font-size:19px;border-radius:999px;padding:3px 16px;transform:rotate(-3deg);box-shadow:0 6px 14px rgba(242,69,122,.3)}
+.tag[data-t="Hot"]{background:var(--pink)}
 .tag{flex:none;background:var(--espresso);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:3px 10px}
 .photo{position:relative;aspect-ratio:1/1;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.6);border:4px solid #fff;cursor:zoom-in;max-width:100%}
 .photo img{width:100%;height:100%;object-fit:cover}
@@ -319,8 +320,9 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
           <select class="sel" id="size" aria-label="Lọc theo size"><option value="">Mọi size</option></select>
           <select class="sel" id="sort" aria-label="Sắp xếp">
             <option value="new">Mới nhất</option>
-            <option value="asc">Giá thấp → cao</option>
-            <option value="desc">Giá cao → thấp</option>
+            <option value="hot">Bán chạy (Hot)</option>
+            <option value="asc">Giá rẻ → đắt</option>
+            <option value="desc">Giá đắt → rẻ</option>
             <option value="name">Tên A → Z</option>
             <option value="brand">Theo hãng</option>
           </select>
@@ -426,7 +428,8 @@ function driveUrl(u){
 }
 function normalize(p){
   const imgs = (p.imgs || (p.img ? [p.img] : [])).map(driveUrl).filter(Boolean);
-  return Object.assign({}, p, { imgs, img: imgs[0] || '', sizes: (p.sizes||[]).map(Number).filter(n=>n>0) });
+  const sizes = (p.sizes||[]).map(Number).filter(n=>n>0);
+  return Object.assign({}, p, { imgs, img: imgs[0] || '', sizes, tag: p.tag || (sizes.length && sizes.length <= 2 ? 'Sắp hết' : '') });
 }
 function parseCSV(t){
   const rows=[]; let row=[], f='', q=false;
@@ -483,7 +486,7 @@ $('#q').oninput = e => { st.q = e.target.value.trim(); render(); };
 $('#reset').onclick = () => { Object.assign(st,{brand:'',size:'',q:''}); $('#size').value=''; $('#q').value=''; renderBrands(); render(); };
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
 function list(){
-  const by = { new:(a,b)=>(!a.img - !b.img)||(b.added||'').localeCompare(a.added||''), asc:(a,b)=>a.price-b.price, desc:(a,b)=>b.price-a.price,
+  const by = { new:(a,b)=>(!a.img - !b.img)||(b.added||'').localeCompare(a.added||''), asc:(a,b)=>a.price-b.price, hot:(a,b)=>((b.tag==='Hot')-(a.tag==='Hot'))||(b.added||'').localeCompare(a.added||''), desc:(a,b)=>b.price-a.price,
     name:(a,b)=>a.name.localeCompare(b.name,'vi'), brand:(a,b)=>a.brand.localeCompare(b.brand,'vi')||a.price-b.price }[st.sort];
   return P.filter(p => (!st.brand || p.brand===st.brand) && (!st.size || p.sizes.includes(+st.size)) && (!st.q || norm(p.name+' '+p.brand).includes(norm(st.q)))).sort(by);
 }
@@ -517,7 +520,7 @@ function render(){
   $('#grid').innerHTML = L.length ? L.map(p => {
     const sz = pick[p.id], l = sz && lineOf(p.id, sz), inCart = cart.some(i=>i.id===p.id);
     return `<article class="card ${inCart?'inCart':''}" style="background:${tint(p.brand)}" data-id="${esc(p.id)}">
-      <div class="top"><span class="brand">${esc(p.brand)}</span>${p.tag?`<span class="tag">${esc(p.tag)}</span>`:''}</div>
+      <div class="top"><span class="brand">${esc(p.brand)}</span>${p.tag?`<span class="tag" data-t="${esc(p.tag)}">${esc(p.tag)}</span>`:''}</div>
       <h3>${esc(p.name)}</h3>
       <span class="price">${vnd(p.price)}</span>
       <div class="photo" data-zoom role="button" aria-label="Xem ảnh chi tiết ${esc(p.name)}">${imgOr(p)}${p.imgs.length>1?`<span class="nphoto"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 7"/></svg>${p.imgs.length} ảnh</span>`:''}</div>
@@ -574,7 +577,7 @@ function openProduct(p){
       ${imgs.length>1?`<div class="thumbs" id="thumbs">${imgs.map((u,i)=>`<button class="${i?'':'on'}" data-t="${i}" aria-label="Ảnh ${i+1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}`
     : `<div class="photo" style="cursor:default">${imgOr(p)}</div>`;
   openSheet(head(esc(p.name)) + gal + `<div class="pinfo">
-      <div class="row2"><span class="price">${vnd(p.price)}</span><span class="brand">${esc(p.brand)}</span>${p.tag?`<span class="tag">${esc(p.tag)}</span>`:''}</div>
+      <div class="row2"><span class="price">${vnd(p.price)}</span><span class="brand">${esc(p.brand)}</span>${p.tag?`<span class="tag" data-t="${esc(p.tag)}">${esc(p.tag)}</span>`:''}</div>
       ${p.desc?`<p class="desc">${esc(p.desc)}</p>`:''}
       <div class="sz-lbl" id="pzl">${pick[p.id] ? 'Size đã chọn: '+pick[p.id] : 'Chọn size'}</div>
       <div class="sizes" id="psz">${p.sizes.map(s=>`<button class="sz ${s===pick[p.id]?'on':''}" data-sz="${s}">${s}</button>`).join('')}</div>

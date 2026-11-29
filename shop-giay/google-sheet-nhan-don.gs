@@ -276,7 +276,40 @@ function guiMotDon_(row) {
   }
 }
 
+/* ---------------- Nhãn Hot tự động ----------------
+ * Đếm số đôi đã bán từng mẫu trong 30 ngày (tab Đơn hàng, bỏ dòng MẪU/THỬ),
+ * 5 mẫu bán nhiều nhất (từ 2 đôi) được ghi nhãn "Hot" trong Sheet "Kho giày".
+ * Mẫu hết Hot sẽ về "Sắp hết" (nếu còn 1-2 size) hoặc để trống. Không đụng nhãn "Mới", "Sale".
+ * Chạy mỗi giờ cùng lúc cập nhật trạng thái giao hàng. */
+var KHO_GIAY_ID = '1QqG1nJ4uhhmGLW5oNXd3A4Yu8Z3kk_YIwZZSksHPU_s';
+function capNhatHot() {
+  var v = sheet_().getDataRange().getValues(), dem = {}, tu = Date.now() - 30 * 864e5;
+  for (var i = 1; i < v.length; i++) {
+    var r = v[i], ten = String(r[COT.hoTen - 1]);
+    if (/MẪU|THỬ|test/i.test(ten + String(r[0]))) continue;
+    var t = r[0] instanceof Date ? r[0].getTime() : Date.now();
+    if (t < tu) continue;
+    String(r[COT.sanPham - 1]).split('\n').forEach(function (dong) {
+      var m = dong.match(/^(.+?)\s*\|.*SL\s*(\d+)/); if (m) dem[m[1].trim()] = (dem[m[1].trim()] || 0) + (+m[2]);
+    });
+  }
+  var hot = Object.keys(dem).filter(function (k) { return dem[k] >= 2; }).sort(function (a, b) { return dem[b] - dem[a]; }).slice(0, 5);
+  var kho = SpreadsheetApp.openById(KHO_GIAY_ID).getSheetByName('Kho giày');
+  var d = kho.getDataRange().getValues(), H = d[0].map(String);
+  var cTen = H.indexOf('Tên mẫu'), cSize = H.indexOf('Size'), cNhan = H.findIndex(function (h) { return h.indexOf('Nhãn') === 0; });
+  if (cTen < 0 || cNhan < 0) return;
+  for (var j = 1; j < d.length; j++) {
+    var ten2 = String(d[j][cTen]).trim(), nhan = String(d[j][cNhan]), moi = nhan;
+    var soSize = (String(d[j][cSize]).match(/\d{2}/g) || []).length, range = String(d[j][cSize]).match(/(\d{2})\s*-\s*(\d{2})/);
+    if (range) soSize = +range[2] - +range[1] + 1;
+    if (hot.indexOf(ten2) >= 0) { if (nhan === '' || nhan === 'Sắp hết' || nhan === 'Hot') moi = 'Hot'; }
+    else if (nhan === 'Hot') moi = soSize <= 2 ? 'Sắp hết' : '';
+    if (moi !== nhan) kho.getRange(j + 1, cNhan + 1).setValue(moi);
+  }
+}
+
 function capNhatTrangThai() {
+  try { capNhatHot(); } catch (e) { Logger.log('Hot: ' + e.message); }
   if (!token_()) return;
   var sh = sheet_(), v = sh.getDataRange().getValues();
   for (var i = 1; i < v.length; i++) {
