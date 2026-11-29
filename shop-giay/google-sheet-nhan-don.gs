@@ -96,7 +96,7 @@ function doPost(e) {
     sh.getRange(r, COT.duyet).insertCheckboxes();
     sh.getRange(r, COT.hinhThuc).insertCheckboxes();
     if (p.pay === 'Đã cọc') sh.getRange(r, COT.hinhThuc).setValue(true);
-    sh.getRange(r, COT.coc).setFormula('=IF(L' + r + ',30000*D' + r + ',0)');   // tick Đã cọc → cọc 30K × số đôi
+    sh.getRange(r, COT.coc).setFormula('=IF(L' + r + ';30000*D' + r + ';0)');   // tick Đã cọc → cọc 30K × số đôi (Sheet tiếng Việt dùng dấu ;)
     sh.getRange(r, COT.thuCod).setFormula('=O' + r + '-P' + r);                // Thu COD = Tổng − Cọc
     sh.setRowHeight(r, 110);
   } finally { lock.releaseLock(); }
