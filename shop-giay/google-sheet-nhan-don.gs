@@ -56,6 +56,7 @@ function maShop_() { return PropertiesService.getScriptProperties().getProperty(
 
 /* ---------------- Nhận đơn từ web ---------------- */
 function doPost(e) {
+  if (!e || !e.parameter) return ContentService.createTextOutput('Hàm này chỉ chạy khi khách gửi đơn từ web, không bấm Chạy tay.');
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     var p = e.parameter, items = [];
@@ -95,7 +96,22 @@ function doPost(e) {
     sh.getRange(r, COT.duyet).insertCheckboxes();
     sh.setRowHeight(r, 110);
   } finally { lock.releaseLock(); }
-  return ContentService.createTextOutput('ok');
+  return trangCamOn_(e.parameter);
+}
+
+/* Trang "Đặt hàng thành công" hiện cho khách sau khi gửi đơn, có nút quay lại shop */
+function trangCamOn_(p) {
+  var back = String(p.back || '');
+  if (!/^https:\/\/[^\s"'<>]+$/.test(back)) return ContentService.createTextOutput('ok');
+  var h = function (x) { return String(x || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var html = '<div style="font-family:system-ui,-apple-system,sans-serif;max-width:520px;margin:0 auto;padding:28px 16px;text-align:center;color:#3b1f1a">'
+    + '<div style="font-size:64px">✅</div>'
+    + '<h1 style="font-size:26px;margin:8px 0">Đặt hàng thành công!</h1>'
+    + '<p style="font-size:17px;line-height:1.5">Cảm ơn <b>' + h(p.name) + '</b>. Shop đã nhận đơn và sẽ liên hệ số <b>' + h(p.phone) + '</b>.</p>'
+    + '<p style="font-size:15px;color:#7a5b55;line-height:1.5">Khi có mã vận đơn Giao Hàng Tiết Kiệm, bạn tra cứu trên web shop bằng số điện thoại, hoặc tìm trong app GHTK.</p>'
+    + '<a href="' + h(back + '#da-dat') + '" target="_top" style="display:block;margin-top:22px;background:#f2457a;color:#fff;text-decoration:none;font-weight:800;font-size:20px;padding:16px;border-radius:999px">Quay lại cửa hàng</a>'
+    + '</div>';
+  return HtmlService.createHtmlOutput(html).setTitle('Đặt hàng thành công').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
 /* ---------------- Khách tra cứu mã vận đơn bằng SĐT ---------------- */

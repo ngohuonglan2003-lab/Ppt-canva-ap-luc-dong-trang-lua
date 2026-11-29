@@ -702,29 +702,42 @@ function submit(f, t){
   const lines = cart.map(i => { const p = byId(i.id); return `- ${p.name} (${p.brand}) | size ${i.size} | SL ${i.qty} | ${vnd(p.price*i.qty)}`; });
   const text = `🛒 ĐƠN ĐẶT GIÀY\n👤 ${name}\n📞 ${phone}\n🏠 ${address}\n${note ? '📝 '+note+'\n' : ''}\n${lines.join('\n')}\n\nTiền giày: ${vnd(t.sub)}\nShip COD GHTK: ${vnd(t.ship)}\nTổng: ${vnd(t.total)}\n` +
     (coc ? `✅ Đã chuyển cọc: ${vnd(t.dep)} (ND: COC ${phone.replace(/\D/g,'')})\nTrả shipper: ${vnd(t.cod)}` : `💬 Nhờ shop tư vấn trước khi cọc`);
-  if (S.orderEndpoint){
-    const items = cart.map(i => { const p = byId(i.id); return { name:p.name, brand:p.brand, size:i.size, qty:i.qty, price:p.price, img: p.file ? S.imageBase + p.file : (/^https?:/.test(p.img) ? p.img : (p.img && !p.img.startsWith('data:') ? (S.imageBase || location.href.replace(/[^/]*$/,'')) + p.img : '')) }; });
-    const body = new URLSearchParams({ name, phone, address, province, district, ward, street, note, pay: coc?'Đã cọc':'Tư vấn', items: JSON.stringify(items), subtotal:t.sub, ship:t.ship, total:t.total, deposit: coc?t.dep:0, cod: coc?t.cod:t.total });
-    sendForm(S.orderEndpoint, body);
-    sentBody = body; sentAt = Date.now();
-  }
   const orders = store.get('orders_v1', []);
   orders.unshift({ time: new Date().toISOString(), phone, items: lines.join('\n'), total: t.total, status: coc ? 'Chờ shop xác nhận cọc' : 'Chờ shop tư vấn' });
   store.set('orders_v1', orders.slice(0,30));
   copyText(text);
+  if (S.orderEndpoint){
+    const items = cart.map(i => { const p = byId(i.id); return { name:p.name, brand:p.brand, size:i.size, qty:i.qty, price:p.price, img: p.file ? S.imageBase + p.file : (/^https?:/.test(p.img) ? p.img : (p.img && !p.img.startsWith('data:') ? (S.imageBase || location.href.replace(/[^/]*$/,'')) + p.img : '')) }; });
+    const back = location.href.split('#')[0];
+    const body = new URLSearchParams({ name, phone, address, province, district, ward, street, note, pay: coc?'Đã cọc':'Tư vấn', items: JSON.stringify(items), subtotal:t.sub, ship:t.ship, total:t.total, deposit: coc?t.dep:0, cod: coc?t.cod:t.total, back });
+    store.set('pending_v1', { name, phone, coc, text, at: Date.now() });
+    cart = []; store.set('cart_v2', cart);
+    // Gửi đơn bằng form thường (chuyển trang) — cách chắc chắn nhất với Google Apps Script.
+    // Trang của Google hiện "Đặt hàng thành công" và nút quay lại shop (#da-dat).
+    const fm = document.createElement('form');
+    fm.method = 'POST'; fm.action = S.orderEndpoint; fm.target = '_self'; fm.acceptCharset = 'UTF-8'; fm.style.display = 'none';
+    for (const [k, v] of body){ const inp = document.createElement('input'); inp.type = 'hidden'; inp.name = k; inp.value = v; fm.appendChild(inp); }
+    document.body.appendChild(fm);
+    $('#coBtn').textContent = 'Đang gửi đơn…'; $('#coBtn').disabled = true;
+    fm.submit();
+    return;
+  }
   cart = []; store.set('cart_v2', cart); syncCart();
+  showDone({ name, phone, coc, text, confirmed: false });
+}
+function showDone(o){
+  const { name, phone, coc, text } = o;
   openSheet(head('Đặt hàng xong') + `<div class="done">
     <div class="ok"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <p style="font-family:var(--display);font-weight:800;font-size:24px;margin:0">Cảm ơn ${esc(name)}!</p>
-    <p style="color:var(--ink2)">${S.orderEndpoint ? '' : 'Đơn đã được copy sẵn, bạn gửi cho shop qua Zalo/Messenger' + (coc ? ' kèm ảnh chụp chuyển khoản' : '') + '.'}
+    ${o.confirmed ? `<div class="note ok" style="margin:10px 0">✅ Shop đã nhận đơn của bạn.</div>` : ''}
+    <p style="color:var(--ink2)">${o.confirmed ? '' : 'Đơn đã được copy sẵn, bạn gửi cho shop qua Zalo/Messenger' + (coc ? ' kèm ảnh chụp chuyển khoản' : '') + '. '}
       Shop kiểm tra ${coc ? 'tiền cọc' : 'thông tin'} rồi gửi hàng qua Giao Hàng Tiết Kiệm. Có mã vận đơn, bạn tra cứu ngay trên web bằng số điện thoại <b>${esc(phone)}</b>, hoặc mở app GHTK tìm theo số điện thoại.</p>
-    ${S.orderEndpoint ? `<div class="note" id="sendStatus" style="margin-bottom:12px">⏳ Đang gửi đơn tới shop…</div>` : ''}
     <pre>${esc(text)}</pre>
     <div class="btns"><button class="btn soft" id="cpy">Copy đơn</button>
-    ${zaloLink?`<a class="btn" style="background:#0068ff" href="${esc(zaloLink)}" target="_blank" rel="noopener">Gửi qua Zalo</a>`:''}
-    ${msgLink?`<a class="btn" style="background:#a033ff" href="${esc(msgLink)}" target="_blank" rel="noopener">Gửi qua Messenger</a>`:''}</div></div>`, 'done');
+    ${zaloLink?`<a class="btn" style="background:#0068ff" href="${esc(zaloLink)}" target="_blank" rel="noopener">Nhắn shop qua Zalo</a>`:''}
+    ${msgLink?`<a class="btn" style="background:#a033ff" href="${esc(msgLink)}" target="_blank" rel="noopener">Nhắn shop qua Messenger</a>`:''}</div></div>`, 'done');
   $('#cpy').onclick = () => copyText(text).then(()=>toast('Đã copy đơn hàng'));
-  if (S.orderEndpoint) verifySend(phone);
 }
 
 /* ---------- orders ---------- */
@@ -758,6 +771,11 @@ $('#openOrders').onclick = () => openOrders('mine');
 function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),1800); }
 
 applyCatalog(store.get('catalog_v1', null) || window.PRODUCTS);
+if (location.hash === '#da-dat'){
+  const pd = store.get('pending_v1', null);
+  try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+  if (pd){ store.set('pending_v1', null); showDone(Object.assign({}, pd, { confirmed: true })); }
+}
 if (S.productSheet){
   fetch(S.productSheet, {cache:'no-store'}).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => {
     const list = fromSheet(t);
