@@ -205,6 +205,12 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .lookup{display:flex;gap:8px;margin:10px 0 16px}
 .lookup input{flex:1;min-width:0;border:2px solid var(--line);border-radius:999px;padding:0 18px;height:50px;font-size:16px;outline:none}
 .lookup button{border:0;background:var(--espresso);color:#fff;border-radius:999px;padding:0 20px;font-weight:700}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f small.hint{color:var(--ink2);font-weight:500;font-size:13px}
+.label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;background:var(--mint);border-radius:14px;padding:10px 12px}
+.label b{font-size:17px;letter-spacing:.02em;color:var(--espresso)}
+.label a{color:var(--pink);font-weight:700}
+@media (max-width:420px){.f2{grid-template-columns:1fr}}
 .gal{position:relative;margin:0 calc(-1 * var(--gutR)) 0 calc(-1 * var(--gut))}
 .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:10px;padding:0 var(--gutR) 0 var(--gut)}
 .slides::-webkit-scrollbar{display:none}
@@ -323,7 +329,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
         <div class="steps">
           <div class="step"><div class="n">01</div><h4>Chọn giày & size</h4><p>Bấm size ngay trên thẻ giày rồi bấm Thêm. Chưa chắc size thì nhắn shop tư vấn.</p></div>
           <div class="step"><div class="n">02</div><h4>Điền thông tin, cọc</h4><p>Họ tên, số điện thoại, địa chỉ. Quét QR chuyển cọc 30K/đôi để giữ hàng.</p></div>
-          <div class="step"><div class="n">03</div><h4>Nhận hàng, trả COD</h4><p>Shop gửi GHTK. Bạn trả phần còn lại cho shipper khi nhận giày.</p></div>
+          <div class="step"><div class="n">03</div><h4>Nhận hàng, trả COD</h4><p>Shop gửi Giao Hàng Tiết Kiệm. Tra mã vận đơn trên web bằng số điện thoại, nhận giày rồi trả phần còn lại cho shipper.</p></div>
         </div>
         <div class="policy">
           <div><b>30K ship đồng giá</b><span>GHTK toàn quốc, lấy bao nhiêu đôi cũng 30K</span></div>
@@ -343,7 +349,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
     <div class="fcols">
       <div><h5>Đơn hàng</h5>
         <button class="lnk" data-orders="mine">Đơn của tôi</button>
-        <button class="lnk" data-orders="lookup">Tra cứu đơn bằng số điện thoại</button>
+        <button class="lnk" data-orders="lookup">Tra cứu mã vận đơn bằng số điện thoại</button>
       </div>
       <div><h5>Chuyển cọc</h5><p id="fbank"></p></div>
       <div><h5>Vận chuyển</h5><p>Ship COD GHTK toàn quốc 30.000đ đồng giá.<br>Cọc giữ hàng 30.000đ/đôi.</p></div>
@@ -394,7 +400,7 @@ let soc = '';
 if (zaloLink) soc += `<a href="${esc(zaloLink)}" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0068ff"/><path d="M7 8h7l-7 8h7" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>Nhắn Zalo</a>`;
 if (msgLink) soc += `<a href="${esc(msgLink)}" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="#a033ff"><path d="M12 2C6.5 2 2 6.1 2 11.2c0 2.9 1.4 5.5 3.7 7.2V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.5 0 10-4.1 10-9.2S17.5 2 12 2z"/></svg>Messenger</a>`;
 if (S.contact.phone) soc += `<a href="tel:${esc(S.contact.phone)}">Gọi ${esc(S.contact.phone)}</a>`;
-soc += `<button type="button" data-orders="lookup">Tra cứu đơn</button>`;
+soc += `<button type="button" data-orders="lookup">Tra cứu mã vận đơn</button>`;
 $('#socials').innerHTML = soc;
 
 /* ---------- filters ---------- */
@@ -596,7 +602,12 @@ function openCheckout(){
   openSheet(head('Thông tin nhận hàng') + `<form id="co" novalidate>
     <div class="f"><label for="cn">Họ và tên *</label><input id="cn" name="hoten" autocomplete="name" value="${esc(c.name)}" placeholder="Nguyễn Văn A"></div>
     <div class="f"><label for="cp">Số điện thoại *</label><input id="cp" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(c.phone)}" placeholder="09xx xxx xxx"></div>
-    <div class="f"><label for="ca">Địa chỉ nhận hàng *</label><textarea id="ca" name="address" rows="3" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành">${esc(c.address)}</textarea></div>
+    <div class="f"><label for="cpv">Tỉnh / Thành phố *</label><input id="cpv" name="province" list="provinces" autocomplete="address-level1" value="${esc(c.province||'')}" placeholder="Gõ để chọn, vd Hà Nội"><datalist id="provinces"><option value="Hà Nội"><option value="TP. Hồ Chí Minh"><option value="Hải Phòng"><option value="Đà Nẵng"><option value="Cần Thơ"><option value="Huế"><option value="An Giang"><option value="Bắc Ninh"><option value="Cà Mau"><option value="Cao Bằng"><option value="Đắk Lắk"><option value="Điện Biên"><option value="Đồng Nai"><option value="Đồng Tháp"><option value="Gia Lai"><option value="Hà Tĩnh"><option value="Hưng Yên"><option value="Khánh Hòa"><option value="Lai Châu"><option value="Lâm Đồng"><option value="Lạng Sơn"><option value="Lào Cai"><option value="Nghệ An"><option value="Ninh Bình"><option value="Phú Thọ"><option value="Quảng Ngãi"><option value="Quảng Ninh"><option value="Quảng Trị"><option value="Sơn La"><option value="Tây Ninh"><option value="Thái Nguyên"><option value="Thanh Hóa"><option value="Tuyên Quang"><option value="Vĩnh Long"></datalist></div>
+    <div class="f2">
+      <div class="f"><label for="cwd">Phường / Xã *</label><input id="cwd" name="ward" autocomplete="address-level3" value="${esc(c.ward||'')}" placeholder="vd Phường Bến Thành"></div>
+      <div class="f"><label for="cdt">Quận / Huyện <small class="hint">(cũ, nếu nhớ)</small></label><input id="cdt" name="district" autocomplete="address-level2" value="${esc(c.district||'')}" placeholder="vd Quận 1"></div>
+    </div>
+    <div class="f"><label for="ca">Số nhà, tên đường, thôn/xóm *</label><input id="ca" name="street" autocomplete="address-line1" value="${esc(c.street||'')}" placeholder="vd 12 Lê Lợi"></div>
     <div class="f"><label for="cno">Ghi chú</label><input id="cno" name="note" value="${esc(c.note)}" placeholder="Gọi trước khi giao, đổi size nếu không vừa..."></div>
     <div class="opts">
       <label class="opt on"><input type="radio" name="pay" value="coc" checked><span><b>Chuyển cọc ${vnd(t.dep)} giữ hàng</b><small>30K/đôi, còn lại ${vnd(t.cod)} trả shipper</small></span></label>
@@ -611,6 +622,7 @@ function openCheckout(){
   const f = $('#co');
   const ref = () => 'COC ' + (f.phone.value.replace(/\D/g,'') || 'SDT');
   const draw = () => {
+    if (!f.isConnected) return;
     const coc = f.pay.value === 'coc';
     sheet.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.querySelector('input').checked));
     $('#coBtn').textContent = coc ? 'Tôi đã chuyển cọc · Gửi đơn' : 'Gửi đơn · nhờ shop tư vấn';
@@ -636,30 +648,35 @@ function copyText(t){
 }
 
 function submit(f, t){
-  const name = f.hoten.value.trim(), phone = f.phone.value.replace(/[\s.]/g,''), address = f.address.value.trim(), note = f.note.value.trim(), err = $('#cerr');
+  const name = f.hoten.value.trim(), phone = f.phone.value.replace(/[\s.]/g,''), note = f.note.value.trim(), err = $('#cerr');
+  const province = f.province.value.trim(), ward = f.ward.value.trim(), district = f.district.value.trim(), street = f.street.value.trim();
+  const address = [street, ward, district, province].filter(Boolean).join(', ');
   if (name.length < 2){ err.textContent = 'Bạn nhập họ tên giúp shop nhé'; return f.hoten.focus(); }
   if (!/^(0|\+84)\d{9}$/.test(phone)){ err.textContent = 'Số điện thoại cần 10 số, bắt đầu bằng 0'; return f.phone.focus(); }
-  if (address.length < 10){ err.textContent = 'Địa chỉ cần đủ số nhà, phường/xã, quận/huyện, tỉnh'; return f.address.focus(); }
+  if (province.length < 2){ err.textContent = 'Bạn chọn tỉnh/thành phố nhé'; return f.province.focus(); }
+  if (ward.length < 2){ err.textContent = 'Bạn nhập phường/xã nhé'; return f.ward.focus(); }
+  if (street.length < 2){ err.textContent = 'Bạn nhập số nhà, tên đường nhé'; return f.street.focus(); }
   err.textContent = '';
-  store.set('cust_v1', {name, phone, address, note});
-  const code = 'DH' + Date.now().toString(36).toUpperCase().slice(-6), coc = f.pay.value === 'coc';
+  store.set('cust_v1', {name, phone, province, ward, district, street, note});
+  const coc = f.pay.value === 'coc';
   const lines = cart.map(i => { const p = byId(i.id); return `- ${p.name} (${p.brand}) | size ${i.size} | SL ${i.qty} | ${vnd(p.price*i.qty)}`; });
-  const text = `🛒 ĐƠN HÀNG ${code}\n👤 ${name}\n📞 ${phone}\n🏠 ${address}\n${note ? '📝 '+note+'\n' : ''}\n${lines.join('\n')}\n\nTiền giày: ${vnd(t.sub)}\nShip COD GHTK: ${vnd(t.ship)}\nTổng: ${vnd(t.total)}\n` +
+  const text = `🛒 ĐƠN ĐẶT GIÀY\n👤 ${name}\n📞 ${phone}\n🏠 ${address}\n${note ? '📝 '+note+'\n' : ''}\n${lines.join('\n')}\n\nTiền giày: ${vnd(t.sub)}\nShip COD GHTK: ${vnd(t.ship)}\nTổng: ${vnd(t.total)}\n` +
     (coc ? `✅ Đã chuyển cọc: ${vnd(t.dep)} (ND: COC ${phone.replace(/\D/g,'')})\nTrả shipper: ${vnd(t.cod)}` : `💬 Nhờ shop tư vấn trước khi cọc`);
   if (S.orderEndpoint){
     const items = cart.map(i => { const p = byId(i.id); return { name:p.name, brand:p.brand, size:i.size, qty:i.qty, price:p.price, img: p.file ? S.imageBase + p.file : (/^https?:/.test(p.img) ? p.img : (p.img && !p.img.startsWith('data:') ? (S.imageBase || location.href.replace(/[^/]*$/,'')) + p.img : '')) }; });
-    const body = new URLSearchParams({ code, name, phone, address, note, pay: coc?'Đã cọc':'Tư vấn', items: JSON.stringify(items), subtotal:t.sub, ship:t.ship, total:t.total, deposit: coc?t.dep:0, cod: coc?t.cod:t.total });
+    const body = new URLSearchParams({ name, phone, address, province, district, ward, street, note, pay: coc?'Đã cọc':'Tư vấn', items: JSON.stringify(items), subtotal:t.sub, ship:t.ship, total:t.total, deposit: coc?t.dep:0, cod: coc?t.cod:t.total });
     try{ fetch(S.orderEndpoint, { method:'POST', mode:'no-cors', body }).catch(()=>{}); }catch(e){}
   }
   const orders = store.get('orders_v1', []);
-  orders.unshift({ code, time: new Date().toISOString(), phone, items: lines.join('\n'), total: t.total, status: coc ? 'Chờ shop xác nhận cọc' : 'Chờ shop tư vấn' });
+  orders.unshift({ time: new Date().toISOString(), phone, items: lines.join('\n'), total: t.total, status: coc ? 'Chờ shop xác nhận cọc' : 'Chờ shop tư vấn' });
   store.set('orders_v1', orders.slice(0,30));
   copyText(text);
   cart = []; store.set('cart_v2', cart); syncCart();
   openSheet(head('Đặt hàng xong') + `<div class="done">
     <div class="ok"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-    <p style="font-family:var(--display);font-weight:800;font-size:24px;margin:0">Mã đơn ${code}</p>
-    <p style="color:var(--ink2)">${S.orderEndpoint ? 'Shop đã nhận đơn, sẽ gọi xác nhận qua số của bạn.' : 'Đơn đã được copy sẵn. Gửi cho shop qua Zalo/Messenger'}${coc ? ' kèm ảnh chụp chuyển khoản' : ''}.</p>
+    <p style="font-family:var(--display);font-weight:800;font-size:24px;margin:0">Cảm ơn ${esc(name)}!</p>
+    <p style="color:var(--ink2)">${S.orderEndpoint ? 'Shop đã nhận đơn.' : 'Đơn đã được copy sẵn, bạn gửi cho shop qua Zalo/Messenger' + (coc ? ' kèm ảnh chụp chuyển khoản' : '') + '.'}
+      Shop kiểm tra ${coc ? 'tiền cọc' : 'thông tin'} rồi gửi hàng qua Giao Hàng Tiết Kiệm. Có mã vận đơn, bạn tra cứu ngay trên web bằng số điện thoại <b>${esc(phone)}</b>, hoặc mở app GHTK tìm theo số điện thoại.</p>
     <pre>${esc(text)}</pre>
     <div class="btns"><button class="btn soft" id="cpy">Copy đơn</button>
     ${zaloLink?`<a class="btn" style="background:#0068ff" href="${esc(zaloLink)}" target="_blank" rel="noopener">Gửi qua Zalo</a>`:''}
@@ -668,20 +685,24 @@ function submit(f, t){
 }
 
 /* ---------- orders ---------- */
+const trackUrl = l => 'https://i.ghtk.vn/' + encodeURIComponent(l);
 function ordersHtml(arr){
-  return arr.length ? arr.map(o => `<div class="ordcard"><div class="h"><span>${esc(o.code)}</span><span class="st">${esc(o.status||'Mới')}</span></div>
-    <p>${esc(new Date(o.time).toLocaleString('vi-VN'))} · ${vnd(o.total||0)}\n${esc(o.items||'')}</p></div>`).join('') : `<p style="color:var(--ink2)">Chưa có đơn nào.</p>`;
+  return arr.length ? arr.map(o => `<div class="ordcard"><div class="h"><span>Đặt ${esc(new Date(o.time).toLocaleDateString('vi-VN'))}</span><span class="st">${esc(o.status||'Chờ shop kiểm tra')}</span></div>
+    <p>${o.total ? vnd(o.total) + '\n' : ''}${esc(o.items||'')}</p>
+    ${o.label ? `<div class="label"><span>Mã vận đơn GHTK</span><b>${esc(o.label)}</b><button type="button" class="cp" data-copy="${esc(o.label)}">Copy</button><a href="${esc(trackUrl(o.label))}" target="_blank" rel="noopener">Xem hành trình →</a></div>` : ''}
+  </div>`).join('') : `<p style="color:var(--ink2)">Chưa tìm thấy đơn nào với số này.</p>`;
 }
 function openOrders(mode){
   const mine = store.get('orders_v1', []);
-  openSheet(head(mode==='lookup' ? 'Tra cứu đơn' : 'Đơn của tôi') +
-    `<form class="lookup" id="lk"><input id="lkp" type="tel" inputmode="tel" placeholder="Số điện thoại đặt hàng" aria-label="Số điện thoại" value="${esc(store.get('cust_v1',{}).phone||'')}"><button>Tra cứu</button></form>
+  openSheet(head(mode==='lookup' ? 'Tra cứu mã vận đơn' : 'Đơn của tôi') +
+    `<p style="color:var(--ink2);margin:0">Nhập số điện thoại đặt hàng để lấy mã vận đơn Giao Hàng Tiết Kiệm. Bạn cũng có thể tải app GHTK và tra theo số điện thoại.</p>
+     <form class="lookup" id="lk"><input id="lkp" type="tel" inputmode="tel" placeholder="Số điện thoại đặt hàng" aria-label="Số điện thoại" value="${esc(store.get('cust_v1',{}).phone||'')}"><button>Tra cứu</button></form>
      <div id="lkr">${mode==='lookup' ? '' : ordersHtml(mine)}</div>`, 'orders');
   $('#lk').onsubmit = async e => {
     e.preventDefault();
     const ph = $('#lkp').value.replace(/\D/g,''); if (ph.length < 9){ $('#lkr').innerHTML = `<p class="err">Nhập đủ số điện thoại nhé</p>`; return; }
     const local = mine.filter(o => (o.phone||'').replace(/\D/g,'').endsWith(ph.slice(-9)));
-    if (!S.orderEndpoint){ $('#lkr').innerHTML = ordersHtml(local) + `<p class="note">Đây là các đơn đặt trên máy này. Muốn biết tình trạng mới nhất, nhắn shop kèm mã đơn nhé.</p>`; return; }
+    if (!S.orderEndpoint){ $('#lkr').innerHTML = ordersHtml(local) + `<p class="note">Đây là các đơn đặt trên máy này. Shop chưa bật tra cứu mã vận đơn, bạn nhắn shop hoặc tra trên app GHTK bằng số điện thoại nhé.</p>`; return; }
     $('#lkr').innerHTML = `<p style="color:var(--ink2)">Đang tra cứu…</p>`;
     try{
       const r = await fetch(S.orderEndpoint + '?phone=' + encodeURIComponent(ph)); const data = await r.json();

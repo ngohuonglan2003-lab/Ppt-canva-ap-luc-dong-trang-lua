@@ -1,63 +1,244 @@
 /**
- * Nhận đơn hàng từ web vào Google Sheet "Đơn hàng - Xả Giày Giá Rẻ", mỗi đôi 1 dòng, có ảnh giày.
- * CÀI ĐẶT (làm 1 lần, ~3 phút):
- * 1. Mở Google Sheet → Tiện ích mở rộng → Apps Script → xoá hết code cũ → dán toàn bộ file này → bấm Lưu.
- * 2. Bấm Triển khai → Tùy chọn triển khai mới → bánh răng chọn "Ứng dụng web"
- *    - Thực thi với tư cách: Tôi      - Người có quyền truy cập: Bất kỳ ai
- *    → Triển khai → Cấp quyền (chọn tài khoản → Nâng cao → Đi tới... → Cho phép).
- * 3. Copy "URL ứng dụng web" (dạng https://script.google.com/macros/s/.../exec)
- *    → dán vào orderEndpoint trong products.js.
+ * SỔ ĐƠN HÀNG + TỰ ĐỘNG GỬI ĐƠN SANG GIAO HÀNG TIẾT KIỆM (GHTK)
+ * ------------------------------------------------------------------
+ * Luồng làm việc:
+ *   1. Khách đặt trên web → đơn tự vào tab "Đơn hàng" (mỗi đơn 1 dòng, có ảnh giày).
+ *   2. Bạn kiểm tra tiền cọc → tick ô "Duyệt" ở dòng đó.
+ *   3. Script tự gửi đơn sang GHTK → điền "Mã vận đơn GHTK", phí ship, trạng thái.
+ *   4. Mỗi giờ script tự cập nhật trạng thái giao hàng.
+ *   5. Khách vào web → "Tra cứu mã vận đơn" bằng SĐT → thấy mã vận đơn + link xem hành trình.
+ *
+ * CÀI ĐẶT (làm 1 lần):
+ *   A. Mở Google Sheet "Đơn hàng" → Tiện ích mở rộng → Apps Script → xoá code cũ → dán file này → Lưu.
+ *   B. Sửa phần DIA_CHI_LAY_HANG bên dưới (địa chỉ shop để GHTK đến lấy hàng) → Lưu.
+ *   C. Quay lại Sheet, tải lại trang → menu "🚚 GHTK" xuất hiện:
+ *        - "1. Nhập token GHTK"  (lấy ở khachhang.giaohangtietkiem.vn → Cài đặt/Thông tin cửa hàng → API Token)
+ *        - "2. Kiểm tra kết nối GHTK"
+ *        - "3. Bật tự động (tick Duyệt là gửi đơn)"
+ *   D. Triển khai → Tùy chọn triển khai mới → Ứng dụng web
+ *        Thực thi với tư cách: Tôi · Người có quyền truy cập: Bất kỳ ai → Triển khai
+ *      Copy URL dạng https://script.google.com/macros/s/.../exec → dán vào orderEndpoint trong products.js
+ *
+ * Token GHTK được cất trong "Thuộc tính tập lệnh" (không nằm trong code, không ai xem được qua web).
  */
+
+// ====== SỬA PHẦN NÀY ======
+var DIA_CHI_LAY_HANG = {
+  pick_name: 'Xả Giày Giá Rẻ',         // tên người gửi
+  pick_tel: '',                         // SĐT shop, vd 0912345678
+  pick_address: '',                     // số nhà, tên đường
+  pick_province: '',                    // tỉnh/thành, vd TP. Hồ Chí Minh
+  pick_district: '',                    // quận/huyện (nếu GHTK của bạn còn yêu cầu)
+  pick_ward: ''                         // phường/xã
+};
+var CAN_NANG_MOI_DOI_KG = 0.8;          // cân nặng ước tính 1 đôi kèm hộp
+var GHTK_HOST = 'https://services.giaohangtietkiem.vn';
+// ==========================
+
+var TEN_TAB = 'Đơn hàng';
+var COT = { thoiGian:1, anh:2, sanPham:3, soDoi:4, hoTen:5, sdt:6, tinh:7, huyen:8, xa:9, diaChi:10, ghiChu:11,
+  hinhThuc:12, tienGiay:13, ship:14, tong:15, coc:16, thuCod:17, duyet:18, maVanDon:19, phiGhtk:20, trangThai:21, heThong:22, maNoiBo:23 };
+var SO_COT = 23;
+
+function sheet_() { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TEN_TAB); }
+function token_() { return PropertiesService.getScriptProperties().getProperty('GHTK_TOKEN') || ''; }
+
+/* ---------------- Nhận đơn từ web ---------------- */
 function doPost(e) {
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sh = ss.getSheetByName('Đơn hàng') || ss.getSheets()[0];
     var p = e.parameter, items = [];
-    try { items = JSON.parse(p.items || '[]'); } catch (err) { items = [{ name: p.items }]; }
-    if (!items.length) items = [{ name: '(trống)' }];
-    var now = new Date();
-    items.forEach(function (it, i) {
-      var first = i === 0;
-      var img = it.img ? '=IMAGE("' + String(it.img).replace(/"/g, '') + '")' : '';
-      sh.appendRow([
-        now, p.code, img, it.name || '', it.brand || '', it.size || '', it.qty || '',
-        p.name, "'" + p.phone, p.address, p.note, p.pay,
-        first ? +p.subtotal : '', first ? +p.ship : '', first ? +p.total : '',
-        first ? +p.deposit : '', first ? +p.cod : '', first ? 'Mới' : ''
-      ]);
-      sh.setRowHeight(sh.getLastRow(), 120);
-    });
+    try { items = JSON.parse(p.items || '[]'); } catch (err) { items = []; }
+    var moTa = items.map(function (it) { return it.name + ' | size ' + it.size + ' | SL ' + it.qty; }).join('\n');
+    var soDoi = items.reduce(function (s, it) { return s + (+it.qty || 0); }, 0);
+    var anh = (items[0] && items[0].img) ? '=IMAGE("' + String(items[0].img).replace(/"/g, '') + '")' : '';
+    var row = [];
+    row[COT.thoiGian - 1] = new Date();
+    row[COT.anh - 1] = anh;
+    row[COT.sanPham - 1] = moTa;
+    row[COT.soDoi - 1] = soDoi;
+    row[COT.hoTen - 1] = p.name;
+    row[COT.sdt - 1] = "'" + p.phone;
+    row[COT.tinh - 1] = p.province || '';
+    row[COT.huyen - 1] = p.district || '';
+    row[COT.xa - 1] = p.ward || '';
+    row[COT.diaChi - 1] = p.street || p.address || '';
+    row[COT.ghiChu - 1] = p.note || '';
+    row[COT.hinhThuc - 1] = p.pay;
+    row[COT.tienGiay - 1] = +p.subtotal;
+    row[COT.ship - 1] = +p.ship;
+    row[COT.tong - 1] = +p.total;
+    row[COT.coc - 1] = +p.deposit;
+    row[COT.thuCod - 1] = +p.cod;
+    row[COT.duyet - 1] = false;
+    row[COT.maVanDon - 1] = '';
+    row[COT.phiGhtk - 1] = '';
+    row[COT.trangThai - 1] = 'Chờ shop kiểm tra cọc';
+    row[COT.heThong - 1] = '';
+    row[COT.maNoiBo - 1] = 'XG' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyMMddHHmmss') + Math.floor(Math.random() * 90 + 10);
+    // Lưu thêm danh sách sản phẩm dạng JSON ở ghi chú của ô Sản phẩm để gửi GHTK
+    var sh = sheet_();
+    sh.appendRow(row);
+    var r = sh.getLastRow();
+    sh.getRange(r, COT.sanPham).setNote(JSON.stringify(items.map(function (it) { return { name: it.name, size: it.size, qty: it.qty, price: it.price }; })));
+    sh.getRange(r, COT.duyet).insertCheckboxes();
+    sh.setRowHeight(r, 110);
   } finally { lock.releaseLock(); }
   return ContentService.createTextOutput('ok');
 }
 
-/** Khách tra cứu đơn bằng SĐT (chỉ trả mã đơn, ngày, mẫu giày, tổng tiền, trạng thái, không trả địa chỉ). */
+/* ---------------- Khách tra cứu mã vận đơn bằng SĐT ---------------- */
 function doGet(e) {
   var ph = String((e.parameter || {}).phone || '').replace(/\D/g, '').slice(-9);
   var out = { orders: [] };
   if (ph.length === 9) {
-    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Đơn hàng');
-    var v = sh.getDataRange().getValues(), map = {};
+    var v = sheet_().getDataRange().getValues();
     for (var i = 1; i < v.length; i++) {
-      var r = v[i], code = String(r[1]);
-      if (String(r[8]).replace(/\D/g, '').slice(-9) !== ph || !code) continue;
-      if (!map[code]) { map[code] = { code: code, time: r[0], items: '', total: 0, status: '' }; out.orders.push(map[code]); }
-      var o = map[code];
-      o.items += (o.items ? '\n' : '') + '- ' + r[3] + ' | size ' + r[5] + ' | SL ' + r[6];
-      if (r[14]) o.total = r[14];
-      if (r[17]) o.status = r[17];
+      var r = v[i];
+      if (String(r[COT.sdt - 1]).replace(/\D/g, '').slice(-9) !== ph) continue;
+      var label = String(r[COT.maVanDon - 1] || '');
+      out.orders.push({
+        time: r[COT.thoiGian - 1], items: String(r[COT.sanPham - 1] || ''), total: r[COT.tong - 1],
+        label: label,
+        status: label ? String(r[COT.trangThai - 1] || 'Đã gửi GHTK') : (r[COT.duyet - 1] === true ? 'Shop đang tạo vận đơn' : 'Chờ shop kiểm tra cọc')
+      });
     }
     out.orders.reverse();
   }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** Chạy thử: chọn hàm testDon ở thanh trên → Chạy. Sẽ thêm 1 đơn thử vào Sheet. */
+/* ---------------- Menu ---------------- */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('🚚 GHTK')
+    .addItem('1. Nhập token GHTK', 'nhapToken')
+    .addItem('2. Kiểm tra kết nối GHTK', 'kiemTraKetNoi')
+    .addItem('3. Bật tự động (tick Duyệt là gửi đơn)', 'batTuDong')
+    .addSeparator()
+    .addItem('Gửi các đơn đã Duyệt chưa có mã vận đơn', 'guiDonDaDuyet')
+    .addItem('Cập nhật trạng thái giao hàng', 'capNhatTrangThai')
+    .addToUi();
+}
+
+function nhapToken() {
+  var ui = SpreadsheetApp.getUi();
+  var r = ui.prompt('Token GHTK', 'Dán API Token của shop (lấy trong tài khoản GHTK):', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  PropertiesService.getScriptProperties().setProperty('GHTK_TOKEN', r.getResponseText().trim());
+  ui.alert('Đã lưu token. Bấm "2. Kiểm tra kết nối GHTK" để thử.');
+}
+
+function batTuDong() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (['khiSuaSheet', 'capNhatTrangThai'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('khiSuaSheet').forSpreadsheet(ss).onEdit().create();
+  ScriptApp.newTrigger('capNhatTrangThai').timeBased().everyHours(1).create();
+  SpreadsheetApp.getUi().alert('Đã bật: tick "Duyệt" là tự gửi đơn GHTK, và cập nhật trạng thái mỗi giờ.');
+}
+
+function khiSuaSheet(e) {
+  var r = e.range;
+  if (r.getSheet().getName() !== TEN_TAB || r.getColumn() !== COT.duyet || r.getRow() < 2) return;
+  if (r.getValue() === true) guiMotDon_(r.getRow());
+}
+
+function guiDonDaDuyet() {
+  var sh = sheet_(), v = sh.getDataRange().getValues(), n = 0;
+  for (var i = 1; i < v.length; i++) {
+    if (v[i][COT.duyet - 1] === true && !v[i][COT.maVanDon - 1]) { guiMotDon_(i + 1); n++; }
+  }
+  SpreadsheetApp.getActive().toast('Đã xử lý ' + n + ' đơn', 'GHTK');
+}
+
+/* ---------------- Gọi API GHTK ---------------- */
+function goiGhtk_(method, path, body) {
+  var tk = token_();
+  if (!tk) throw new Error('Chưa nhập token GHTK (menu 🚚 GHTK → 1)');
+  var opt = { method: method, muteHttpExceptions: true, headers: { Token: tk }, contentType: 'application/json' };
+  if (body) opt.payload = JSON.stringify(body);
+  var res = UrlFetchApp.fetch(GHTK_HOST + path, opt);
+  var txt = res.getContentText(), data;
+  try { data = JSON.parse(txt); } catch (err) { throw new Error('GHTK trả về ' + res.getResponseCode() + ': ' + txt.slice(0, 200)); }
+  return data;
+}
+
+function kiemTraKetNoi() {
+  var ui = SpreadsheetApp.getUi();
+  try {
+    var q = '/services/shipment/fee?' + [
+      'pick_province=' + encodeURIComponent(DIA_CHI_LAY_HANG.pick_province),
+      'pick_district=' + encodeURIComponent(DIA_CHI_LAY_HANG.pick_district),
+      'province=' + encodeURIComponent('Hà Nội'), 'district=' + encodeURIComponent('Quận Hoàn Kiếm'),
+      'address=' + encodeURIComponent('1 Tràng Tiền'), 'weight=800', 'value=100000', 'transport=road'
+    ].join('&');
+    var d = goiGhtk_('get', q);
+    ui.alert(d.success ? 'Kết nối GHTK OK. Phí ship thử (đi Hà Nội, 0.8kg): ' + (d.fee && d.fee.fee) + 'đ'
+                       : 'GHTK báo lỗi: ' + (d.message || JSON.stringify(d)));
+  } catch (err) { ui.alert(err.message); }
+}
+
+function guiMotDon_(row) {
+  var sh = sheet_();
+  var v = sh.getRange(row, 1, 1, SO_COT).getValues()[0];
+  var cell = function (k) { return v[COT[k] - 1]; };
+  var ghi = function (k, val) { sh.getRange(row, COT[k]).setValue(val); };
+  if (cell('maVanDon')) return;
+  try {
+    var items = [];
+    try { items = JSON.parse(sh.getRange(row, COT.sanPham).getNote() || '[]'); } catch (e) {}
+    if (!items.length) items = [{ name: String(cell('sanPham')).split('\n')[0] || 'Giày', qty: cell('soDoi') || 1 }];
+    var body = {
+      products: items.map(function (it) {
+        return { name: it.name + (it.size ? ' size ' + it.size : ''), weight: CAN_NANG_MOI_DOI_KG, quantity: +it.qty || 1, price: +it.price || 0 };
+      }),
+      order: {
+        id: cell('maNoiBo') || ('XG' + row + '-' + Date.now()),
+        pick_name: DIA_CHI_LAY_HANG.pick_name, pick_tel: DIA_CHI_LAY_HANG.pick_tel, pick_address: DIA_CHI_LAY_HANG.pick_address,
+        pick_province: DIA_CHI_LAY_HANG.pick_province, pick_district: DIA_CHI_LAY_HANG.pick_district, pick_ward: DIA_CHI_LAY_HANG.pick_ward,
+        name: cell('hoTen'), tel: String(cell('sdt')).replace(/\D/g, ''),
+        address: cell('diaChi'), province: cell('tinh'), district: cell('huyen'), ward: cell('xa'), hamlet: 'Khác',
+        is_freeship: '1',                       // shop trả phí ship cho GHTK (khách đã trả 30K trong tiền COD)
+        pick_money: +cell('thuCod') || 0,       // số tiền shipper thu của khách
+        value: +cell('tienGiay') || 0,          // giá trị hàng (khai báo bảo hiểm)
+        note: cell('ghiChu') || 'Cho xem hàng, không cho thử',
+        transport: 'road'
+      }
+    };
+    var d = goiGhtk_('post', '/services/shipment/order/?ver=1.5', body);
+    if (d.success && d.order) {
+      ghi('maVanDon', d.order.label);
+      ghi('phiGhtk', d.order.fee || '');
+      ghi('trangThai', 'Đã gửi GHTK, chờ lấy hàng');
+      ghi('heThong', 'Tạo vận đơn lúc ' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'HH:mm dd/MM'));
+    } else {
+      ghi('heThong', 'Lỗi GHTK: ' + (d.message || JSON.stringify(d)).slice(0, 300));
+    }
+  } catch (err) {
+    ghi('heThong', 'Lỗi: ' + err.message);
+  }
+}
+
+function capNhatTrangThai() {
+  if (!token_()) return;
+  var sh = sheet_(), v = sh.getDataRange().getValues();
+  for (var i = 1; i < v.length; i++) {
+    var label = v[i][COT.maVanDon - 1], st = String(v[i][COT.trangThai - 1] || '');
+    if (!label || /đã giao|hủy|huỷ|đã đối soát/i.test(st)) continue;
+    try {
+      var d = goiGhtk_('get', '/services/shipment/v2/' + encodeURIComponent(label));
+      if (d.success && d.order) sh.getRange(i + 1, COT.trangThai).setValue(d.order.status_text || d.order.status);
+    } catch (err) { sh.getRange(i + 1, COT.heThong).setValue('Lỗi cập nhật: ' + err.message); }
+  }
+}
+
+/** Chạy thử nhận đơn (không gửi GHTK): chọn hàm testDon → Chạy */
 function testDon() {
   doPost({ parameter: {
-    code: 'DHTEST', name: 'Khách thử', phone: '0900000000', address: 'Hà Nội', note: '', pay: 'Đã cọc',
-    items: JSON.stringify([{ name: 'Nike AF1 đen vệt vàng', brand: 'Nike', size: 37, qty: 1,
-      img: 'https://raw.githubusercontent.com/ngohuonglan2003-lab/Ppt-canva-ap-luc-dong-trang-lua/claude/optimistic-franklin-7vw7bp/shop-giay/img/nike-af1-vang.jpg' }]),
-    subtotal: 99000, ship: 30000, total: 129000, deposit: 30000, cod: 99000 } });
+    name: 'Khách thử', phone: '0900000000', province: 'Hà Nội', district: '', ward: 'Phường Hoàn Kiếm', street: '1 Tràng Tiền',
+    note: '', pay: 'Đã cọc', subtotal: 99000, ship: 30000, total: 129000, deposit: 30000, cod: 99000,
+    items: JSON.stringify([{ name: 'Nike AF1 đen vệt vàng', size: 37, qty: 1, price: 99000,
+      img: 'https://raw.githubusercontent.com/ngohuonglan2003-lab/Ppt-canva-ap-luc-dong-trang-lua/claude/optimistic-franklin-7vw7bp/shop-giay/img/nike-af1-vang.jpg' }])
+  } });
 }
