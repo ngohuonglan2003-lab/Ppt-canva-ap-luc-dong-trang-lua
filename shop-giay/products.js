@@ -15,7 +15,9 @@ window.SHOP = {
   },
   contact: {
     // Điền SĐT Zalo của bạn (vd "0912345678") để hiện nút nhắn Zalo
-    zalo: "",
+    zalo: "0328770101",
+    // Tên hiện trên nút Zalo
+    zaloName: "Ngô Hương Lan",
     // Điền link Messenger / Facebook (vd "https://m.me/tenpage")
     messenger: "",
     // Link nhóm Zalo cộng đồng (nếu có)

@@ -199,6 +199,9 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .done{text-align:center}
 .done .ok{width:84px;height:84px;border-radius:50%;background:var(--mint);display:grid;place-items:center;margin:6px auto 10px;color:#1c7a4d}
 .ocard{margin:12px 0;text-align:left}
+.zsteps{display:grid;gap:8px;text-align:left;background:#eaf2ff;border-radius:20px;padding:14px;margin-top:4px}
+.zsteps .zt{margin:0 0 4px;font-size:15px}
+.zsteps .zh{margin:0 4px 6px;font-size:13px;color:var(--ink2)}
 .done pre{text-align:left;white-space:pre-wrap;background:var(--bg);border-radius:18px;padding:14px;font-size:14px;font-family:var(--body);max-height:240px;overflow:auto}
 .ordcard{background:#fff;border-radius:20px;padding:14px 16px;margin-bottom:10px;border:1.5px solid var(--line)}
 .ordcard .h{display:flex;justify-content:space-between;gap:8px;font-weight:700}
@@ -760,14 +763,19 @@ async function makeOrderImage(c){
   ctx.font = `500 34px ${F}`;
   const addrLines = wrapText(ctx, c.address, W - P*2 - 120);
   const noteLines = c.note ? wrapText(ctx, 'Ghi chú: ' + c.note, W - P*2 - 80) : [];
-  const ROW = 300, H = 190 + c.items.length * (ROW + 24) + 60 + (3 + addrLines.length + noteLines.length) * 48 + 60 + 5 * 52 + 90;
+  const ROW = 300, H = 270 + c.items.length * (ROW + 24) + 60 + (3 + addrLines.length + noteLines.length) * 48 + 60 + 5 * 52 + 90;
   cv.width = W; cv.height = H;
   ctx.fillStyle = '#fbf1ec'; ctx.fillRect(0, 0, W, H);
   // đầu ảnh
   ctx.fillStyle = '#f2457a'; ctx.fillRect(0, 0, W, 150);
   ctx.fillStyle = '#fff'; ctx.font = `800 64px ${D}`; ctx.textBaseline = 'middle'; ctx.fillText('ĐƠN ĐẶT GIÀY', P, 66);
   ctx.font = `500 30px ${F}`; ctx.fillText(`${S.name} · ${new Date().toLocaleString('vi-VN', {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric'})}`, P, 118);
-  let y = 190;
+  const codAmt = c.coc ? c.t.cod : c.t.total;
+  ctx.fillStyle = '#3a1c17'; ctx.fillRect(0, 150, W, 84);
+  ctx.fillStyle = '#fff'; ctx.font = `800 36px ${D}`;
+  const strip = `${c.name} · ${c.phone} · COD ${vnd(codAmt)}`;
+  ctx.fillText(wrapText(ctx, strip, W - P*2)[0], P, 194);
+  let y = 270;
   const rr = (x, yy, w, h, r) => { ctx.beginPath(); ctx.moveTo(x+r, yy); ctx.arcTo(x+w, yy, x+w, yy+h, r); ctx.arcTo(x+w, yy+h, x, yy+h, r); ctx.arcTo(x, yy+h, x, yy, r); ctx.arcTo(x, yy, x+w, yy, r); ctx.closePath(); };
   c.items.forEach((it, i) => {
     ctx.fillStyle = '#fff'; rr(P, y, W - P*2, ROW, 32); ctx.fill();
@@ -889,7 +897,14 @@ function showDone(o){
     <p style="color:var(--ink2)">${o.confirmed ? '' : 'Đơn đã được copy sẵn, bạn gửi cho shop qua Zalo/Messenger' + (coc ? ' kèm ảnh chụp chuyển khoản' : '') + '. '}
       Shop kiểm tra ${coc ? 'tiền cọc' : 'thông tin'} rồi gửi hàng qua Giao Hàng Tiết Kiệm. Có mã vận đơn, bạn tra cứu ngay trên web bằng số điện thoại <b>${esc(phone)}</b>, hoặc mở app GHTK tìm theo số điện thoại.</p>
     ${o.card ? `<div class="ocard"><p class="eyebrow" style="font-size:13px;margin-bottom:6px">Ảnh đơn hàng · giữ tay vào ảnh để sao chép / lưu</p><div id="ocWrap"><p style="color:var(--ink2)">Đang tạo ảnh…</p></div></div>
-      <div class="btns"><button class="btn" id="shareImg" style="background:#0068ff">📷 Gửi ảnh đơn (Zalo, Messenger…)</button></div>` : ''}
+      ${zaloLink ? `<div class="zsteps">
+        <p class="zt">Gửi ảnh đơn cho shop qua Zalo <b>${esc(S.contact.zaloName || '')} · ${esc(S.contact.zalo || '')}</b></p>
+        <button class="btn" id="zStep1" style="background:#0068ff">① Copy ảnh đơn &amp; mở Zalo shop</button>
+        <p class="zh">Zalo mở ra khung chat với shop → giữ tay vào ô nhập tin → <b>Dán</b> để gửi ảnh.</p>
+        <button class="btn soft" id="zStep2">② Copy tên + SĐT + COD</button>
+        <p class="zh">Quay lại Zalo, dán tiếp dòng chữ này rồi gửi.</p>
+        <button class="btn soft" id="shareImg" style="height:48px;font-size:17px">Cách khác: chia sẻ ảnh (chọn Zalo → ${esc(S.contact.zaloName || 'shop')})</button>
+      </div>` : `<div class="btns"><button class="btn" id="shareImg" style="background:#0068ff">📷 Gửi ảnh đơn (Zalo, Messenger…)</button></div>`}` : ''}
     <details style="margin-top:12px;text-align:left"><summary style="font-weight:700;cursor:pointer">Xem đơn dạng chữ</summary><pre>${esc(text)}</pre></details>
     <div class="btns"><button class="btn soft" id="cpy">Copy đơn dạng chữ</button>
     ${zaloLink?`<a class="btn" style="background:#0068ff" href="${esc(zaloLink)}" target="_blank" rel="noopener">Nhắn shop qua Zalo</a>`:''}
@@ -903,11 +918,27 @@ function showDone(o){
       const url = URL.createObjectURL(blob);
       wrap.innerHTML = `<img src="${url}" alt="Ảnh đơn hàng" style="width:100%;border-radius:16px;border:1px solid var(--line)">`;
     });
+    const c = o.card, caption = `${c.name} - ${c.phone} - COD ${vnd(c.coc ? c.t.cod : c.t.total)}`;
+    if ($('#zStep1')) $('#zStep1').onclick = () => {
+      let copied = false;
+      try {
+        if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
+          // truyền thẳng Promise để Safari (iPhone/iPad) cho phép copy ảnh trong lượt bấm
+          navigator.clipboard.write([new ClipboardItem({ 'image/png': blobP.then(b => b || Promise.reject()) })])
+            .then(() => toast('Đã copy ảnh đơn. Dán vào khung chat Zalo nhé'))
+            .catch(() => toast('Chưa copy được ảnh: giữ tay vào ảnh → Sao chép'));
+          copied = true;
+        }
+      } catch (e){}
+      if (!copied) toast('Giữ tay vào ảnh phía trên → Sao chép, rồi dán vào Zalo');
+      window.open(zaloLink, '_blank');
+    };
+    if ($('#zStep2')) $('#zStep2').onclick = () => copyText(caption).then(() => toast('Đã copy: ' + caption));
     $('#shareImg').onclick = async () => {
       const blob = await blobP; if (!blob) return;
       const file = new File([blob], 'don-dat-giay.png', { type: 'image/png' });
       try {
-        if (navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], text: 'Đơn đặt giày của ' + o.name }); return; }
+        if (navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], text: caption }); return; }
       } catch (e){ if (e && e.name === 'AbortError') return; }
       try {
         if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){ await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); toast('Đã copy ảnh. Mở Zalo và dán vào tin nhắn'); return; }
