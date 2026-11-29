@@ -98,7 +98,14 @@ function doPost(e) {
     if (p.pay === 'Đã cọc') sh.getRange(r, COT.hinhThuc).setValue(true);
     sh.getRange(r, COT.coc).setFormula('=IF(L' + r + ',30000*D' + r + ',0)');   // tick Đã cọc → cọc 30K × số đôi
     sh.getRange(r, COT.thuCod).setFormula('=O' + r + '-P' + r);                // Thu COD = Tổng − Cọc
-    sh.setRowHeight(r, 110);
+    // Ảnh ghép tất cả các đôi (web gửi kèm) → đặt thẳng vào ô "Ảnh giày". Lỗi thì giữ ảnh đôi đầu tiên.
+    if (/^data:image\/(jpeg|png);base64,/.test(String(p.thumb || ''))) {
+      try {
+        var anhGhep = SpreadsheetApp.newCellImage().setSourceUrl(p.thumb).setAltTextTitle(moTa.replace(/\n/g, ' / ')).build();
+        sh.getRange(r, COT.anh).setValue(anhGhep);
+      } catch (err) { sh.getRange(r, COT.heThong).setValue('Không ghép được ảnh: ' + err.message); }
+    }
+    sh.setRowHeight(r, 130);
   } finally { lock.releaseLock(); }
   return trangCamOn_(e.parameter);
 }
