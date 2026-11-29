@@ -207,6 +207,12 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .lookup input{flex:1;min-width:0;border:2px solid var(--line);border-radius:999px;padding:0 18px;height:50px;font-size:16px;outline:none}
 .lookup button{border:0;background:var(--espresso);color:#fff;border-radius:999px;padding:0 20px;font-weight:700}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sel2{appearance:none;-webkit-appearance:none;border:2px solid var(--line);border-radius:18px;padding:13px 40px 13px 16px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233b1f1a' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center;width:100%;font-size:16px;color:var(--ink)}
+.sel2:disabled{opacity:.5}
+.oldbtn{border:0;background:none;color:var(--pink);font-weight:700;text-align:left;padding:0;margin:-4px 0 12px;font-size:14px;text-decoration:underline}
+.oldbox{background:var(--bg);border-radius:18px;padding:14px;margin-bottom:12px}
+.oldbox .pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.oldbox .pick button{border:2px solid var(--pink);background:#fff;color:var(--pink);border-radius:999px;padding:8px 14px;font-weight:700}
 .f small.hint{color:var(--ink2);font-weight:500;font-size:13px}
 .label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;background:var(--mint);border-radius:14px;padding:10px 12px}
 .label b{font-size:17px;letter-spacing:.02em;color:var(--espresso)}
@@ -603,10 +609,14 @@ function openCheckout(){
   openSheet(head('Thông tin nhận hàng') + `<form id="co" novalidate>
     <div class="f"><label for="cn">Họ và tên *</label><input id="cn" name="hoten" autocomplete="name" value="${esc(c.name)}" placeholder="Nguyễn Văn A"></div>
     <div class="f"><label for="cp">Số điện thoại *</label><input id="cp" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(c.phone)}" placeholder="09xx xxx xxx"></div>
-    <div class="f"><label for="cpv">Tỉnh / Thành phố *</label><input id="cpv" name="province" list="provinces" autocomplete="address-level1" value="${esc(c.province||'')}" placeholder="Gõ để chọn, vd Hà Nội"><small class="hint" id="pvHint"></small><datalist id="provinces"><option value="Hà Nội"><option value="TP. Hồ Chí Minh"><option value="Hải Phòng"><option value="Đà Nẵng"><option value="Cần Thơ"><option value="Huế"><option value="An Giang"><option value="Bắc Ninh"><option value="Cà Mau"><option value="Cao Bằng"><option value="Đắk Lắk"><option value="Điện Biên"><option value="Đồng Nai"><option value="Đồng Tháp"><option value="Gia Lai"><option value="Hà Tĩnh"><option value="Hưng Yên"><option value="Khánh Hòa"><option value="Lai Châu"><option value="Lâm Đồng"><option value="Lạng Sơn"><option value="Lào Cai"><option value="Nghệ An"><option value="Ninh Bình"><option value="Phú Thọ"><option value="Quảng Ngãi"><option value="Quảng Ninh"><option value="Quảng Trị"><option value="Sơn La"><option value="Tây Ninh"><option value="Thái Nguyên"><option value="Thanh Hóa"><option value="Tuyên Quang"><option value="Vĩnh Long"></datalist></div>
-    <div class="f2">
-      <div class="f"><label for="cwd">Phường / Xã *</label><input id="cwd" name="ward" autocomplete="address-level3" value="${esc(c.ward||'')}" placeholder="vd Phường Bến Thành"><small class="hint">Ghi phường/xã mới. Không rõ thì ghi tên cũ, kèm quận/huyện cũ ở ô bên cạnh</small></div>
-      <div class="f"><label for="cdt">Quận / Huyện <small class="hint">(cũ, nếu nhớ)</small></label><input id="cdt" name="district" autocomplete="address-level2" value="${esc(c.district||'')}" placeholder="vd Quận 1"></div>
+    <div class="f"><label for="cpv">Tỉnh / Thành phố *</label><select id="cpv" name="province" class="sel2" autocomplete="address-level1"><option value="">— Chọn tỉnh/thành —</option>${NEW_PROV.map(x=>`<option ${x===c.province?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+    <div class="f"><label for="cwd">Phường / Xã *</label><input id="cwd" name="ward" list="wardList" autocomplete="off" value="${esc(c.ward||'')}" placeholder="Chọn tỉnh trước, rồi gõ tên phường/xã"><datalist id="wardList"></datalist><small class="hint" id="wdHint">Tên phường/xã mới (sau 1/7/2025)</small><input type="hidden" name="district" value=""></div>
+    <button type="button" class="oldbtn" id="oldBtn">Chỉ nhớ địa chỉ cũ (có quận/huyện)? Bấm để đổi sang địa chỉ mới</button>
+    <div class="oldbox" id="oldBox" hidden>
+      <div class="f"><label for="oP">Tỉnh/thành cũ</label><select id="oP" class="sel2"><option value="">Đang tải…</option></select></div>
+      <div class="f"><label for="oD">Quận/huyện cũ</label><select id="oD" class="sel2" disabled><option value="">— Chọn tỉnh cũ trước —</option></select></div>
+      <div class="f"><label for="oW">Phường/xã cũ</label><select id="oW" class="sel2" disabled><option value="">— Chọn quận/huyện trước —</option></select></div>
+      <div id="oRes"></div>
     </div>
     <div class="f"><label for="ca">Số nhà, tên đường, thôn/xóm *</label><input id="ca" name="street" autocomplete="address-line1" value="${esc(c.street||'')}" placeholder="vd 12 Lê Lợi"></div>
     <div class="f"><label for="cno">Ghi chú</label><input id="cno" name="note" value="${esc(c.note)}" placeholder="Gọi trước khi giao, đổi size nếu không vừa..."></div>
@@ -638,7 +648,7 @@ function openCheckout(){
   f.addEventListener('change', e => { if (e.target.name==='pay') draw(); });
   let tm; f.phone.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(draw, 500); });
   $('#back').onclick = openCart;
-  f.province.addEventListener('change', () => { const r = fixProvince(f.province.value); if (r.value) f.province.value = r.value; $('#pvHint').textContent = r.note ? '✓ ' + r.note : (r.bad ? 'Chọn tỉnh trong danh sách gợi ý' : ''); });
+  setupAddress(f);
   draw();
   f.onsubmit = e => { e.preventDefault(); submit(f, t); };
 }
@@ -667,6 +677,63 @@ function fixProvince(v){
   const hit = NEW_PROV.find(p => pkey(p) === k); if (hit) return { value: hit };
   if (OLD_PROV[k]) return { value: OLD_PROV[k], note: `${v.trim()} nay thuộc ${OLD_PROV[k]}` };
   return { value: v.trim(), bad: true };
+}
+/* ---------- Danh mục địa chỉ hành chính mới (34 tỉnh, 3.321 phường/xã) ---------- */
+const ADDR = { ready:false, byProv:{}, newName:{} , old:null };
+function loadJSON(name, inline){ return inline ? Promise.resolve(inline) : fetch('data/' + name, {cache:'force-cache'}).then(r => r.json()); }
+const addrNewP = loadJSON('addr-new.json', window.ADDR_NEW).then(list => {
+  list.forEach(p => { ADDR.byProv[p.n] = p.w.map(w => w[1]); p.w.forEach(w => ADDR.newName[w[0]] = [p.n, w[1]]); });
+  ADDR.ready = true;
+}).catch(() => {});
+const wkey = v => norm(v).replace(/^(phuong|xa|dac khu|thi tran)\s+/,'').replace(/\s+/g,' ').trim();
+function snapWard(prov, v){
+  const list = ADDR.byProv[prov]; if (!list || !v) return '';
+  const k = norm(v).trim(), k2 = wkey(v);
+  return list.find(w => norm(w) === k) || (list.filter(w => wkey(w) === k2).length === 1 ? list.find(w => wkey(w) === k2) : '');
+}
+function setupAddress(f){
+  const fill = () => {
+    const list = ADDR.byProv[f.province.value] || [];
+    $('#wardList').innerHTML = list.map(w => `<option value="${esc(w)}">`).join('');
+    f.ward.placeholder = f.province.value ? `Gõ tên phường/xã (${list.length} lựa chọn)` : 'Chọn tỉnh trước, rồi gõ tên phường/xã';
+  };
+  addrNewP.then(fill);
+  f.province.addEventListener('change', () => { if (f.ward.value && !snapWard(f.province.value, f.ward.value)) f.ward.value = ''; fill(); });
+  f.ward.addEventListener('change', () => {
+    const w = snapWard(f.province.value, f.ward.value);
+    if (w){ f.ward.value = w; $('#wdHint').textContent = '✓ ' + w + ', ' + f.province.value; $('#cerr').textContent = ''; }
+    else if (f.ward.value) $('#wdHint').textContent = 'Không thấy phường/xã này trong ' + (f.province.value || 'tỉnh đã chọn') + '. Chọn trong gợi ý nhé';
+  });
+  $('#oldBtn').onclick = () => {
+    const box = $('#oldBox'); box.hidden = !box.hidden; if (box.hidden) return;
+    const ready = ADDR.old ? Promise.resolve(ADDR.old) : loadJSON('addr-old.json', window.ADDR_OLD).then(d => (ADDR.old = d));
+    ready.then(d => {
+      $('#oP').innerHTML = '<option value="">— Chọn tỉnh/thành cũ —</option>' + d.p.map(([c,n]) => `<option value="${c}">${esc(n)}</option>`).join('');
+    }).catch(() => { $('#oP').innerHTML = '<option value="">Không tải được danh sách</option>'; });
+  };
+  $('#oP').onchange = () => {
+    const ds = ADDR.old.d[$('#oP').value] || [];
+    $('#oD').innerHTML = '<option value="">— Chọn quận/huyện cũ —</option>' + ds.map(([c,n]) => `<option value="${c}">${esc(n)}</option>`).join('');
+    $('#oD').disabled = !ds.length; $('#oW').innerHTML = '<option value="">— Chọn quận/huyện trước —</option>'; $('#oW').disabled = true; $('#oRes').innerHTML = '';
+  };
+  $('#oD').onchange = () => {
+    const ws = ADDR.old.w[$('#oD').value] || [];
+    $('#oW').innerHTML = '<option value="">— Chọn phường/xã cũ —</option>' + ws.map((w,i) => `<option value="${i}">${esc(w[0])}</option>`).join('');
+    $('#oW').disabled = !ws.length; $('#oRes').innerHTML = '';
+  };
+  $('#oW').onchange = () => {
+    const w = (ADDR.old.w[$('#oD').value] || [])[$('#oW').value]; if (!w) return;
+    const opts = w.slice(1).map(c => ADDR.newName[c]).filter(Boolean);
+    $('#oRes').innerHTML = `<p style="margin:6px 0 0;font-size:14px">Địa chỉ mới${opts.length>1?' (phường cũ được chia, chọn nơi gần nhà bạn)':''}:</p><div class="pick">` +
+      opts.map((o,i) => `<button type="button" data-o="${i}">${esc(o[1])}, ${esc(o[0])}</button>`).join('') + '</div>';
+    $('#oRes').querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+      const [pv, wd] = opts[+b.dataset.o];
+      f.province.value = pv; fill(); f.ward.value = wd; $('#wdHint').textContent = '✓ ' + wd + ', ' + pv;
+      const oldTxt = `${w[0]}, ${$('#oD').selectedOptions[0].text}`;
+      if (!/\(cũ:/.test(f.street.value)) f.street.value = (f.street.value ? f.street.value + ' ' : '') + `(cũ: ${oldTxt})`;
+      $('#oldBox').hidden = true; $('#cerr').textContent = ''; toast('Đã điền địa chỉ mới');
+    });
+  };
 }
 let sentBody = null, sentAt = 0;
 function sendFormNewTab(url, params){
@@ -700,14 +767,15 @@ function verifySend(phone){
 }
 function submit(f, t){
   const name = f.hoten.value.trim(), phone = f.phone.value.replace(/[\s.]/g,''), note = f.note.value.trim(), err = $('#cerr');
-  const province = fixProvince(f.province.value).value || '', ward = f.ward.value.trim(), district = f.district.value.trim(), street = f.street.value.trim();
+  const province = f.province.value, district = '', street = f.street.value.trim();
+  const ward = snapWard(province, f.ward.value) || f.ward.value.trim();
   const address = [street, ward, district, province].filter(Boolean).join(', ');
   if (name.length < 2){ err.textContent = 'Bạn nhập họ tên giúp shop nhé'; return f.hoten.focus(); }
   if (!/^(0|\+84)\d{9}$/.test(phone)){ err.textContent = 'Số điện thoại cần 10 số, bắt đầu bằng 0'; return f.phone.focus(); }
   if (province.length < 2){ err.textContent = 'Bạn chọn tỉnh/thành phố nhé'; return f.province.focus(); }
-  if (fixProvince(province).bad){ err.textContent = 'Tỉnh/thành chưa đúng, bạn chọn trong danh sách gợi ý nhé (34 tỉnh mới)'; return f.province.focus(); }
-  if (/\b(huyen|thi xa|thanh pho|quan \d+)\b/.test(norm(ward)) || ward.includes(',')){ err.textContent = 'Ô Phường/Xã chỉ ghi tên phường hoặc xã (vd Phường Bến Thành). Quận/huyện cũ ghi ở ô bên cạnh nhé'; return f.ward.focus(); }
-  if (ward.length < 2){ err.textContent = 'Bạn nhập phường/xã nhé'; return f.ward.focus(); }
+  if (ward.length < 2){ err.textContent = 'Bạn chọn phường/xã nhé'; return f.ward.focus(); }
+  if (ADDR.ready && !snapWard(province, ward)){ err.textContent = `"${ward}" không có trong danh sách phường/xã của ${province}. Chọn trong gợi ý, hoặc bấm "Chỉ nhớ địa chỉ cũ" để đổi`; return f.ward.focus(); }
+  f.ward.value = ward;
   if (street.length < 2){ err.textContent = 'Bạn nhập số nhà, tên đường nhé'; return f.street.focus(); }
   err.textContent = '';
   store.set('cust_v1', {name, phone, province, ward, district, street, note});

@@ -26,6 +26,8 @@ js = re.sub(r'imgs: \[([^\]]*)\]', imgs, js)
 js = re.sub(r'staticQr: "(img/[^"]+\.jpg)"', lambda m: f'staticQr: "{enc(m.group(1))}"', js)
 html = open('index.html', encoding='utf-8').read()
 html = html.replace('<script src="products.js"></script>', '<script>\n' + js + '\n</script>')
+addr = 'window.ADDR_NEW=' + open('data/addr-new.json', encoding='utf-8').read() + ';window.ADDR_OLD=' + open('data/addr-old.json', encoding='utf-8').read() + ';'
+html = html.replace('<script>\n' + js, '<script>\n' + addr + '\n</script>\n<script>\n' + js, 1)
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, '..', 'xa-giay-ban-mo-tren-dien-thoai.html')
 open(out, 'w', encoding='utf-8').write(html)
 print(out, os.path.getsize(out))
