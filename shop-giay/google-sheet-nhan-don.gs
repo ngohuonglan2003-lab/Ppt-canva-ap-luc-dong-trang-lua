@@ -43,8 +43,13 @@ var COT = { thoiGian:1, anh:2, sanPham:3, soDoi:4, hoTen:5, sdt:6, tinh:7, huyen
 var SO_COT = 23;
 
 function sheet_() { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TEN_TAB); }
-function token_() { return PropertiesService.getScriptProperties().getProperty('GHTK_TOKEN') || ''; }
-function maShop_() { return PropertiesService.getScriptProperties().getProperty('GHTK_SHOP_CODE') || ''; }
+// Token & mã shop: lấy từ menu 🚚 GHTK → 1 (cất kín), hoặc từ tab "Cài đặt GHTK" ô B2 / B3 (dùng được trên điện thoại)
+function caiDat_(o) {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Cài đặt GHTK');
+  return sh ? String(sh.getRange(o).getValue() || '').trim() : '';
+}
+function token_() { return PropertiesService.getScriptProperties().getProperty('GHTK_TOKEN') || caiDat_('B2'); }
+function maShop_() { return PropertiesService.getScriptProperties().getProperty('GHTK_SHOP_CODE') || caiDat_('B3'); }
 
 /* ---------------- Nhận đơn từ web ---------------- */
 function doPost(e) {
