@@ -562,7 +562,8 @@ Tổng: ${vnd(t.total)}
 ${isCoc ? `✅ Đã chuyển cọc: ${vnd(t.dep)} (ND: COC ${phone.replace(/\D/g,'')})\nTrả shipper: ${vnd(t.cod)}` : `💬 Nhờ shop tư vấn trước khi cọc`}`;
 
   if (S.orderEndpoint){
-    const body = new URLSearchParams({ code, name, phone, address, note, pay: isCoc?'Đã cọc':'Tư vấn', items: lines.join('\n'), subtotal: t.sub, ship: t.ship, total: t.total, deposit: isCoc ? t.dep : 0, cod: isCoc ? t.cod : t.total });
+    const items = cart.map(i => { const p=P.find(x=>x.id===i.id); return { name:p.name, brand:p.brand, size:i.size, qty:i.qty, price:p.price, img: p.img ? (S.imageBase || location.href.replace(/[^/]*$/,'')) + p.img : '' }; });
+    const body = new URLSearchParams({ code, name, phone, address, note, pay: isCoc?'Đã cọc':'Tư vấn', items: JSON.stringify(items), subtotal: t.sub, ship: t.ship, total: t.total, deposit: isCoc ? t.dep : 0, cod: isCoc ? t.cod : t.total });
     fetch(S.orderEndpoint, { method:'POST', mode:'no-cors', body }).catch(()=>{});
   }
   copyText(text);

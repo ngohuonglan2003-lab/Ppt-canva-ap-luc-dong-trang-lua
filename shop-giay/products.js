@@ -24,7 +24,9 @@ window.SHOP = {
   },
   // (Tuỳ chọn) URL Google Apps Script để đơn hàng tự lưu vào Google Sheet.
   // Xem hướng dẫn trong README.md. Để trống thì khách gửi đơn qua Zalo/Messenger.
-  orderEndpoint: ""
+  orderEndpoint: "",
+  // Địa chỉ công khai của thư mục web — dùng để Google Sheet hiện ảnh đôi giày trong đơn.
+  imageBase: "https://raw.githubusercontent.com/ngohuonglan2003-lab/Ppt-canva-ap-luc-dong-trang-lua/claude/optimistic-franklin-7vw7bp/shop-giay/"
 };
 
 /* =========================================================
