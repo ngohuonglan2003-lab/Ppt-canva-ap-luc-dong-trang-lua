@@ -15,7 +15,14 @@ def enc(path):
 
 
 js = open('products.js', encoding='utf-8').read()
-js = re.sub(r'img: "(img/[^"]+\.jpg)"', lambda m: f'file: "{m.group(1)}", img: "{enc(m.group(1))}"', js)
+def imgs(m):
+    files = re.findall(r'"(img/[^"]+\.jpg)"', m.group(1))
+    if not files:
+        return m.group(0)
+    return f'file: "{files[0]}", imgs: [' + ', '.join(f'"{enc(f)}"' for f in files) + ']'
+
+
+js = re.sub(r'imgs: \[([^\]]*)\]', imgs, js)
 js = re.sub(r'staticQr: "(img/[^"]+\.jpg)"', lambda m: f'staticQr: "{enc(m.group(1))}"', js)
 html = open('index.html', encoding='utf-8').read()
 html = html.replace('<script src="products.js"></script>', '<script>\n' + js + '\n</script>')
