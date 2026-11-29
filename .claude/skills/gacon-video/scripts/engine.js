@@ -114,7 +114,7 @@ function grass(t){
 }
 function sky(t,sunY=56){
   let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.sky0}"/><stop offset="1" stop-color="${C.sky1}"/></linearGradient></defs>`;
-  s+=`<rect x="-40" y="-40" width="260" height="400" fill="url(#sky)"/>`;
+  s+=`<rect x="-320" y="-40" width="820" height="400" fill="url(#sky)"/>`;
   s+=sun(150,sunY,12,t);
   const g=gust(t);
   const cx1=((20+t*3*g)%240)-40, cx2=((120+t*2*g)%240)-40;
@@ -123,7 +123,7 @@ function sky(t,sunY=56){
   s+=birds(t);
   return s;
 }
-function hills(){return `<path d="M-40 262 Q60 238 120 258 T220 250 L220 440 L-40 440 Z" fill="${C.ground2}"/><path d="M-40 276 Q90 254 220 276 L220 440 L-40 440 Z" fill="${C.ground}"/>`;}
+function hills(){return `<path d="M-320 268 Q-200 240 -100 262 T80 254 Q160 238 240 258 T500 252 L500 440 L-320 440 Z" fill="${C.ground2}"/><path d="M-320 278 Q-120 256 90 276 Q300 256 500 278 L500 440 L-320 440 Z" fill="${C.ground}"/>`;}
 
 function mouthAt(T){const E=window.ENV;if(!E)return 0;const i=Math.round(T*100);let e=0;for(let k=i-2;k<=i+2;k++)if(E[k]>e)e=E[k];return clamp((e-0.08)/0.55);}
 
@@ -239,7 +239,7 @@ function renderAt(T,l){
   logo.style.visibility='hidden'; ep.style.visibility='hidden';
   const t=T-INTRO;
   fl.style.opacity=(INTRO>0&&t<0.3)?(1-t/0.3)*0.95:0;
-  document.getElementById('svg').innerHTML=main(t);
+  document.getElementById('svg').innerHTML=window.LAND?`<g transform="translate(160 82) scale(0.74) translate(-90 -174)">${main(t)}</g>`:main(t);
   const [txt,sc]=capAt(t);
   cap.style.visibility=sc>0.01?'visible':'hidden'; cap.textContent=txt; cap.style.transform=`translateX(-50%) scale(${sc})`;
   const eo=clamp((t-END)/0.5);
@@ -253,7 +253,7 @@ window.renderAt=renderAt;
 
 /* ---------- SEL kit: hiệu ứng cảm xúc, đạo cụ, nhân vật đặt sẵn (tập 12+) ---------- */
 function confetti(t,t0,dur=5){ if(t<t0||t>t0+dur)return ''; let s=''; const cols=['#F2545B','#45B6F0','#FFCC33','#3FAE5A','#FF8FA8'];
-  for(let i=0;i<50;i++){const st=t0+rnd(i)*1.2; if(t<st)continue; const u=t-st; const x=rnd(i+9)*180+Math.sin(u*3+i)*6; const y=-10+u*(55+rnd(i+3)*40); if(y>330)continue;
+  for(let i=0;i<50;i++){const st=t0+rnd(i)*1.2; if(t<st)continue; const u=t-st; const x=(window.LAND?rnd(i+9)*400-110:rnd(i+9)*180)+Math.sin(u*3+i)*6; const y=-10+u*(55+rnd(i+3)*40); if(y>330)continue;
     s+=`<rect x="${x}" y="${y}" width="3.2" height="5" fill="${cols[i%5]}" transform="rotate(${(u*300+i*40)%360} ${x+1.6} ${y+2.5})"/>`;} return s;}
 function fxTears(x,y,t){let s='';for(let k=0;k<2;k++){const ph=((t*1.2+k*0.5)%1);[-1,1].forEach(d=>{s+=`<path d="M${x+d*9} ${y+ph*14} q-1.8 2.8 0 4 q1.8 -1.2 0 -4 Z" fill="#7CC8F0" opacity="${1-ph}"/>`;});}return s;}
 function fxSteam(x,y,t){let s='';for(let k=0;k<3;k++){const ph=((t*1.4+k/3)%1); s+=`<circle cx="${x+(k-1)*10+Math.sin(t*5+k)*2}" cy="${y-ph*18}" r="${3+ph*4}" fill="#fff" opacity="${(1-ph)*0.9}"/>`;}
@@ -326,7 +326,7 @@ function owl(x,y,s,o={}){ const {talk=0,blink=false}=o; let g=`<g transform="tra
   g+=`<path d="M-3 0 L3 0 L0 ${5+talk*3} Z" fill="${C.beak}"/><path d="M-12 14 q12 10 24 0" stroke="#45B6F0" stroke-width="2" fill="none"/><circle cx="0" cy="22" r="3" fill="#AEB8C4"/>`;
   return g+'</g>';}
 function bedroom(t,light){ // light 0 tối → 1 sáng đèn ngủ
-  let s=`<rect x="-40" y="-40" width="260" height="440" fill="${mix('#2F3A6B','#5B6AA8',light)}"/><rect x="-40" y="270" width="260" height="170" fill="${mix('#3B3E66','#6B6FA0',light)}"/>`;
+  let s=`<rect x="-320" y="-40" width="820" height="440" fill="${mix('#2F3A6B','#5B6AA8',light)}"/><rect x="-320" y="270" width="820" height="170" fill="${mix('#3B3E66','#6B6FA0',light)}"/>`;
   s+=`<rect x="104" y="96" width="60" height="70" rx="4" fill="#1B2550" stroke="#C9C3E8" stroke-width="4"/><circle cx="148" cy="112" r="7" fill="#FFF3C4"/>`;
   return s;}
 function bed(x,y){return `<g transform="translate(${x} ${y})"><rect x="-46" y="-14" width="92" height="22" rx="6" fill="#9B6CE0"/><rect x="-46" y="-34" width="12" height="44" rx="4" fill="#7A4FC0"/><rect x="-30" y="-22" width="30" height="12" rx="6" fill="#fff"/><rect x="-8" y="-18" width="52" height="12" rx="5" fill="#FF8FA8"/></g>`;}
@@ -355,7 +355,14 @@ function partyNotes(x,y,t){let s='';for(let k=0;k<3;k++){const ph=((t*0.7+k/3)%1
 /* ---------- KHUÔN NGẮN (tập 32+): bối cảnh & nhân vật đặt sẵn đúng vùng an toàn ---------- */
 // Vị trí chuẩn: Gà Con (62,226,.5) · Vịt (122,252,s1.5) · Ếch frogAt(126,266) · đạo cụ y ≤ 272, x ≤ 150
 function frogAt(x,y,o={},s=1.6){return `<g transform="translate(${x} ${y}) scale(${s}) translate(${-x} ${-y})">${frog(x,y,o)}</g>`;}
-function roomBg(wall='#FFF1DC',floor='#E8C9A0'){return `<rect x="-40" y="-40" width="260" height="440" fill="${wall}"/><rect x="-40" y="258" width="260" height="180" fill="${floor}"/><rect x="-40" y="256" width="260" height="4" fill="${mix(floor,'#000000',0.1)}"/><rect x="22" y="112" width="48" height="52" rx="4" fill="#9EDCFF" stroke="#fff" stroke-width="5"/><circle cx="56" cy="128" r="6" fill="#FFD84D"/>`;}
+function roomBg(wall='#FFF1DC',floor='#E8C9A0'){return `<rect x="-320" y="-40" width="820" height="440" fill="${wall}"/><rect x="-320" y="258" width="820" height="180" fill="${floor}"/><rect x="-320" y="256" width="820" height="4" fill="${mix(floor,'#000000',0.1)}"/><rect x="22" y="112" width="48" height="52" rx="4" fill="#9EDCFF" stroke="#fff" stroke-width="5"/><circle cx="56" cy="128" r="6" fill="#FFD84D"/>`;}
 function timerProp(x,y,t,ring){const sh=ring?Math.sin(t*50)*6:0; return `<g transform="translate(${x} ${y}) rotate(${sh})"><circle r="10" fill="#F2545B"/><circle r="7.5" fill="#fff"/><path d="M0 0 L0 -5 M0 0 L4 0" stroke="${C.ink}" stroke-width="1.4" stroke-linecap="round" transform="rotate(${t*90})"/><rect x="-3" y="-14" width="6" height="4" rx="1.5" fill="#F2545B"/></g>`;}
 function crib(x,y){return `<g transform="translate(${x} ${y})"><rect x="-26" y="-22" width="52" height="24" rx="4" fill="#fff" stroke="#C9C3E8" stroke-width="2"/>${[-18,-9,0,9,18].map(d=>`<rect x="${d-1}" y="-22" width="2" height="24" fill="#C9C3E8"/>`).join('')}<rect x="-28" y="0" width="56" height="5" rx="2" fill="#9B6CE0"/></g>`;}
 function stdMouth(B,t,who){return mouthFor(B,t,who);}
+
+/* ---------- KHUNG NGANG 16:9 (video dài YouTube) ---------- */
+window.setLand=function(){ window.LAND=true; EP.SHIFT=0; const st=document.getElementById('stage'), sv=document.getElementById('svg');
+  st.classList.add('land'); st.style.width='1280px'; st.style.height='720px'; sv.setAttribute('viewBox','0 0 320 180'); sv.style.width='1280px'; sv.style.height='720px';
+  const css=document.createElement('style'); css.textContent=`#stage.land #cap{top:auto!important;bottom:34px!important;max-width:1000px!important;font-size:46px!important}#stage.land #cap::after{display:none}#stage.land #badge{top:24px!important;left:28px!important}#stage.land #end .n{font-size:96px}#stage.land #endsvg{width:260px;height:270px}`; document.head.appendChild(css);
+  const bd=document.getElementById('badge'); if(bd){bd.style.top='24px';}
+};
