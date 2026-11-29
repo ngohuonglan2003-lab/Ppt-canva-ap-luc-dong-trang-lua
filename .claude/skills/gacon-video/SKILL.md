@@ -5,6 +5,7 @@ description: Làm video YouTube Shorts / TikTok hoạt hình 2D cho bé 1–3 tu
 
 # Kênh Gà Con – quy trình làm video
 
+> **QUY TẮC CỐ ĐỊNH: CỨ MỖI 10 TẬP MỚI → LÀM LUÔN 1 VIDEO DÀI KHUNG NGANG 16:9.** Không cần người dùng nhắc. Sau khi xuất bản chuẩn 10 tập ngắn (đã có giọng), chạy `bash scripts/make_long.sh "<Tên bộ>" <OUT> <10 tập>`. Lệnh này tạo video và file chương. Sau đó làm **ảnh bìa kiểu E** (hộp quà bí mật) và **tiêu đề, mô tả có chương, hashtag, thẻ** theo `references/youtube_long_mau.md`. Giao cùng lúc với 10 tập.
 > **TỪ 29/11/2026: ĐĂNG VIDEO DÀI KHUNG NGANG 16:9 (khoảng 5 phút) TRÊN YOUTUBE, KHÔNG ĐĂNG SHORTS NỮA.** Xem `references/VIDEO_DAI_KHUNG_NGANG.md`. Vẫn làm các tập ngắn theo quy trình mặc định, rồi ghép khoảng 10 tập thành một video ngang có chương và ảnh bìa 16:9.
 > **LÀM TẬP MỚI → ĐỌC `references/QUY_TRINH_MAC_DINH.md` VÀ LÀM ĐÚNG THEO ĐÓ.**
 > Khuôn tự động: chỉ viết `LINES` (câu + tag), góc máy và hiệu ứng theo chỉ số câu, cảnh vẽ bằng hàm có sẵn. Chạy `scripts/pipeline.sh build | preview | script | cut | final`. Mốc thời gian, âm thanh, lời thoại và spec tách câu đều tự sinh. Bảng kiểm tra có phủ vùng an toàn.

@@ -92,6 +92,7 @@ bash pipeline.sh final voice.mp3 ep32_ten ...
 Ghép giọng, nhép miệng, hạ nhạc dưới giọng, xuất bản chuẩn 1080×1920.
 
 ## 5. Bàn giao
+- **Mỗi lô 10 tập: làm thêm 1 video dài khung ngang** gồm `make_long.sh`, ảnh bìa E (`thumb_shot.js` + `thumb_long/compose2.html` khối #E + `shoot2.js`) và mô tả có chương. Xem `references/VIDEO_DAI_KHUNG_NGANG.md`.
 - Video bản chuẩn và file caption tiếng Anh (YouTube + TikTok). Mẫu: `references/caption_ep12-21_en.md`.
 - **Không làm ảnh bìa.**
 - Nhắc người dùng tải file về (scratchpad là thư mục tạm).
