@@ -976,7 +976,7 @@ function showDone(o){
       const url = URL.createObjectURL(blob);
       wrap.innerHTML = `<img src="${url}" alt="Ảnh đơn hàng" style="width:100%;border-radius:16px;border:1px solid var(--line)">`;
     });
-    const c = o.card, caption = `${c.name} - ${c.phone} - COD ${vnd(c.coc ? c.t.cod : c.t.total)}`;
+    const c = o.card, caption = `Đơn của: ${c.name}\nSĐT: ${c.phone}\nTiền COD: ${vnd(c.coc ? c.t.cod : c.t.total)}`;
     if ($('#zStep1')) $('#zStep1').onclick = () => {
       let copied = false;
       try {
@@ -991,7 +991,7 @@ function showDone(o){
       if (!copied) toast('Giữ tay vào ảnh phía trên → Sao chép, rồi dán vào Zalo');
       window.open(zaloLink, '_blank');
     };
-    if ($('#zStep2')) $('#zStep2').onclick = () => copyText(caption).then(() => toast('Đã copy: ' + caption));
+    if ($('#zStep2')) $('#zStep2').onclick = () => copyText(caption).then(() => toast('Đã copy tên, SĐT, tiền COD'));
     $('#shareImg').onclick = async () => {
       const blob = await blobP; if (!blob) return;
       const file = new File([blob], 'don-dat-giay.png', { type: 'image/png' });
