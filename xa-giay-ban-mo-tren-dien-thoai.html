@@ -656,9 +656,9 @@ function openCheckout(){
   openSheet(head('Thông tin nhận hàng') + `<form id="co" novalidate>
     <div class="f"><label for="cn">Họ và tên *</label><input id="cn" name="hoten" autocomplete="name" value="${esc(c.name)}" placeholder="Nguyễn Văn A"></div>
     <div class="f"><label for="cp">Số điện thoại *</label><input id="cp" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(c.phone)}" placeholder="09xx xxx xxx"></div>
-    <div class="f"><label for="cpv">Tỉnh / Thành phố *</label><input id="cpv" name="province" list="provinces" autocomplete="address-level1" value="${esc(c.province||'')}" placeholder="Gõ để chọn, vd Hà Nội"><datalist id="provinces"><option value="Hà Nội"><option value="TP. Hồ Chí Minh"><option value="Hải Phòng"><option value="Đà Nẵng"><option value="Cần Thơ"><option value="Huế"><option value="An Giang"><option value="Bắc Ninh"><option value="Cà Mau"><option value="Cao Bằng"><option value="Đắk Lắk"><option value="Điện Biên"><option value="Đồng Nai"><option value="Đồng Tháp"><option value="Gia Lai"><option value="Hà Tĩnh"><option value="Hưng Yên"><option value="Khánh Hòa"><option value="Lai Châu"><option value="Lâm Đồng"><option value="Lạng Sơn"><option value="Lào Cai"><option value="Nghệ An"><option value="Ninh Bình"><option value="Phú Thọ"><option value="Quảng Ngãi"><option value="Quảng Ninh"><option value="Quảng Trị"><option value="Sơn La"><option value="Tây Ninh"><option value="Thái Nguyên"><option value="Thanh Hóa"><option value="Tuyên Quang"><option value="Vĩnh Long"></datalist></div>
+    <div class="f"><label for="cpv">Tỉnh / Thành phố *</label><input id="cpv" name="province" list="provinces" autocomplete="address-level1" value="${esc(c.province||'')}" placeholder="Gõ để chọn, vd Hà Nội"><small class="hint" id="pvHint"></small><datalist id="provinces"><option value="Hà Nội"><option value="TP. Hồ Chí Minh"><option value="Hải Phòng"><option value="Đà Nẵng"><option value="Cần Thơ"><option value="Huế"><option value="An Giang"><option value="Bắc Ninh"><option value="Cà Mau"><option value="Cao Bằng"><option value="Đắk Lắk"><option value="Điện Biên"><option value="Đồng Nai"><option value="Đồng Tháp"><option value="Gia Lai"><option value="Hà Tĩnh"><option value="Hưng Yên"><option value="Khánh Hòa"><option value="Lai Châu"><option value="Lâm Đồng"><option value="Lạng Sơn"><option value="Lào Cai"><option value="Nghệ An"><option value="Ninh Bình"><option value="Phú Thọ"><option value="Quảng Ngãi"><option value="Quảng Ninh"><option value="Quảng Trị"><option value="Sơn La"><option value="Tây Ninh"><option value="Thái Nguyên"><option value="Thanh Hóa"><option value="Tuyên Quang"><option value="Vĩnh Long"></datalist></div>
     <div class="f2">
-      <div class="f"><label for="cwd">Phường / Xã *</label><input id="cwd" name="ward" autocomplete="address-level3" value="${esc(c.ward||'')}" placeholder="vd Phường Bến Thành"></div>
+      <div class="f"><label for="cwd">Phường / Xã *</label><input id="cwd" name="ward" autocomplete="address-level3" value="${esc(c.ward||'')}" placeholder="vd Phường Bến Thành"><small class="hint">Ghi phường/xã mới. Không rõ thì ghi tên cũ, kèm quận/huyện cũ ở ô bên cạnh</small></div>
       <div class="f"><label for="cdt">Quận / Huyện <small class="hint">(cũ, nếu nhớ)</small></label><input id="cdt" name="district" autocomplete="address-level2" value="${esc(c.district||'')}" placeholder="vd Quận 1"></div>
     </div>
     <div class="f"><label for="ca">Số nhà, tên đường, thôn/xóm *</label><input id="ca" name="street" autocomplete="address-line1" value="${esc(c.street||'')}" placeholder="vd 12 Lê Lợi"></div>
@@ -691,6 +691,7 @@ function openCheckout(){
   f.addEventListener('change', e => { if (e.target.name==='pay') draw(); });
   let tm; f.phone.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(draw, 500); });
   $('#back').onclick = openCart;
+  f.province.addEventListener('change', () => { const r = fixProvince(f.province.value); if (r.value) f.province.value = r.value; $('#pvHint').textContent = r.note ? '✓ ' + r.note : (r.bad ? 'Chọn tỉnh trong danh sách gợi ý' : ''); });
   draw();
   f.onsubmit = e => { e.preventDefault(); submit(f, t); };
 }
@@ -710,6 +711,16 @@ function copyText(t){
   fb(); return Promise.resolve();
 }
 
+/* Tỉnh mới (sau sáp nhập 7/2025) và tên tỉnh cũ → tỉnh mới */
+const NEW_PROV = ["Hà Nội","TP. Hồ Chí Minh","Hải Phòng","Đà Nẵng","Cần Thơ","Huế","An Giang","Bắc Ninh","Cà Mau","Cao Bằng","Đắk Lắk","Điện Biên","Đồng Nai","Đồng Tháp","Gia Lai","Hà Tĩnh","Hưng Yên","Khánh Hòa","Lai Châu","Lâm Đồng","Lạng Sơn","Lào Cai","Nghệ An","Ninh Bình","Phú Thọ","Quảng Ngãi","Quảng Ninh","Quảng Trị","Sơn La","Tây Ninh","Thái Nguyên","Thanh Hóa","Tuyên Quang","Vĩnh Long"];
+const OLD_PROV = { "ha giang":"Tuyên Quang","yen bai":"Lào Cai","bac kan":"Thái Nguyên","vinh phuc":"Phú Thọ","hoa binh":"Phú Thọ","bac giang":"Bắc Ninh","thai binh":"Hưng Yên","hai duong":"Hải Phòng","ha nam":"Ninh Bình","nam dinh":"Ninh Bình","quang binh":"Quảng Trị","quang nam":"Đà Nẵng","kon tum":"Quảng Ngãi","binh dinh":"Gia Lai","ninh thuan":"Khánh Hòa","dak nong":"Lâm Đồng","binh thuan":"Lâm Đồng","phu yen":"Đắk Lắk","ba ria vung tau":"TP. Hồ Chí Minh","vung tau":"TP. Hồ Chí Minh","binh duong":"TP. Hồ Chí Minh","binh phuoc":"Đồng Nai","long an":"Tây Ninh","soc trang":"Cần Thơ","hau giang":"Cần Thơ","ben tre":"Vĩnh Long","tra vinh":"Vĩnh Long","tien giang":"Đồng Tháp","bac lieu":"Cà Mau","kien giang":"An Giang","thua thien hue":"Huế","ho chi minh":"TP. Hồ Chí Minh","tp hcm":"TP. Hồ Chí Minh","hcm":"TP. Hồ Chí Minh","sai gon":"TP. Hồ Chí Minh","tphcm":"TP. Hồ Chí Minh","hn":"Hà Nội" };
+const pkey = v => norm(v).replace(/^(tinh|thanh pho|tp\.?)\s+/,'').replace(/[–\-.,]/g,' ').replace(/\s+/g,' ').trim();
+function fixProvince(v){
+  const k = pkey(v); if (!k) return { value: '' };
+  const hit = NEW_PROV.find(p => pkey(p) === k); if (hit) return { value: hit };
+  if (OLD_PROV[k]) return { value: OLD_PROV[k], note: `${v.trim()} nay thuộc ${OLD_PROV[k]}` };
+  return { value: v.trim(), bad: true };
+}
 let sentBody = null, sentAt = 0;
 function sendFormNewTab(url, params){
   const fm = document.createElement('form');
@@ -742,11 +753,13 @@ function verifySend(phone){
 }
 function submit(f, t){
   const name = f.hoten.value.trim(), phone = f.phone.value.replace(/[\s.]/g,''), note = f.note.value.trim(), err = $('#cerr');
-  const province = f.province.value.trim(), ward = f.ward.value.trim(), district = f.district.value.trim(), street = f.street.value.trim();
+  const province = fixProvince(f.province.value).value || '', ward = f.ward.value.trim(), district = f.district.value.trim(), street = f.street.value.trim();
   const address = [street, ward, district, province].filter(Boolean).join(', ');
   if (name.length < 2){ err.textContent = 'Bạn nhập họ tên giúp shop nhé'; return f.hoten.focus(); }
   if (!/^(0|\+84)\d{9}$/.test(phone)){ err.textContent = 'Số điện thoại cần 10 số, bắt đầu bằng 0'; return f.phone.focus(); }
   if (province.length < 2){ err.textContent = 'Bạn chọn tỉnh/thành phố nhé'; return f.province.focus(); }
+  if (fixProvince(province).bad){ err.textContent = 'Tỉnh/thành chưa đúng, bạn chọn trong danh sách gợi ý nhé (34 tỉnh mới)'; return f.province.focus(); }
+  if (/\b(huyen|thi xa|thanh pho|quan \d+)\b/.test(norm(ward)) || ward.includes(',')){ err.textContent = 'Ô Phường/Xã chỉ ghi tên phường hoặc xã (vd Phường Bến Thành). Quận/huyện cũ ghi ở ô bên cạnh nhé'; return f.ward.focus(); }
   if (ward.length < 2){ err.textContent = 'Bạn nhập phường/xã nhé'; return f.ward.focus(); }
   if (street.length < 2){ err.textContent = 'Bạn nhập số nhà, tên đường nhé'; return f.street.focus(); }
   err.textContent = '';
