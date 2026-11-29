@@ -694,6 +694,15 @@ function openCheckout(){
   f.onsubmit = e => { e.preventDefault(); submit(f, t); };
 }
 
+/* Gửi đơn bằng form ẩn (giống cách trình duyệt gửi form thường) — chạy ổn với Google Apps Script */
+function sendForm(url, params){
+  let fr = document.getElementById('sendFrame');
+  if (!fr){ fr = document.createElement('iframe'); fr.name = fr.id = 'sendFrame'; fr.style.display = 'none'; fr.title = 'gửi đơn'; document.body.appendChild(fr); }
+  const fm = document.createElement('form');
+  fm.method = 'POST'; fm.action = url; fm.target = 'sendFrame'; fm.acceptCharset = 'UTF-8'; fm.style.display = 'none';
+  for (const [k, v] of params){ const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; fm.appendChild(i); }
+  document.body.appendChild(fm); fm.submit(); setTimeout(() => fm.remove(), 5000);
+}
 function copyText(t){
   const fb = () => { const a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); try{document.execCommand('copy');}catch(e){} a.remove(); };
   try{ if (navigator.clipboard) return navigator.clipboard.writeText(t).catch(fb); }catch(e){}
@@ -718,7 +727,7 @@ function submit(f, t){
   if (S.orderEndpoint){
     const items = cart.map(i => { const p = byId(i.id); return { name:p.name, brand:p.brand, size:i.size, qty:i.qty, price:p.price, img: p.file ? S.imageBase + p.file : (/^https?:/.test(p.img) ? p.img : (p.img && !p.img.startsWith('data:') ? (S.imageBase || location.href.replace(/[^/]*$/,'')) + p.img : '')) }; });
     const body = new URLSearchParams({ name, phone, address, province, district, ward, street, note, pay: coc?'Đã cọc':'Tư vấn', items: JSON.stringify(items), subtotal:t.sub, ship:t.ship, total:t.total, deposit: coc?t.dep:0, cod: coc?t.cod:t.total });
-    try{ fetch(S.orderEndpoint, { method:'POST', mode:'no-cors', body }).catch(()=>{}); }catch(e){}
+    sendForm(S.orderEndpoint, body);
   }
   const orders = store.get('orders_v1', []);
   orders.unshift({ time: new Date().toISOString(), phone, items: lines.join('\n'), total: t.total, status: coc ? 'Chờ shop xác nhận cọc' : 'Chờ shop tư vấn' });
