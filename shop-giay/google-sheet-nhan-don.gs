@@ -31,7 +31,9 @@ var DIA_CHI_LAY_HANG = {
   pick_district: '',                    // quận/huyện (nếu GHTK của bạn còn yêu cầu)
   pick_ward: ''                         // phường/xã
 };
-var CAN_NANG_MOI_DOI_KG = 0.8;          // cân nặng ước tính 1 đôi kèm hộp
+// Sản phẩm mặc định trên GHTK: mọi đơn đều gửi là sản phẩm này (số lượng = số đôi khách đặt)
+var SAN_PHAM_GHTK = { name: 'giày 11', product_code: 'SKU287713309', barcode: '287713309' };
+var CAN_NANG_MOI_DOI_KG = 1.0;          // khối lượng 1 đôi, khớp với sản phẩm "giày 11" trên GHTK
 var GHTK_HOST = 'https://services.giaohangtietkiem.vn';
 // ==========================
 
@@ -198,9 +200,13 @@ function guiMotDon_(row) {
     try { items = JSON.parse(sh.getRange(row, COT.sanPham).getNote() || '[]'); } catch (e) {}
     if (!items.length) items = [{ name: String(cell('sanPham')).split('\n')[0] || 'Giày', qty: cell('soDoi') || 1 }];
     var body = {
-      products: items.map(function (it) {
-        return { name: it.name + (it.size ? ' size ' + it.size : ''), weight: CAN_NANG_MOI_DOI_KG, quantity: +it.qty || 1, price: +it.price || 0 };
-      }),
+      products: [{
+        name: SAN_PHAM_GHTK.name,
+        product_code: SAN_PHAM_GHTK.product_code,
+        weight: CAN_NANG_MOI_DOI_KG,
+        quantity: +cell('soDoi') || items.reduce(function (t, it) { return t + (+it.qty || 0); }, 0) || 1,
+        price: Math.round((+cell('tienGiay') || 0) / (+cell('soDoi') || 1))
+      }],
       order: {
         id: cell('maNoiBo') || ('XG' + row + '-' + Date.now()),
         pick_name: DIA_CHI_LAY_HANG.pick_name, pick_tel: DIA_CHI_LAY_HANG.pick_tel, pick_address: DIA_CHI_LAY_HANG.pick_address,
