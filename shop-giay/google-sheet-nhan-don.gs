@@ -10,7 +10,7 @@
  *
  * CÀI ĐẶT (làm 1 lần):
  *   A. Mở Google Sheet "Đơn hàng" → Tiện ích mở rộng → Apps Script → xoá code cũ → dán file này → Lưu.
- *   B. Sửa phần DIA_CHI_LAY_HANG bên dưới (địa chỉ shop để GHTK đến lấy hàng) → Lưu.
+ *   B. Điền địa chỉ lấy hàng ở tab "Cài đặt GHTK" (ô B11 → B16), token ở ô B2.
  *   C. Quay lại Sheet, tải lại trang → menu "🚚 GHTK" xuất hiện:
  *        - "1. Nhập token GHTK"  (lấy ở khachhang.giaohangtietkiem.vn → Cài đặt/Thông tin cửa hàng → API Token)
  *        - "2. Kiểm tra kết nối GHTK"
@@ -22,15 +22,16 @@
  * Token GHTK được cất trong "Thuộc tính tập lệnh" (không nằm trong code, không ai xem được qua web).
  */
 
-// ====== SỬA PHẦN NÀY ======
-var DIA_CHI_LAY_HANG = {
-  pick_name: 'Xả Giày Giá Rẻ',         // tên người gửi
-  pick_tel: '',                         // SĐT shop, vd 0912345678
-  pick_address: '',                     // số nhà, tên đường
-  pick_province: '',                    // tỉnh/thành, vd TP. Hồ Chí Minh
-  pick_district: '',                    // quận/huyện (nếu GHTK của bạn còn yêu cầu)
-  pick_ward: ''                         // phường/xã
-};
+// ====== ĐỊA CHỈ LẤY HÀNG ======
+// Điền ở tab "Cài đặt GHTK" (ô B11 → B16) — không cần sửa code.
+// (Nếu muốn ghi thẳng vào code thì điền vào đây, code sẽ ưu tiên giá trị ở đây.)
+var DIA_CHI_LAY_HANG_CODE = { pick_name: '', pick_tel: '', pick_address: '', pick_ward: '', pick_province: '', pick_district: '' };
+var O_DIA_CHI = { pick_name: 'B11', pick_tel: 'B12', pick_address: 'B13', pick_ward: 'B14', pick_province: 'B15', pick_district: 'B16' };
+var DIA_CHI_LAY_HANG = {};
+function diaChiLayHang_() {
+  Object.keys(O_DIA_CHI).forEach(function (k) { DIA_CHI_LAY_HANG[k] = DIA_CHI_LAY_HANG_CODE[k] || caiDat_(O_DIA_CHI[k]); });
+  return DIA_CHI_LAY_HANG;
+}
 // Sản phẩm mặc định trên GHTK: mọi đơn đều gửi là sản phẩm này (số lượng = số đôi khách đặt)
 var SAN_PHAM_GHTK = { name: 'giày 11', product_code: 'SKU287713309', barcode: '287713309' };
 var CAN_NANG_MOI_DOI_KG = 1.0;          // khối lượng 1 đôi, khớp với sản phẩm "giày 11" trên GHTK
@@ -185,6 +186,8 @@ function goiGhtk_(method, path, body) {
 function kiemTraKetNoi() {
   var kq;
   try {
+    diaChiLayHang_();
+    if (!DIA_CHI_LAY_HANG.pick_tel || !DIA_CHI_LAY_HANG.pick_province) throw new Error('Chưa điền địa chỉ lấy hàng ở tab "Cài đặt GHTK" (ô B11 → B15)');
     var q = '/services/shipment/fee?' + [
       'pick_province=' + encodeURIComponent(DIA_CHI_LAY_HANG.pick_province),
       'pick_district=' + encodeURIComponent(DIA_CHI_LAY_HANG.pick_district),
@@ -212,6 +215,7 @@ function guiMotDon_(row) {
   var ghi = function (k, val) { sh.getRange(row, COT[k]).setValue(val); };
   if (cell('maVanDon')) return;
   try {
+    diaChiLayHang_();
     var items = [];
     try { items = JSON.parse(sh.getRange(row, COT.sanPham).getNote() || '[]'); } catch (e) {}
     if (!items.length) items = [{ name: String(cell('sanPham')).split('\n')[0] || 'Giày', qty: cell('soDoi') || 1 }];
