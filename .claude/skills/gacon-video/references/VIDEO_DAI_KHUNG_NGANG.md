@@ -36,3 +36,8 @@ Người dùng chuyển sang đăng **video dài khung ngang** thay cho Shorts, 
   - Huy hiệu kênh ở góc.
 - **Tiêu đề khớp với ảnh bìa** và mở bằng câu hỏi hoặc câu bé hay nói. Mô tả mở bằng tình huống "Uh-oh…", chương đặt tên theo xung đột, có câu gợi ý ba mẹ hỏi bé.
 - Khuyên người dùng dùng tính năng **"Thử nghiệm và so sánh"** của YouTube để thử cả 3 ảnh bìa.
+
+### Người dùng thích kiểu C (trước và sau). Ưu tiên các biến thể gây tò mò hơn (`thumb_long/compose2.html` + `shoot2.js`):
+- **D. Che kết quả:** bên trái là xung đột ("MINE!"), bên phải là cảnh kết bị làm mờ, phủ dấu "?" khổng lồ và chữ "then…", dưới có "What happened?! 😲".
+- **E. Ba bước có hộp bí mật:** "MINE!" → hộp quà "?" kèm chữ "The secret?" → "HUG!".
+- **F. Hai cực cảm xúc:** "OUCH! 😱" rồi "BEST FRIENDS 🥰", ở giữa phía dưới có huy hiệu "HOW?!" (không che mặt nhân vật).
