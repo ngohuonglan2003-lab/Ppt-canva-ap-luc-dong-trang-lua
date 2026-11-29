@@ -22,3 +22,17 @@ Người dùng chuyển sang đăng **video dài khung ngang** thay cho Shorts, 
 6. **Mô tả:** có chương (0:00 Intro, …). Mẫu: `references/youtube_long_mau.md`.
 
 **Kiểm tra:** `LAND=1 node keys3.js ep.html en 1.2,9,24 out` rồi xem lại. Phụ đề không được che mặt nhân vật.
+
+## Ảnh bìa gây tò mò (người dùng muốn "tò mò, lý thú hơn")
+- **Chụp cận cảnh XUNG ĐỘT**, không chụp cảnh bình thường: `node thumb_shot.js ep.html <t> <zoom 1.5–2> <fx> <fy> out.png`.
+- Ghép chữ và hình vẽ bằng `scripts/thumb_long/compose.html` + `shoot.js` (đặt các ảnh nền a.png, b.png, c2.png cạnh file). Làm 3 kiểu:
+  - **A. Câu hỏi:** "WHO GETS IT?" cùng mũi tên và vòng tròn đỏ chỉ vào đồ vật đang bị giành.
+  - **B. Sắp có chuyện:** "OUCH!" + "Will he BITE?! 😱", khoanh tròn nhân vật gây chuyện.
+  - **C. Trước và sau:** "MINE!" rồi "HUG! 💛", kèm câu "How did they fix it?".
+- **Quy tắc:**
+  - Tối đa khoảng 3 từ chữ to.
+  - Mặt nhân vật thật to và biểu cảm mạnh.
+  - Có mũi tên hoặc vòng tròn đỏ.
+  - Huy hiệu kênh ở góc.
+- **Tiêu đề khớp với ảnh bìa** và mở bằng câu hỏi hoặc câu bé hay nói. Mô tả mở bằng tình huống "Uh-oh…", chương đặt tên theo xung đột, có câu gợi ý ba mẹ hỏi bé.
+- Khuyên người dùng dùng tính năng **"Thử nghiệm và so sánh"** của YouTube để thử cả 3 ảnh bìa.

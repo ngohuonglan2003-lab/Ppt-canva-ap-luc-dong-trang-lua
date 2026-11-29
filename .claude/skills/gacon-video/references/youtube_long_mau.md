@@ -1,32 +1,54 @@
-# YouTube (video dài, khung ngang) · Little Chick Kindness Stories · 5:04
+# YouTube video dài · Little Chick (5:04) · bản gây tò mò
 
-**Title:**
-Little Chick Learns to Be Kind 💛 10 Toddler Stories | Sharing, Sorry, Stop & More | 5 Minutes
+## Ảnh bìa (chọn 1 hoặc bật "Thử nghiệm và so sánh" của YouTube với cả 3)
+| File | Ý tưởng | Đi với tiêu đề |
+|---|---|---|
+| `Thumb_A.png` | "WHO GETS IT?", mũi tên chỉ vào chiếc xe đang bị giành | Tiêu đề 1 |
+| `Thumb_B.png` | "OUCH! Will he BITE?! 😱", khoanh tròn Duckie | Tiêu đề 2 |
+| `Thumb_C.png` | Trước "MINE!" rồi sau "HUG! 💛" và câu hỏi "How did they fix it?" | Tiêu đề 3 |
 
-**Description:**
-10 short stories about big toddler moments with Little Chick, Duckie and Froggy! 🐥🦆🐸
-Grabbing toys, biting, waiting, telling the truth, including friends, saying stop and more.
-Each story shows the problem, how it feels, and a kind way to fix it.
-Made for toddlers aged 1–3 and the grown-ups watching with them.
+## Tiêu đề (≤ 70 ký tự, chọn 1)
+1. **"MINE!" Who Gets the Toy? 🚗 Little Chick's 10 Kindness Stories for Toddlers**
+2. **Will Duckie BITE?! 😱 Little Chick Learns Kindness | Toddler Stories**
+3. **From "MINE!" to a Big HUG 💛 | 10 Little Chick Stories for Toddlers**
+
+## Description
+Uh-oh… Froggy grabbed the toy car, Duckie is SO mad he wants to bite, and somebody just knocked down the tower! 😱
+What will Little Chick do? 🐥
+
+Watch 10 short stories where toddler-sized problems turn into kind, happy fixes:
+grabbing toys, biting, waiting, breaking things, leaving friends out, saying stop, losing a race, being too loud and more.
+Every story shows the big feeling first, then a simple, kind way to solve it. These are words your little one can copy at home and at daycare.
+
+👶 For toddlers aged 1–3 · 🎧 bright, gentle voice · ⏱ about 30 seconds per story
 
 ⏱ Chapters
 0:00 Intro
-0:05 That's Mine! – ask first & trade
-0:35 No Biting! – teeth are for food
-1:03 I Want It NOW! – waiting is hard
-1:33 Oops, I Broke It! – tell the truth
-2:06 You Can't Play! – include everyone
-2:35 Stop! I Don't Like That! – stop means stop
-3:04 My Special Teddy – keep it safe, share the rest
-3:36 I Lost the Race! – be a good sport
-4:03 Too Loud! – quiet voice inside
-4:34 Excuse Me! – little manners
+0:05 "That's mine!" Who gets the car? 🚗
+0:35 Ouch! Will Duckie bite? 🦷
+1:03 "I want it NOW!" 🍪
+1:33 Oops! Teddy's ear fell off 🧸
+2:06 "You can't play!" 🐸
+2:35 "Stop! I don't like that!" ✋
+3:04 "Not my teddy!" 🐻
+3:36 "No fair, I lost!" 🏃
+4:03 Yaaay! Too loud! 📢
+4:34 Bump! The tower fell! 🧱
 
-#toddlerlearning #kindness #socialemotionallearning #preschool #gentleparenting
+💛 Parents: pause after each "uh-oh" and ask, "What should Little Chick do?" Toddlers love guessing!
+🔔 Subscribe for new Little Chick stories every week.
 
-**Settings:**
+#toddlerlearning #kindness #toddlerstories #socialemotionallearning #preschool #gentleparenting #kidscartoon #littlechick
+
+## Tags (mục Thẻ trên YouTube Studio)
+toddler stories, kindness for kids, sharing for toddlers, toddler behavior, social emotional learning, preschool cartoon, no biting, taking turns, big feelings toddlers, manners for kids, little chick, kids cartoon english
+
+## Caption ngắn (bài đăng Cộng đồng, hoặc Short dẫn sang video dài)
+"MINE!" 😤🚗 Who gets the toy car? Watch how Little Chick fixes it, plus 9 more toddler stories in our new 5-minute video! 💛
+#toddlerlearning #kindness #toddlermom
+
+## Cài đặt
 - Made for Kids: YES
 - Category: Education
 - Language: English
-- Thumbnail: upload `Thumb_KindnessStories_5min.png` (1280×720)
-- End screen: link to the "Little Chick Learns" playlist and the newest Short
+- End screen: playlist "Little Chick Learns" và video mới nhất
