@@ -32,6 +32,27 @@ function doPost(e) {
   return ContentService.createTextOutput('ok');
 }
 
+/** Khách tra cứu đơn bằng SĐT (chỉ trả mã đơn, ngày, mẫu giày, tổng tiền, trạng thái, không trả địa chỉ). */
+function doGet(e) {
+  var ph = String((e.parameter || {}).phone || '').replace(/\D/g, '').slice(-9);
+  var out = { orders: [] };
+  if (ph.length === 9) {
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Đơn hàng');
+    var v = sh.getDataRange().getValues(), map = {};
+    for (var i = 1; i < v.length; i++) {
+      var r = v[i], code = String(r[1]);
+      if (String(r[8]).replace(/\D/g, '').slice(-9) !== ph || !code) continue;
+      if (!map[code]) { map[code] = { code: code, time: r[0], items: '', total: 0, status: '' }; out.orders.push(map[code]); }
+      var o = map[code];
+      o.items += (o.items ? '\n' : '') + '- ' + r[3] + ' | size ' + r[5] + ' | SL ' + r[6];
+      if (r[14]) o.total = r[14];
+      if (r[17]) o.status = r[17];
+    }
+    out.orders.reverse();
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
 /** Chạy thử: chọn hàm testDon ở thanh trên → Chạy. Sẽ thêm 1 đơn thử vào Sheet. */
 function testDon() {
   doPost({ parameter: {
