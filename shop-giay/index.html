@@ -767,9 +767,10 @@ async function makeOrderImage(c){
   cv.width = W; cv.height = H;
   ctx.fillStyle = '#fbf1ec'; ctx.fillRect(0, 0, W, H);
   // đầu ảnh
-  ctx.fillStyle = '#f2457a'; ctx.fillRect(0, 0, W, 150);
-  ctx.fillStyle = '#fff'; ctx.font = `800 64px ${D}`; ctx.textBaseline = 'middle'; ctx.fillText('ĐƠN ĐẶT GIÀY', P, 66);
-  ctx.font = `500 30px ${F}`; ctx.fillText(`${S.name} · ${new Date().toLocaleString('vi-VN', {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric'})}`, P, 118);
+  const theme = c.coc ? '#16a34a' : '#f59e0b';
+  ctx.fillStyle = theme; ctx.fillRect(0, 0, W, 150);
+  ctx.fillStyle = '#fff'; ctx.font = `800 64px ${D}`; ctx.textBaseline = 'middle'; ctx.fillText(c.coc ? 'ĐƠN ĐÃ CỌC ✔' : 'ĐƠN CẦN TƯ VẤN', P, 80);
+  ctx.font = `500 30px ${F}`; ctx.fillText(`${S.name} · ${new Date().toLocaleString('vi-VN', {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric'})}`, P, 126);
   const codAmt = c.coc ? c.t.cod : c.t.total;
   ctx.fillStyle = '#3a1c17'; ctx.fillRect(0, 150, W, 84);
   ctx.fillStyle = '#fff'; ctx.font = `800 36px ${D}`;
@@ -814,6 +815,7 @@ async function makeOrderImage(c){
     ctx.textAlign = 'left'; ctx.fillText(a, P + 10, y); ctx.textAlign = 'right'; ctx.fillText(b, W - P - 10, y); ctx.textAlign = 'left';
     y += 52;
   });
+  ctx.strokeStyle = theme; ctx.lineWidth = 28; ctx.strokeRect(14, 14, W - 28, H - 28);
   return new Promise((res, rej) => { try { cv.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'); } catch(e){ rej(e); } });
 }
 let sentBody = null, sentAt = 0;
@@ -891,7 +893,7 @@ function submit(f, t){
 function showDone(o){
   const { name, phone, coc } = o;
   const c = o.card;
-  const caption = c ? `Đơn của: ${c.name}\nSĐT: ${c.phone}\nTiền COD: ${vnd(c.coc ? c.t.cod : c.t.total)}` : '';
+  const caption = c ? `${c.coc ? '✅ ĐƠN ĐÃ CỌC ' + vnd(c.t.dep) : '💬 ĐƠN CẦN TƯ VẤN'}\nĐơn của: ${c.name}\nSĐT: ${c.phone}\nTiền COD: ${vnd(c.coc ? c.t.cod : c.t.total)}` : '';
   const shopName = S.contact.zaloName || 'shop', shopPhone = S.contact.zalo || '';
   openSheet(head('Đặt hàng xong') + `<div class="done">
     <div class="ok"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
