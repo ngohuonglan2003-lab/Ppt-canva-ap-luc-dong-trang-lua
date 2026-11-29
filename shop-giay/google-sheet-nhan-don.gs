@@ -30,6 +30,8 @@ var O_DIA_CHI = { pick_name: 'B11', pick_tel: 'B12', pick_address: 'B13', pick_w
 var DIA_CHI_LAY_HANG = {};
 function diaChiLayHang_() {
   Object.keys(O_DIA_CHI).forEach(function (k) { DIA_CHI_LAY_HANG[k] = DIA_CHI_LAY_HANG_CODE[k] || caiDat_(O_DIA_CHI[k]); });
+  DIA_CHI_LAY_HANG.pick_tel = String(DIA_CHI_LAY_HANG.pick_tel).replace(/\D/g, '');
+  if (DIA_CHI_LAY_HANG.pick_tel && DIA_CHI_LAY_HANG.pick_tel[0] !== '0') DIA_CHI_LAY_HANG.pick_tel = '0' + DIA_CHI_LAY_HANG.pick_tel;
   return DIA_CHI_LAY_HANG;
 }
 // Sản phẩm mặc định trên GHTK: mọi đơn đều gửi là sản phẩm này (số lượng = số đôi khách đặt)
