@@ -7,7 +7,9 @@
 | `Thumb_B.png` | "OUCH! Will he BITE?! 😱", khoanh tròn Duckie | Tiêu đề 2 |
 | `Thumb_C.png` | Trước "MINE!" rồi sau "HUG! 💛" và câu hỏi "How did they fix it?" | Tiêu đề 3 |
 
-## Tiêu đề (≤ 70 ký tự, chọn 1)
+## Tiêu đề (≤ 70 ký tự). MẶC ĐỊNH theo ảnh bìa E: The Secret to Stop "MINE!" 🎁 | 10 Little Chick Stories
+
+Các lựa chọn cũ:
 1. **"MINE!" Who Gets the Toy? 🚗 Little Chick's 10 Kindness Stories for Toddlers**
 2. **Will Duckie BITE?! 😱 Little Chick Learns Kindness | Toddler Stories**
 3. **From "MINE!" to a Big HUG 💛 | 10 Little Chick Stories for Toddlers**

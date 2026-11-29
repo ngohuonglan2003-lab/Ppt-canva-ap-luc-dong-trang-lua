@@ -41,3 +41,11 @@ Người dùng chuyển sang đăng **video dài khung ngang** thay cho Shorts, 
 - **D. Che kết quả:** bên trái là xung đột ("MINE!"), bên phải là cảnh kết bị làm mờ, phủ dấu "?" khổng lồ và chữ "then…", dưới có "What happened?! 😲".
 - **E. Ba bước có hộp bí mật:** "MINE!" → hộp quà "?" kèm chữ "The secret?" → "HUG!".
 - **F. Hai cực cảm xúc:** "OUCH! 😱" rồi "BEST FRIENDS 🥰", ở giữa phía dưới có huy hiệu "HOW?!" (không che mặt nhân vật).
+
+### ✅ NGƯỜI DÙNG ĐÃ CHỌN KIỂU E (29/11/2026). Mặc định cho mọi video dài:
+- **Bố cục ba bước:** bên trái là xung đột ("MINE!", mặt giận), giữa là **hộp quà bí mật "?"** kèm chữ "The secret?", bên phải là kết thúc vui ("HUG!").
+- **Tiêu đề đi kèm:** mẫu "The Secret to Stop "MINE!" 🎁 | 10 Little Chick Stories". Đổi chữ theo xung đột chính của bộ video.
+- **Cách làm:**
+  - Dùng `thumb_shot.js` chụp cận cảnh xung đột (a.png) và cảnh làm hòa (c2.png).
+  - Sửa chữ trong khối `#E` của `thumb_long/compose2.html`.
+  - Chạy `shoot2.js`, rồi dùng file `Thumb_E.png`.
