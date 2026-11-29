@@ -198,6 +198,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .note{background:var(--butter);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.5}
 .done{text-align:center}
 .done .ok{width:84px;height:84px;border-radius:50%;background:var(--mint);display:grid;place-items:center;margin:6px auto 10px;color:#1c7a4d}
+.ocard{margin:12px 0;text-align:left}
 .done pre{text-align:left;white-space:pre-wrap;background:var(--bg);border-radius:18px;padding:14px;font-size:14px;font-family:var(--body);max-height:240px;overflow:auto}
 .ordcard{background:#fff;border-radius:20px;padding:14px 16px;margin-bottom:10px;border:1.5px solid var(--line)}
 .ordcard .h{display:flex;justify-content:space-between;gap:8px;font-weight:700}
@@ -791,6 +792,78 @@ function setupAddress(f){
     });
   };
 }
+/* ---------- Ảnh đơn hàng (có hình giày) để gửi Zalo ---------- */
+function loadImg(src){
+  return new Promise(res => {
+    if (!src) return res(null);
+    const im = new Image(); if (!src.startsWith('data:')) im.crossOrigin = 'anonymous';
+    const t = setTimeout(() => res(null), 6000);
+    im.onload = () => { clearTimeout(t); res(im); }; im.onerror = () => { clearTimeout(t); res(null); };
+    im.src = src;
+  });
+}
+function wrapText(ctx, text, maxW){
+  const words = String(text).split(' '), out = []; let line = '';
+  for (const w of words){ const tryL = line ? line + ' ' + w : w; if (ctx.measureText(tryL).width > maxW && line){ out.push(line); line = w; } else line = tryL; }
+  if (line) out.push(line); return out;
+}
+async function makeOrderImage(c){
+  try { await document.fonts.ready; } catch(e){}
+  const W = 1080, P = 56, F = '"Be Vietnam Pro", system-ui, -apple-system, sans-serif', D = '"Baloo 2", "Be Vietnam Pro", system-ui, sans-serif';
+  const imgs = await Promise.all(c.items.map(it => loadImg(it.img)));
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  // đo chiều cao
+  ctx.font = `500 34px ${F}`;
+  const addrLines = wrapText(ctx, c.address, W - P*2 - 120);
+  const noteLines = c.note ? wrapText(ctx, 'Ghi chú: ' + c.note, W - P*2 - 80) : [];
+  const ROW = 300, H = 190 + c.items.length * (ROW + 24) + 60 + (3 + addrLines.length + noteLines.length) * 48 + 60 + 5 * 52 + 90;
+  cv.width = W; cv.height = H;
+  ctx.fillStyle = '#fbf1ec'; ctx.fillRect(0, 0, W, H);
+  // đầu ảnh
+  ctx.fillStyle = '#f2457a'; ctx.fillRect(0, 0, W, 150);
+  ctx.fillStyle = '#fff'; ctx.font = `800 64px ${D}`; ctx.textBaseline = 'middle'; ctx.fillText('ĐƠN ĐẶT GIÀY', P, 66);
+  ctx.font = `500 30px ${F}`; ctx.fillText(`${S.name} · ${new Date().toLocaleString('vi-VN', {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric'})}`, P, 118);
+  let y = 190;
+  const rr = (x, yy, w, h, r) => { ctx.beginPath(); ctx.moveTo(x+r, yy); ctx.arcTo(x+w, yy, x+w, yy+h, r); ctx.arcTo(x+w, yy+h, x, yy+h, r); ctx.arcTo(x, yy+h, x, yy, r); ctx.arcTo(x, yy, x+w, yy, r); ctx.closePath(); };
+  c.items.forEach((it, i) => {
+    ctx.fillStyle = '#fff'; rr(P, y, W - P*2, ROW, 32); ctx.fill();
+    const s = ROW - 40, ix = P + 20, iy = y + 20;
+    ctx.save(); rr(ix, iy, s, s, 24); ctx.clip();
+    const im = imgs[i];
+    if (im){ const r = Math.max(s / im.width, s / im.height), w = im.width * r, h = im.height * r; ctx.drawImage(im, ix + (s - w)/2, iy + (s - h)/2, w, h); }
+    else { ctx.fillStyle = '#f3e4dc'; ctx.fillRect(ix, iy, s, s); ctx.fillStyle = '#7a5b55'; ctx.font = `600 26px ${F}`; ctx.textAlign = 'center'; ctx.fillText('(chưa có ảnh)', ix + s/2, iy + s/2); ctx.textAlign = 'left'; }
+    ctx.restore();
+    const tx = ix + s + 32, tw = W - P - 24 - tx;
+    ctx.fillStyle = '#7a5b55'; ctx.font = `700 26px ${F}`; ctx.fillText(String(it.brand || '').toUpperCase(), tx, y + 50);
+    ctx.fillStyle = '#3a1c17'; ctx.font = `800 40px ${D}`;
+    const nl = wrapText(ctx, it.name, tw).slice(0, 2); nl.forEach((l, k) => ctx.fillText(l, tx, y + 98 + k * 46));
+    const by = y + 98 + nl.length * 46 + 16;
+    ctx.fillStyle = '#3a1c17'; rr(tx, by - 28, 210, 56, 28); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = `800 34px ${D}`; ctx.fillText(`SIZE ${it.size}`, tx + 26, by + 2);
+    ctx.fillStyle = '#3b1f1a'; ctx.font = `700 34px ${F}`; ctx.fillText(`× ${it.qty}`, tx + 236, by + 2);
+    ctx.fillStyle = '#f2457a'; ctx.font = `800 40px ${D}`; ctx.fillText(vnd(it.price * it.qty), tx, by + 66);
+    y += ROW + 24;
+  });
+  // khách hàng
+  y += 20; ctx.fillStyle = '#fff'; const ch = (3 + addrLines.length + noteLines.length) * 48 + 30; rr(P, y, W - P*2, ch, 32); ctx.fill();
+  let ty = y + 50; ctx.fillStyle = '#3b1f1a';
+  ctx.font = `800 36px ${D}`; ctx.fillText('👤 ' + c.name, P + 30, ty); ty += 52;
+  ctx.font = `600 34px ${F}`; ctx.fillText('📞 ' + c.phone, P + 30, ty); ty += 52;
+  ctx.font = `500 34px ${F}`; addrLines.forEach((l, k) => { ctx.fillText((k ? '     ' : '🏠 ') + l, P + 30, ty); ty += 48; });
+  ctx.fillStyle = '#7a5b55'; noteLines.forEach(l => { ctx.fillText(l, P + 30, ty); ty += 48; });
+  y += ch + 30;
+  // tiền
+  const t = c.t, rows = [['Tiền giày (' + t.n + ' đôi)', vnd(t.sub)], ['Ship COD GHTK', vnd(t.ship)], ['Tổng', vnd(t.total)]];
+  if (c.coc){ rows.push(['Đã chuyển cọc', vnd(t.dep)], ['Trả shipper khi nhận', vnd(t.cod)]); } else rows.push(['Nhờ shop tư vấn trước khi cọc', '']);
+  rows.forEach(([a, b], k) => {
+    const big = a === 'Tổng';
+    ctx.fillStyle = big ? '#3a1c17' : (a.startsWith('Đã chuyển') ? '#f2457a' : '#3b1f1a');
+    ctx.font = big ? `800 42px ${D}` : `500 34px ${F}`;
+    ctx.textAlign = 'left'; ctx.fillText(a, P + 10, y); ctx.textAlign = 'right'; ctx.fillText(b, W - P - 10, y); ctx.textAlign = 'left';
+    y += 52;
+  });
+  return new Promise((res, rej) => { try { cv.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'); } catch(e){ rej(e); } });
+}
 let sentBody = null, sentAt = 0;
 function sendFormNewTab(url, params){
   const fm = document.createElement('form');
@@ -837,6 +910,7 @@ function submit(f, t){
   store.set('cust_v1', {name, phone, province, ward, district, street, note});
   const coc = f.pay.value === 'coc';
   const lines = cart.map(i => { const p = byId(i.id); return `- ${p.name} (${p.brand}) | size ${i.size} | SL ${i.qty} | ${vnd(p.price*i.qty)}`; });
+  const card = { name, phone, address, note, coc, t, items: cart.map(i => { const p = byId(i.id); return { name: p.name, brand: p.brand, size: i.size, qty: i.qty, price: p.price, img: p.img || '' }; }) };
   const text = `🛒 ĐƠN ĐẶT GIÀY\n👤 ${name}\n📞 ${phone}\n🏠 ${address}\n${note ? '📝 '+note+'\n' : ''}\n${lines.join('\n')}\n\nTiền giày: ${vnd(t.sub)}\nShip COD GHTK: ${vnd(t.ship)}\nTổng: ${vnd(t.total)}\n` +
     (coc ? `✅ Đã chuyển cọc: ${vnd(t.dep)} (ND: COC ${phone.replace(/\D/g,'')})\nTrả shipper: ${vnd(t.cod)}` : `💬 Nhờ shop tư vấn trước khi cọc`);
   const orders = store.get('orders_v1', []);
@@ -847,7 +921,7 @@ function submit(f, t){
     const items = cart.map(i => { const p = byId(i.id); return { name:p.name, brand:p.brand, size:i.size, qty:i.qty, price:p.price, img: p.file ? S.imageBase + p.file : (/^https?:/.test(p.img) ? p.img : (p.img && !p.img.startsWith('data:') ? (S.imageBase || location.href.replace(/[^/]*$/,'')) + p.img : '')) }; });
     const back = location.href.split('#')[0];
     const body = new URLSearchParams({ name, phone, address, province, district, ward, street, note, pay: coc?'Đã cọc':'Tư vấn', items: JSON.stringify(items), subtotal:t.sub, ship:t.ship, total:t.total, deposit: coc?t.dep:0, cod: coc?t.cod:t.total, back });
-    store.set('pending_v1', { name, phone, coc, text, at: Date.now() });
+    store.set('pending_v1', { name, phone, coc, text, card, at: Date.now() });
     cart = []; store.set('cart_v2', cart);
     // Gửi đơn bằng form thường (chuyển trang) — cách chắc chắn nhất với Google Apps Script.
     // Trang của Google hiện "Đặt hàng thành công" và nút quay lại shop (#da-dat).
@@ -860,7 +934,7 @@ function submit(f, t){
     return;
   }
   cart = []; store.set('cart_v2', cart); syncCart();
-  showDone({ name, phone, coc, text, confirmed: false });
+  showDone({ name, phone, coc, text, card, confirmed: false });
 }
 function showDone(o){
   const { name, phone, coc, text } = o;
@@ -870,11 +944,33 @@ function showDone(o){
     ${o.confirmed ? `<div class="note ok" style="margin:10px 0">✅ Shop đã nhận đơn của bạn.</div>` : ''}
     <p style="color:var(--ink2)">${o.confirmed ? '' : 'Đơn đã được copy sẵn, bạn gửi cho shop qua Zalo/Messenger' + (coc ? ' kèm ảnh chụp chuyển khoản' : '') + '. '}
       Shop kiểm tra ${coc ? 'tiền cọc' : 'thông tin'} rồi gửi hàng qua Giao Hàng Tiết Kiệm. Có mã vận đơn, bạn tra cứu ngay trên web bằng số điện thoại <b>${esc(phone)}</b>, hoặc mở app GHTK tìm theo số điện thoại.</p>
-    <pre>${esc(text)}</pre>
-    <div class="btns"><button class="btn soft" id="cpy">Copy đơn</button>
+    ${o.card ? `<div class="ocard"><p class="eyebrow" style="font-size:13px;margin-bottom:6px">Ảnh đơn hàng · giữ tay vào ảnh để sao chép / lưu</p><div id="ocWrap"><p style="color:var(--ink2)">Đang tạo ảnh…</p></div></div>
+      <div class="btns"><button class="btn" id="shareImg" style="background:#0068ff">📷 Gửi ảnh đơn (Zalo, Messenger…)</button></div>` : ''}
+    <details style="margin-top:12px;text-align:left"><summary style="font-weight:700;cursor:pointer">Xem đơn dạng chữ</summary><pre>${esc(text)}</pre></details>
+    <div class="btns"><button class="btn soft" id="cpy">Copy đơn dạng chữ</button>
     ${zaloLink?`<a class="btn" style="background:#0068ff" href="${esc(zaloLink)}" target="_blank" rel="noopener">Nhắn shop qua Zalo</a>`:''}
     ${msgLink?`<a class="btn" style="background:#a033ff" href="${esc(msgLink)}" target="_blank" rel="noopener">Nhắn shop qua Messenger</a>`:''}</div></div>`, 'done');
   $('#cpy').onclick = () => copyText(text).then(()=>toast('Đã copy đơn hàng'));
+  if (o.card){
+    const blobP = makeOrderImage(o.card).catch(() => null);
+    blobP.then(blob => {
+      const wrap = $('#ocWrap'); if (!wrap) return;
+      if (!blob){ wrap.innerHTML = '<p class="note">Không tạo được ảnh đơn, bạn dùng nút copy đơn dạng chữ nhé.</p>'; $('#shareImg').hidden = true; return; }
+      const url = URL.createObjectURL(blob);
+      wrap.innerHTML = `<img src="${url}" alt="Ảnh đơn hàng" style="width:100%;border-radius:16px;border:1px solid var(--line)">`;
+    });
+    $('#shareImg').onclick = async () => {
+      const blob = await blobP; if (!blob) return;
+      const file = new File([blob], 'don-dat-giay.png', { type: 'image/png' });
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], text: 'Đơn đặt giày của ' + o.name }); return; }
+      } catch (e){ if (e && e.name === 'AbortError') return; }
+      try {
+        if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){ await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); toast('Đã copy ảnh. Mở Zalo và dán vào tin nhắn'); return; }
+      } catch (e){}
+      toast('Giữ tay vào ảnh phía trên → Sao chép, rồi dán vào Zalo');
+    };
+  }
 }
 
 /* ---------- orders ---------- */
