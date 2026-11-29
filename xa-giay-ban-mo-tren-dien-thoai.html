@@ -194,6 +194,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .qr img{width:230px;max-width:100%;margin:6px auto;border-radius:14px}
 .bank{font-size:15px;line-height:1.75}
 .cp{border:0;background:var(--pink-soft);color:var(--pink);border-radius:8px;padding:1px 9px;font-weight:700;font-size:13px;margin-left:6px}
+.note.ok{background:var(--mint)}
 .note{background:var(--butter);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.5}
 .done{text-align:center}
 .done .ok{width:84px;height:84px;border-radius:50%;background:var(--mint);display:grid;place-items:center;margin:6px auto 10px;color:#1c7a4d}
@@ -709,6 +710,36 @@ function copyText(t){
   fb(); return Promise.resolve();
 }
 
+let sentBody = null, sentAt = 0;
+function sendFormNewTab(url, params){
+  const fm = document.createElement('form');
+  fm.method = 'POST'; fm.action = url; fm.target = '_blank'; fm.acceptCharset = 'UTF-8'; fm.style.display = 'none';
+  for (const [k, v] of params){ const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; fm.appendChild(i); }
+  document.body.appendChild(fm); fm.submit(); setTimeout(() => fm.remove(), 5000);
+}
+async function arrived(phone){
+  const r = await fetch(S.orderEndpoint + '?phone=' + encodeURIComponent(phone.replace(/\D/g,'')), {cache:'no-store'});
+  const d = await r.json();
+  return (d.orders || []).some(o => Date.parse(o.time) > sentAt - 10*60*1000);
+}
+function verifySend(phone){
+  const el = $('#sendStatus'); if (!el || !sentBody) return;
+  const waits = [4000, 6000, 8000]; let k = 0, failed = false;
+  const fail = () => {
+    if (!$('#sendStatus')) return;
+    el.className = 'note';
+    el.innerHTML = (failed ? 'Chưa kiểm tra được đơn đã tới shop hay chưa.' : '⚠️ Shop chưa nhận được đơn.') +
+      ` Bấm <b>Gửi lại đơn</b>: một tab mới mở ra, thấy chữ <b>ok</b> là xong. Hoặc copy đơn gửi shop qua Zalo.<br><button class="btn" id="resend" style="margin-top:10px;height:48px;font-size:18px">Gửi lại đơn</button>`;
+    $('#resend').onclick = () => { sendFormNewTab(S.orderEndpoint, sentBody); el.innerHTML = 'Đã gửi lại. Thấy chữ <b>ok</b> ở tab mới là shop đã nhận đơn.'; };
+  };
+  const tick = () => setTimeout(async () => {
+    if (!$('#sendStatus')) return;
+    try { if (await arrived(phone)){ el.className = 'note ok'; el.innerHTML = '✅ Shop đã nhận đơn của bạn.'; return; } }
+    catch (e){ failed = true; }
+    if (++k < waits.length) tick(); else fail();
+  }, waits[k]);
+  tick();
+}
 function submit(f, t){
   const name = f.hoten.value.trim(), phone = f.phone.value.replace(/[\s.]/g,''), note = f.note.value.trim(), err = $('#cerr');
   const province = f.province.value.trim(), ward = f.ward.value.trim(), district = f.district.value.trim(), street = f.street.value.trim();
@@ -728,6 +759,7 @@ function submit(f, t){
     const items = cart.map(i => { const p = byId(i.id); return { name:p.name, brand:p.brand, size:i.size, qty:i.qty, price:p.price, img: p.file ? S.imageBase + p.file : (/^https?:/.test(p.img) ? p.img : (p.img && !p.img.startsWith('data:') ? (S.imageBase || location.href.replace(/[^/]*$/,'')) + p.img : '')) }; });
     const body = new URLSearchParams({ name, phone, address, province, district, ward, street, note, pay: coc?'Đã cọc':'Tư vấn', items: JSON.stringify(items), subtotal:t.sub, ship:t.ship, total:t.total, deposit: coc?t.dep:0, cod: coc?t.cod:t.total });
     sendForm(S.orderEndpoint, body);
+    sentBody = body; sentAt = Date.now();
   }
   const orders = store.get('orders_v1', []);
   orders.unshift({ time: new Date().toISOString(), phone, items: lines.join('\n'), total: t.total, status: coc ? 'Chờ shop xác nhận cọc' : 'Chờ shop tư vấn' });
@@ -737,13 +769,15 @@ function submit(f, t){
   openSheet(head('Đặt hàng xong') + `<div class="done">
     <div class="ok"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <p style="font-family:var(--display);font-weight:800;font-size:24px;margin:0">Cảm ơn ${esc(name)}!</p>
-    <p style="color:var(--ink2)">${S.orderEndpoint ? 'Shop đã nhận đơn.' : 'Đơn đã được copy sẵn, bạn gửi cho shop qua Zalo/Messenger' + (coc ? ' kèm ảnh chụp chuyển khoản' : '') + '.'}
+    <p style="color:var(--ink2)">${S.orderEndpoint ? '' : 'Đơn đã được copy sẵn, bạn gửi cho shop qua Zalo/Messenger' + (coc ? ' kèm ảnh chụp chuyển khoản' : '') + '.'}
       Shop kiểm tra ${coc ? 'tiền cọc' : 'thông tin'} rồi gửi hàng qua Giao Hàng Tiết Kiệm. Có mã vận đơn, bạn tra cứu ngay trên web bằng số điện thoại <b>${esc(phone)}</b>, hoặc mở app GHTK tìm theo số điện thoại.</p>
+    ${S.orderEndpoint ? `<div class="note" id="sendStatus" style="margin-bottom:12px">⏳ Đang gửi đơn tới shop…</div>` : ''}
     <pre>${esc(text)}</pre>
     <div class="btns"><button class="btn soft" id="cpy">Copy đơn</button>
     ${zaloLink?`<a class="btn" style="background:#0068ff" href="${esc(zaloLink)}" target="_blank" rel="noopener">Gửi qua Zalo</a>`:''}
     ${msgLink?`<a class="btn" style="background:#a033ff" href="${esc(msgLink)}" target="_blank" rel="noopener">Gửi qua Messenger</a>`:''}</div></div>`, 'done');
   $('#cpy').onclick = () => copyText(text).then(()=>toast('Đã copy đơn hàng'));
+  if (S.orderEndpoint) verifySend(phone);
 }
 
 /* ---------- orders ---------- */
