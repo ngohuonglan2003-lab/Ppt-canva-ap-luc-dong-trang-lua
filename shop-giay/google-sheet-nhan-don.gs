@@ -42,6 +42,7 @@ var SO_COT = 23;
 
 function sheet_() { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TEN_TAB); }
 function token_() { return PropertiesService.getScriptProperties().getProperty('GHTK_TOKEN') || ''; }
+function maShop_() { return PropertiesService.getScriptProperties().getProperty('GHTK_SHOP_CODE') || ''; }
 
 /* ---------------- Nhận đơn từ web ---------------- */
 function doPost(e) {
@@ -122,10 +123,14 @@ function onOpen() {
 
 function nhapToken() {
   var ui = SpreadsheetApp.getUi();
-  var r = ui.prompt('Token GHTK', 'Dán API Token của shop (lấy trong tài khoản GHTK):', ui.ButtonSet.OK_CANCEL);
+  var r = ui.prompt('Token GHTK (bước 1/2)', 'Dán API Token của shop (khachhang.giaohangtietkiem.vn → Thông tin shop → Cấu hình API):', ui.ButtonSet.OK_CANCEL);
   if (r.getSelectedButton() !== ui.Button.OK) return;
-  PropertiesService.getScriptProperties().setProperty('GHTK_TOKEN', r.getResponseText().trim());
-  ui.alert('Đã lưu token. Bấm "2. Kiểm tra kết nối GHTK" để thử.');
+  var r2 = ui.prompt('Mã shop GHTK (bước 2/2)', 'Nhập mã shop của bạn (dạng S123456, xem ở Thông tin shop):', ui.ButtonSet.OK_CANCEL);
+  if (r2.getSelectedButton() !== ui.Button.OK) return;
+  var props = PropertiesService.getScriptProperties();
+  props.setProperty('GHTK_TOKEN', r.getResponseText().trim());
+  props.setProperty('GHTK_SHOP_CODE', r2.getResponseText().trim());
+  ui.alert('Đã lưu token và mã shop. Bấm "2. Kiểm tra kết nối GHTK" để thử.');
 }
 
 function batTuDong() {
@@ -156,10 +161,13 @@ function guiDonDaDuyet() {
 function goiGhtk_(method, path, body) {
   var tk = token_();
   if (!tk) throw new Error('Chưa nhập token GHTK (menu 🚚 GHTK → 1)');
-  var opt = { method: method, muteHttpExceptions: true, headers: { Token: tk }, contentType: 'application/json' };
+  var headers = { Token: tk };
+  if (maShop_()) headers['X-Client-Source'] = maShop_();
+  var opt = { method: method, muteHttpExceptions: true, headers: headers, contentType: 'application/json' };
   if (body) opt.payload = JSON.stringify(body);
   var res = UrlFetchApp.fetch(GHTK_HOST + path, opt);
   var txt = res.getContentText(), data;
+  if (res.getResponseCode() === 403) throw new Error('GHTK từ chối (403): token hoặc mã shop chưa đúng. Nhập lại ở menu 🚚 GHTK → 1.');
   try { data = JSON.parse(txt); } catch (err) { throw new Error('GHTK trả về ' + res.getResponseCode() + ': ' + txt.slice(0, 200)); }
   return data;
 }
