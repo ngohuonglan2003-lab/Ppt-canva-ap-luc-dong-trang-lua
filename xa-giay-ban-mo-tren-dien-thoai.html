@@ -812,26 +812,6 @@ function wrapText(ctx, text, maxW){
   for (const w of words){ const tryL = line ? line + ' ' + w : w; if (ctx.measureText(tryL).width > maxW && line){ out.push(line); line = w; } else line = tryL; }
   if (line) out.push(line); return out;
 }
-/* Ảnh ghép nhỏ: lưới ảnh các đôi giày + nhãn size × số lượng (cho Google Sheet) */
-async function makeThumb(items){
-  const list = items.slice(0, 6), n = list.length; if (!n) return '';
-  const T = 240, cols = n === 1 ? 1 : (n === 2 || n === 4 ? 2 : 3), rows = Math.ceil(n / cols);
-  const imgs = await Promise.all(list.map(it => loadImg(it.img)));
-  const cv = document.createElement('canvas'); cv.width = cols * T; cv.height = rows * T;
-  const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
-  list.forEach((it, i) => {
-    const x = (i % cols) * T, y = Math.floor(i / cols) * T, im = imgs[i];
-    if (im){ const r = Math.max(T / im.width, T / im.height), w = im.width * r, h = im.height * r; ctx.save(); ctx.beginPath(); ctx.rect(x, y, T, T); ctx.clip(); ctx.drawImage(im, x + (T - w)/2, y + (T - h)/2, w, h); ctx.restore(); }
-    else { ctx.fillStyle = '#f3e4dc'; ctx.fillRect(x, y, T, T); ctx.fillStyle = '#7a5b55'; ctx.font = '600 22px sans-serif'; ctx.fillText(String(it.name).slice(0, 16), x + 10, y + 40); }
-    const label = `${it.size}${it.qty > 1 ? ' ×' + it.qty : ''}`;
-    ctx.font = '800 40px "Baloo 2", sans-serif'; const lw = ctx.measureText(label).width + 28;
-    ctx.fillStyle = 'rgba(58,28,23,.9)'; ctx.fillRect(x + 8, y + T - 62, lw, 54);
-    ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(label, x + 22, y + T - 34); ctx.textBaseline = 'alphabetic';
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.strokeRect(x, y, T, T);
-  });
-  if (items.length > 6){ ctx.fillStyle = 'rgba(242,69,122,.95)'; ctx.fillRect(cv.width - 110, 0, 110, 60); ctx.fillStyle = '#fff'; ctx.font = '800 36px sans-serif'; ctx.fillText('+' + (items.length - 6), cv.width - 90, 44); }
-  try { return cv.toDataURL('image/jpeg', 0.8); } catch (e){ return ''; }
-}
 async function makeOrderImage(c){
   try { await document.fonts.ready; } catch(e){}
   const W = 1080, P = 56, F = '"Be Vietnam Pro", system-ui, -apple-system, sans-serif', D = '"Baloo 2", "Be Vietnam Pro", system-ui, sans-serif';
@@ -957,11 +937,7 @@ function submit(f, t){
     for (const [k, v] of body){ const inp = document.createElement('input'); inp.type = 'hidden'; inp.name = k; inp.value = v; fm.appendChild(inp); }
     document.body.appendChild(fm);
     $('#coBtn').textContent = 'Đang gửi đơn…'; $('#coBtn').disabled = true;
-    // Ảnh ghép tất cả các đôi (kèm size) để hiện trong ô "Ảnh giày" của Sheet
-    Promise.race([makeThumb(card.items), new Promise(r => setTimeout(() => r(''), 4000))]).catch(() => '').then(thumb => {
-      if (thumb){ const inp = document.createElement('input'); inp.type = 'hidden'; inp.name = 'thumb'; inp.value = thumb; fm.appendChild(inp); }
-      fm.submit();
-    });
+    fm.submit();
     return;
   }
   cart = []; store.set('cart_v2', cart); syncCart();
