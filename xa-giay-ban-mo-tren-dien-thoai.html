@@ -821,7 +821,7 @@ async function makeOrderImage(c){
   ctx.font = `500 34px ${F}`;
   const addrLines = wrapText(ctx, c.address, W - P*2 - 120);
   const noteLines = c.note ? wrapText(ctx, 'Ghi chú: ' + c.note, W - P*2 - 80) : [];
-  const ROW = 300, H = 270 + c.items.length * (ROW + 24) + 60 + (3 + addrLines.length + noteLines.length) * 48 + 60 + 5 * 52 + 90;
+  const ROW = 300, H = 190 + c.items.length * (ROW + 24) + 60 + (3 + addrLines.length + noteLines.length) * 48 + 60 + 5 * 52 + 90;
   cv.width = W; cv.height = H;
   ctx.fillStyle = '#fbf1ec'; ctx.fillRect(0, 0, W, H);
   // đầu ảnh
@@ -829,12 +829,7 @@ async function makeOrderImage(c){
   ctx.fillStyle = theme; ctx.fillRect(0, 0, W, 150);
   ctx.fillStyle = '#fff'; ctx.font = `800 64px ${D}`; ctx.textBaseline = 'middle'; ctx.fillText(c.coc ? 'ĐƠN ĐÃ CỌC ✔' : 'ĐƠN CẦN TƯ VẤN', P, 80);
   ctx.font = `500 30px ${F}`; ctx.fillText(`${S.name} · ${new Date().toLocaleString('vi-VN', {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric'})}`, P, 126);
-  const codAmt = c.coc ? c.t.cod : c.t.total;
-  ctx.fillStyle = '#3a1c17'; ctx.fillRect(0, 150, W, 84);
-  ctx.fillStyle = '#fff'; ctx.font = `800 36px ${D}`;
-  const strip = `${c.name} · ${c.phone} · COD ${vnd(codAmt)}`;
-  ctx.fillText(wrapText(ctx, strip, W - P*2)[0], P, 194);
-  let y = 270;
+  let y = 190;
   const rr = (x, yy, w, h, r) => { ctx.beginPath(); ctx.moveTo(x+r, yy); ctx.arcTo(x+w, yy, x+w, yy+h, r); ctx.arcTo(x+w, yy+h, x, yy+h, r); ctx.arcTo(x, yy+h, x, yy, r); ctx.arcTo(x, yy, x+w, yy, r); ctx.closePath(); };
   c.items.forEach((it, i) => {
     ctx.fillStyle = '#fff'; rr(P, y, W - P*2, ROW, 32); ctx.fill();
