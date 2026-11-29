@@ -76,7 +76,7 @@ function doPost(e) {
     row[COT.xa - 1] = p.ward || '';
     row[COT.diaChi - 1] = p.street || p.address || '';
     row[COT.ghiChu - 1] = p.note || '';
-    row[COT.hinhThuc - 1] = p.pay;
+    row[COT.hinhThuc - 1] = (p.pay === 'Đã cọc');   // ô tick "Đã cọc ✔"
     row[COT.tienGiay - 1] = +p.subtotal;
     row[COT.ship - 1] = +p.ship;
     row[COT.tong - 1] = +p.total;
@@ -94,7 +94,10 @@ function doPost(e) {
     var r = sh.getLastRow();
     sh.getRange(r, COT.sanPham).setNote(JSON.stringify(items.map(function (it) { return { name: it.name, size: it.size, qty: it.qty, price: it.price }; })));
     sh.getRange(r, COT.duyet).insertCheckboxes();
-    sh.getRange(r, COT.thuCod).setFormula('=O' + r + '-P' + r);   // Thu COD = Tổng − Cọc (sửa Cọc là COD tự đổi)
+    sh.getRange(r, COT.hinhThuc).insertCheckboxes();
+    if (p.pay === 'Đã cọc') sh.getRange(r, COT.hinhThuc).setValue(true);
+    sh.getRange(r, COT.coc).setFormula('=IF(L' + r + ',30000*D' + r + ',0)');   // tick Đã cọc → cọc 30K × số đôi
+    sh.getRange(r, COT.thuCod).setFormula('=O' + r + '-P' + r);                // Thu COD = Tổng − Cọc
     sh.setRowHeight(r, 110);
   } finally { lock.releaseLock(); }
   return trangCamOn_(e.parameter);
@@ -173,16 +176,6 @@ function batTuDong() {
 function khiSuaSheet(e) {
   var r = e.range;
   if (r.getSheet().getName() === 'Cài đặt GHTK' && r.getA1Notation() === 'B5' && r.getValue() === true) { kiemTraKetNoi(); return; }
-  // Đổi "Hình thức" sang "Đã cọc" → tự điền Cọc = 30.000đ × số đôi (nếu ô Cọc đang trống/0). Thu COD tự trừ theo công thức.
-  if (r.getSheet().getName() === TEN_TAB && r.getColumn() === COT.hinhThuc && r.getRow() >= 2 && r.getNumRows() === 1) {
-    var sh = r.getSheet(), row = r.getRow();
-    if (String(r.getValue()) === 'Đã cọc' && !(+sh.getRange(row, COT.coc).getValue())) {
-      sh.getRange(row, COT.coc).setValue(30000 * (+sh.getRange(row, COT.soDoi).getValue() || 1));
-    }
-    var q = sh.getRange(row, COT.thuCod);
-    if (!q.getFormula()) q.setFormula('=O' + row + '-P' + row);
-    return;
-  }
   if (r.getSheet().getName() !== TEN_TAB || r.getColumn() !== COT.duyet || r.getRow() < 2) return;
   if (r.getValue() === true) guiMotDon_(r.getRow());
 }
