@@ -24,7 +24,7 @@ window.SHOP = {
   },
   // (Tuỳ chọn) URL Google Apps Script để đơn hàng tự lưu vào Google Sheet.
   // Xem hướng dẫn trong README.md. Để trống thì khách gửi đơn qua Zalo/Messenger.
-  orderEndpoint: "",
+  orderEndpoint: "https://script.google.com/macros/s/AKfycbxNYcTg1o9zaEjodYMkB8KsKbJQ6YdMX9kZtS2DrKzGWofax8cC_orHC-1s6h5HE1Lp/exec",
   // Địa chỉ công khai của thư mục web — dùng để Google Sheet hiện ảnh đôi giày trong đơn.
   // Link Google Sheet "Kho giày" (dạng CSV) — web đọc danh sách giày từ đây. Để "" thì dùng danh sách bên dưới.
   productSheet: "https://docs.google.com/spreadsheets/d/1QqG1nJ4uhhmGLW5oNXd3A4Yu8Z3kk_YIwZZSksHPU_s/gviz/tq?tqx=out:csv&sheet=Kho%20gi%C3%A0y",
