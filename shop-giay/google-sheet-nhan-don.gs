@@ -125,7 +125,7 @@ function nhapToken() {
   var ui = SpreadsheetApp.getUi();
   var r = ui.prompt('Token GHTK (bước 1/2)', 'Dán API Token của shop (khachhang.giaohangtietkiem.vn → Thông tin shop → Cấu hình API):', ui.ButtonSet.OK_CANCEL);
   if (r.getSelectedButton() !== ui.Button.OK) return;
-  var r2 = ui.prompt('Mã shop GHTK (bước 2/2)', 'Nhập mã shop của bạn (dạng S123456, xem ở Thông tin shop):', ui.ButtonSet.OK_CANCEL);
+  var r2 = ui.prompt('Mã shop GHTK (bước 2/2)', 'Nhập mã shop (dạng S1234567 = phần đầu mã vận đơn cũ, trước dấu chấm đầu tiên). Không biết thì để trống rồi bấm OK:', ui.ButtonSet.OK_CANCEL);
   if (r2.getSelectedButton() !== ui.Button.OK) return;
   var props = PropertiesService.getScriptProperties();
   props.setProperty('GHTK_TOKEN', r.getResponseText().trim());
