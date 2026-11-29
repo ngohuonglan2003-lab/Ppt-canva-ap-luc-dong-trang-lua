@@ -152,6 +152,7 @@ function batTuDong() {
 
 function khiSuaSheet(e) {
   var r = e.range;
+  if (r.getSheet().getName() === 'Cài đặt GHTK' && r.getA1Notation() === 'B5' && r.getValue() === true) { kiemTraKetNoi(); return; }
   if (r.getSheet().getName() !== TEN_TAB || r.getColumn() !== COT.duyet || r.getRow() < 2) return;
   if (r.getValue() === true) guiMotDon_(r.getRow());
 }
@@ -179,19 +180,29 @@ function goiGhtk_(method, path, body) {
   return data;
 }
 
+/** Kiểm tra token: chạy từ menu 🚚 GHTK → 2, hoặc chọn hàm này trong Apps Script rồi bấm ▶ Chạy,
+ *  hoặc tick ô B5 ở tab "Cài đặt GHTK" (sau khi đã "Bật tự động"). Kết quả ghi vào ô B6 của tab đó. */
 function kiemTraKetNoi() {
-  var ui = SpreadsheetApp.getUi();
+  var kq;
   try {
     var q = '/services/shipment/fee?' + [
       'pick_province=' + encodeURIComponent(DIA_CHI_LAY_HANG.pick_province),
       'pick_district=' + encodeURIComponent(DIA_CHI_LAY_HANG.pick_district),
+      'pick_ward=' + encodeURIComponent(DIA_CHI_LAY_HANG.pick_ward),
       'province=' + encodeURIComponent('Hà Nội'), 'district=' + encodeURIComponent('Quận Hoàn Kiếm'),
-      'address=' + encodeURIComponent('1 Tràng Tiền'), 'weight=800', 'value=100000', 'transport=road'
+      'ward=' + encodeURIComponent('Phường Hoàn Kiếm'),
+      'address=' + encodeURIComponent('1 Tràng Tiền'), 'weight=1000', 'value=100000', 'transport=road'
     ].join('&');
     var d = goiGhtk_('get', q);
-    ui.alert(d.success ? 'Kết nối GHTK OK. Phí ship thử (đi Hà Nội, 0.8kg): ' + (d.fee && d.fee.fee) + 'đ'
-                       : 'GHTK báo lỗi: ' + (d.message || JSON.stringify(d)));
-  } catch (err) { ui.alert(err.message); }
+    kq = d.success ? '✅ Kết nối GHTK OK. Phí ship thử (đi Hà Nội, 1kg): ' + (d.fee && d.fee.fee) + 'đ'
+                   : '❌ GHTK báo lỗi: ' + (d.message || JSON.stringify(d)).slice(0, 300);
+  } catch (err) { kq = '❌ ' + err.message; }
+  kq += '  (lúc ' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'HH:mm dd/MM') + ')';
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Cài đặt GHTK');
+  if (sh) { sh.getRange('B6').setValue(kq); sh.getRange('B5').setValue(false); }
+  Logger.log(kq);
+  try { SpreadsheetApp.getUi().alert(kq); } catch (e) {}
+  return kq;
 }
 
 function guiMotDon_(row) {
