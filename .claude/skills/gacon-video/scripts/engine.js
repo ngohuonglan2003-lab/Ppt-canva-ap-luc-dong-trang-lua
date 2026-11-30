@@ -1,6 +1,7 @@
 // Vùng an toàn YouTube Shorts / TikTok (khung 720x1280): trên 0–220px bị thanh trạng thái + nút che,
 // dưới 950–1280px bị tên kênh/tiêu đề che, phải 625–720px bị cột nút Thích/Bình luận che.
 (function(){const st=document.createElement('style');st.textContent=`#cap{top:236px!important;max-width:470px!important;font-size:46px!important;padding:14px 30px 8px!important;border-radius:34px!important}#logo{top:260px!important}#ep{top:450px!important}`;document.head.appendChild(st);})();
+if(typeof STORYCFG!=='undefined')storyEpisode(STORYCFG);  // tập dạng truyện 6 câu
 if(typeof EP!=='undefined'&&EP.init)EP.init();  // tập mới: tính mốc thời gian từ LINES trước khi engine đọc EP
 // Gà Con engine: shared drawing, camera, intro, captions, render. Episode file must define EP before loading.
 const INTRO=EP.INTRO??4, MAIN=EP.MAIN, TOTAL=INTRO+MAIN, END=EP.END;
@@ -241,7 +242,7 @@ function renderAt(T,l){
   fl.style.opacity=(INTRO>0&&t<0.3)?(1-t/0.3)*0.95:0;
   document.getElementById('svg').innerHTML=window.LAND?`<g transform="translate(160 82) scale(0.74) translate(-90 -174)">${main(t)}</g>`:main(t);
   const [txt,sc]=capAt(t);
-  cap.style.visibility=sc>0.01?'visible':'hidden'; cap.textContent=txt; cap.style.transform=`translateX(-50%) scale(${sc})`;
+  cap.style.visibility=sc>0.01?'visible':'hidden'; cap.textContent=txt; cap.style.setProperty('font-size',(txt.length>80?34:txt.length>55?38:46)+'px','important'); cap.style.transform=`translateX(-50%) scale(${sc})`;
   const eo=clamp((t-END)/0.5);
   {const bd=document.getElementById('badge'); if(bd) bd.style.opacity=1-eo;}
   end.style.opacity=eo; end.style.visibility=eo>0?'visible':'hidden';
@@ -293,7 +294,7 @@ function mix(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const
 function wordCount(text){return text.replace(/ /g,' ').split(/\s+/).filter(Boolean).reduce((n,w)=>n+w.split('-').filter(Boolean).length,0);}
 function buildLines(lines,start=1.2,gap=0.4){
   let t=start; const caps=[],at=[],spk=[],tags=[];
-  for(const [tag,text,who] of lines){const w=wordCount(text); const d=Math.min(5.0,Math.max(2.4,1.2+0.44*w)); caps.push([+t.toFixed(2),+(t+d).toFixed(2),text]); at.push(+t.toFixed(2)); spk.push(who||'chick'); tags.push(tag); t+=d+gap;}
+  for(const [tag,text,who] of lines){const w=wordCount(text); const d=(typeof EP!=='undefined'&&EP.TIMING==='v2')?Math.min(6.5,Math.max(2.4,1.0+0.42*w)):Math.min(5.0,Math.max(2.4,1.2+0.44*w)); caps.push([+t.toFixed(2),+(t+d).toFixed(2),text]); at.push(+t.toFixed(2)); spk.push(who||'chick'); tags.push(tag); t+=d+gap;}
   return {caps,at,spk,tags,endAt:+t.toFixed(2)};
 }
 // Khởi tạo EP từ LINES. Gọi: const B=setupEpisode(LINES,{ep:'Bye-Bye, Mommy!', sub:'See you next time!'});
@@ -309,7 +310,7 @@ function shotsAt(B,list){const S=[];list.forEach((r,i)=>{const a=r[0]<0?0:B.at[r
 // t đang trong câu i?   lineOn(B,t,i)  ;  câu đang nói thuộc nhân vật nào?  speakerAt(B,t)
 function lineOn(B,t,i){return t>=B.caps[i][0]&&t<B.caps[i][1];}
 function speakerAt(B,t){for(let i=0;i<B.caps.length;i++) if(lineOn(B,t,i)) return B.spk[i]; return 'chick';}
-function mouthFor(B,t,who){const m=window.ENV?mouthAt(t+INTRO):0; return speakerAt(B,t)===who?m:0;}
+function mouthFor(B,t,who){const m=window.ENV?mouthAt(t+INTRO):0; const sp=speakerAt(B,t); return sp===who?m:0;}
 /* ---------- nhân vật & bối cảnh bổ sung ---------- */
 function momHen(x,y,s,o={}){ // Mẹ Gà: thân kem, mào đỏ, to hơn Gà Con
   const {wl=0,wr=0,eyes='happy',mouth=0,jump=0}=o;
@@ -350,7 +351,7 @@ function partyNotes(x,y,t){let s='';for(let k=0;k<3;k++){const ph=((t*0.7+k/3)%1
 // Huy hiệu kênh nhỏ ở góc (khuôn không intro). Vùng an toàn: trái, ngay trên dải tên kênh.
 (function(){ if(typeof EP==='undefined'||!EP.BADGE)return; const st=document.getElementById('stage'); if(!st)return;
   const b=document.createElement('div'); b.id='badge'; b.style.cssText='position:absolute;left:24px;top:872px;padding:8px 18px 4px;border-radius:999px;background:rgba(255,255,255,.88);color:#1D3557;font-weight:800;font-size:30px;box-shadow:0 4px 0 rgba(29,53,87,.18);z-index:5';
-  b.textContent='🐥 Little Chick'; st.appendChild(b);})();
+  b.textContent=EP.BADGE_TEXT||'🐥 Little Chick'; st.appendChild(b);})();
 
 /* ---------- KHUÔN NGẮN (tập 32+): bối cảnh & nhân vật đặt sẵn đúng vùng an toàn ---------- */
 // Vị trí chuẩn: Gà Con (62,226,.5) · Vịt (122,252,s1.5) · Ếch frogAt(126,266) · đạo cụ y ≤ 272, x ≤ 150
@@ -366,3 +367,140 @@ window.setLand=function(){ window.LAND=true; EP.SHIFT=0; const st=document.getEl
   const css=document.createElement('style'); css.textContent=`#stage.land #cap{top:auto!important;bottom:34px!important;max-width:1000px!important;font-size:46px!important}#stage.land #cap::after{display:none}#stage.land #badge{top:24px!important;left:28px!important}#stage.land #end .n{font-size:96px}#stage.land #endsvg{width:260px;height:270px}`; document.head.appendChild(css);
   const bd=document.getElementById('badge'); if(bd){bd.style.top='24px';}
 };
+
+/* ======================================================================
+   KHUÔN TRUYỆN 6 CÂU (lịch đăng 42 tập, 30/11–06/12/2026)
+   storyEpisode(cfg): cfg = {code, lang:'en'|'vi', cover, rule, scene, other, prop, victim:'chick'|'other'|'none',
+                             spk:[6 speakers 'chick'|'other'|'narr'], lines:[[tag,text]x6], hideOtherUntil?}
+   Câu: 0 xung đột · 1 vấn đề · 2 cảm xúc · 3 câu hỏi · 4 cách làm · 5 kết vui
+   ====================================================================== */
+const STORY={};
+function storyScene(sc,t,good){
+  if(sc==='meadow'||sc==='playground')return meadow(t);
+  if(sc==='kitchen')return roomBg('#FFF1DC','#E8C9A0')+`<rect x="80" y="220" width="40" height="40" rx="4" fill="#E9EEF3" stroke="#AEB8C4" stroke-width="2"/><rect x="80" y="216" width="40" height="6" rx="2" fill="#AEB8C4"/><circle cx="100" cy="219" r="6" fill="#F2545B" opacity=".5"/>`;
+  if(sc==='bathroom'){let s=roomBg('#E6F6FF','#BFE3F2');for(let i=0;i<9;i++)for(let j=0;j<4;j++)s+=`<rect x="${-30+i*24}" y="${180+j*20}" width="22" height="18" fill="#fff" opacity=".35"/>`;return s;}
+  if(sc==='playroom')return roomBg('#F3ECFF','#D8CCEE');
+  if(sc==='home')return roomBg();
+  if(sc==='night')return bedroom(t,0.5)+bed(150,292);
+  if(sc==='roadside'){let s=meadow(t);const cx=((t*60)%400)-120;s+=`<rect x="-320" y="244" width="820" height="18" fill="#7A7F8C"/><path d="M-320 253 H500" stroke="#fff" stroke-width="1.6" stroke-dasharray="8 8"/>`;s+=toyCar(cx,256,0,1.1,'#45B6F0');return s;}
+  if(sc==='daycare')return meadow(t)+`<g><rect x="112" y="196" width="64" height="76" rx="4" fill="#FFE8C2"/><path d="M106 200 L144 170 L182 200 Z" fill="#F2545B"/><rect x="134" y="236" width="20" height="36" rx="3" fill="#A86A3D"/><rect x="118" y="208" width="14" height="14" rx="2" fill="#9EDCFF"/><rect x="156" y="208" width="14" height="14" rx="2" fill="#9EDCFF"/><rect x="124" y="182" width="40" height="11" rx="3" fill="#fff"/><text x="144" y="191" text-anchor="middle" font-family="'Baloo 2'" font-weight="800" font-size="8" fill="#F2545B">${EP.LANGV==='vi'?'NHÀ TRẺ':'DAYCARE'}</text></g>`;
+  if(sc==='store'){let s=roomBg('#F2F7FF','#DDE6F2');const cols=['#F2545B','#FFCC33','#45B6F0','#3FAE5A','#FF8FA8','#9B6CE0'];for(let r=0;r<3;r++){s+=`<rect x="-60" y="${150+r*32}" width="300" height="4" fill="#AEB8C4"/>`;for(let i=0;i<16;i++)s+=`<rect x="${-56+i*19}" y="${132+r*32}" width="14" height="18" rx="2" fill="${cols[(i+r)%6]}"/>`;}return s;}
+  if(sc==='car'){return `<rect x="-320" y="-40" width="820" height="480" fill="#9EDCFF"/><rect x="-320" y="190" width="820" height="250" fill="#6B6FA0"/><rect x="10" y="110" width="160" height="80" rx="18" fill="#BFE7FA" stroke="#5B6AA8" stroke-width="8"/><path d="M${20-((t*40)%60)} 180 l14 -24 l14 24 Z" fill="#3FAE5A" opacity=".7"/><path d="M${90-((t*40)%60)} 180 l14 -24 l14 24 Z" fill="#3FAE5A" opacity=".7"/>`;}
+  if(sc==='clinic')return `<rect x="-320" y="-40" width="820" height="440" fill="#E8F6F3"/><rect x="-320" y="258" width="820" height="180" fill="#BFE3DA"/><g transform="translate(30 150)"><rect x="-14" y="-14" width="28" height="28" rx="4" fill="#fff"/><rect x="-3" y="-9" width="6" height="18" fill="#F2545B"/><rect x="-9" y="-3" width="18" height="6" fill="#F2545B"/></g>`;
+  return meadow(t);
+}
+function storyOther(kind,x,y,o,t){const {eyes='happy',mouth=0,flap=0,jump=0,hide=false}=o; if(hide)return '';
+  if(kind==='mom'||kind==='momBaby'){let s=momHen(x,y-jump,.45,{eyes,mouth,wl:flap*60,wr:-flap*60}); if(kind==='momBaby')s+=`<g transform="translate(${x-14} ${y+8-jump}) scale(.18)">${chick({eyes:(t%3)>2.8?'blink':'happy'})}</g><path d="M${x-26} ${y+12} q12 10 24 0" fill="#9EDCFF"/>`; return s;}
+  if(kind==='duck')return duckStand(x,y+26-jump,{s:1.5,flap,eyes,quack:mouth});
+  if(kind==='frog')return frogAt(x,y+40-jump,{puff:mouth,blink:eyes==='sad'?((t%1.4)>0.7):((t%3)>2.85)},1.6);
+  if(kind==='kitty')return `<g transform="translate(${x} ${y+20-jump}) scale(.9)"><ellipse cx="0" cy="26" rx="18" ry="13" fill="#FFB25B"/>${animal(0,mouth,(t%3)>2.85)}</g>`;
+  if(kind==='owl')return owl(x,y+14,1.1,{talk:mouth,blink:(t%3.4)>3.25});
+  return '';}
+function propDraw(p,t,good,A,on,P){ // P: vị trí {x,y}
+  const x=P.x,y=P.y; let s='';
+  switch(p){
+   case 'pot': s=`<g transform="translate(${x} ${y})"><rect x="-16" y="-14" width="32" height="18" rx="4" fill="#AEB8C4"/><rect x="-20" y="-16" width="40" height="5" rx="2" fill="#7A7F8C"/><rect x="-24" y="-8" width="6" height="3" fill="#7A7F8C"/><rect x="18" y="-8" width="6" height="3" fill="#7A7F8C"/></g>`+fxSteam(x,y-20,t).replace(/<path[^>]*\/>/,''); break;
+   case 'ball': s=ballProp(x,y,8,t*80); break;
+   case 'potty': s=`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="14" ry="5" fill="#fff" stroke="#AEB8C4" stroke-width="2"/><path d="M-12 0 Q-10 14 0 14 Q10 14 12 0" fill="#fff" stroke="#AEB8C4" stroke-width="2"/><rect x="-10" y="-16" width="20" height="14" rx="4" fill="#FF8FA8"/></g>`+(good?fxSparkle(x,y-10,t,A[4]+0.3,30):''); break;
+   case 'broccoli': s=`<g transform="translate(${x} ${y})"><ellipse rx="20" ry="6" fill="#fff" stroke="#E0D5C0" stroke-width="1.5"/><rect x="-2" y="-12" width="4" height="10" fill="#7CC24A"/><circle cx="-5" cy="-15" r="5" fill="#3FAE5A"/><circle cx="4" cy="-16" r="6" fill="#3FAE5A"/><circle cx="0" cy="-20" r="5" fill="#5CC46F"/>${good?'<circle cx="7" cy="-19" r="4" fill="#fff"/>':''}</g>`; break;
+   case 'blocks': s=towerProp(x,y+8,good?4:0,0); if(!good)s+=`<g transform="translate(${x-14} ${y+4}) rotate(30)"><rect x="-8" y="-6" width="16" height="12" rx="2" fill="#F2545B"/></g><g transform="translate(${x+12} ${y+6}) rotate(-20)"><rect x="-8" y="-6" width="16" height="12" rx="2" fill="#45B6F0"/></g>`; if(on(0)&&t<0.9){const u=t/0.9; s+=`<g transform="translate(${lerp(70,118,u)} ${y-20-26*Math.sin(Math.PI*u)}) rotate(${u*500})"><rect x="-7" y="-5" width="14" height="10" rx="2" fill="#FFCC33"/></g>`;} break;
+   case 'mess': s=good?toyBox(x,y+8)+teddy(x+22,y-2,.8):(ballProp(x-30,y+4,6,0)+toyCar(x+20,y+6,20,.7,'#9B6CE0')+`<rect x="${x-6}" y="${y}" width="12" height="9" rx="2" fill="#F2545B"/>`+`<rect x="${x+38}" y="${y-2}" width="14" height="10" rx="1" fill="#45B6F0"/>`); break;
+   case 'book': s=`<g transform="translate(${x} ${y-6}) rotate(${good?0:-10})"><rect x="-14" y="-10" width="28" height="18" rx="2" fill="#F2545B"/><rect x="-1" y="-10" width="2" height="18" fill="#B8323A"/><circle cx="-7" cy="-2" r="3" fill="#FFCC33"/></g>`; break;
+   case 'soapCookie': s=`<g transform="translate(${x} ${y})"><rect x="-12" y="-6" width="16" height="9" rx="4" fill="#FF8FA8"/><g transform="translate(18 0)"><circle r="6" fill="#D9A066"/><circle cx="-2" cy="-1" r="1.2" fill="#6B3F24"/><circle cx="2" cy="2" r="1.2" fill="#6B3F24"/></g></g>`; if(good&&t<A[5]){for(let k=0;k<6;k++){const ph=((t*0.8+k/6)%1); s+=`<circle cx="${60+Math.sin(k*2+t)*20}" cy="${230-ph*40}" r="${2+ph*3}" fill="none" stroke="#7CC8F0" stroke-width="1.2" opacity="${1-ph}"/>`;}} break;
+   case 'cart': s=`<g transform="translate(${x} ${y})"><path d="M-22 -22 L18 -22 L14 -4 L-18 -4 Z" fill="#DDE6F2" stroke="#7A7F8C" stroke-width="2"/><path d="M18 -22 L26 -30" stroke="#7A7F8C" stroke-width="2"/><circle cx="-12" cy="2" r="3.4" fill="#2E2A3B"/><circle cx="10" cy="2" r="3.4" fill="#2E2A3B"/><circle cx="-6" cy="-16" r="4" fill="#F2545B"/><circle cx="4" cy="-15" r="4" fill="#3FAE5A"/></g>`; break;
+   case 'flower': s=`<g transform="translate(${x} ${y-8}) scale(1.6)"><path d="M0 0 L0 14" stroke="#3FAE5A" stroke-width="1.6"/>`+[0,72,144,216,288].map(a=>`<circle cx="${Math.cos(a*Math.PI/180)*3.4}" cy="${Math.sin(a*Math.PI/180)*3.4}" r="2.8" fill="#FF8FA8"/>`).join('')+`<circle r="2" fill="#FFCC33"/></g>`; if(on(0)){for(let k=0;k<4;k++){const ph=((t*1.2+k/4)%1);s+=`<ellipse cx="${110+k*6+ph*10}" cy="${226-ph*30}" rx="3" ry="1.4" fill="#FFE27A" transform="rotate(${ph*300} ${110+k*6} ${226})"/>`;}} break;
+   case 'shelf': s=`<g transform="translate(${x} ${y})"><rect x="-18" y="-70" width="36" height="74" fill="#C98A48"/><rect x="-18" y="-46" width="36" height="4" fill="#A86A3D"/><rect x="-18" y="-22" width="36" height="4" fill="#A86A3D"/><g transform="translate(0 -84)"><rect x="-9" y="-12" width="18" height="16" rx="4" fill="#DDF4FF" stroke="#7CC8F0"/><circle cx="-3" cy="-4" r="3" fill="#D9A066"/><circle cx="3" cy="-2" r="3" fill="#D9A066"/></g></g>`; break;
+   case 'bathtub': s=`<g transform="translate(${x} ${y})"><path d="M-30 -18 L30 -18 Q30 4 0 4 Q-30 4 -30 -18 Z" fill="#fff" stroke="#AEB8C4" stroke-width="2"/><rect x="-22" y="4" width="4" height="6" fill="#AEB8C4"/><rect x="18" y="4" width="4" height="6" fill="#AEB8C4"/></g>`; if(good){for(let k=0;k<7;k++)s+=`<circle cx="${x-24+k*8}" cy="${y-20-Math.abs(Math.sin(t*2+k))*4}" r="${4+(k%3)}" fill="#fff" stroke="#BFE7FA"/>`; s+=`<g transform="translate(${x+14} ${y-24+Math.sin(t*3)*2})"><ellipse rx="6" ry="4" fill="#FFCC33"/><circle cx="4" cy="-4" r="3" fill="#FFCC33"/><path d="M6 -4 l3 1 l-3 1 Z" fill="${C.beak}"/></g>`;} break;
+   case 'toothbrush': { const bx=good?x-24+Math.sin(t*14)*3:x, by=good?y-30:y; s=`<g transform="translate(${bx} ${by}) rotate(${good?-60:-20})"><rect x="-2" y="-18" width="4" height="22" rx="2" fill="#45B6F0"/><rect x="-3" y="-24" width="6" height="7" rx="1.5" fill="#fff" stroke="#AEB8C4"/></g>`; if(good&&on(5))s+=fxSparkle(62,214,t,A[5],30);} break;
+   case 'backpack': s=`<g transform="translate(${x} ${y})"><rect x="-12" y="-20" width="24" height="24" rx="6" fill="#45B6F0"/><rect x="-8" y="-8" width="16" height="9" rx="3" fill="#2F86C2"/><path d="M-6 -20 q6 -8 12 0" stroke="#2F86C2" stroke-width="2.4" fill="none"/></g>`; break;
+   case 'shoes': s=good?'':shoe(x-8,y+2,-10)+shoe(x+14,y+4,15); break;
+   case 'pebble': s=`<g transform="translate(${x+20} ${y})"><path d="M-10 -12 L10 -12 L8 4 L-8 4 Z" fill="#FF8C2B"/><path d="M-8 -12 q8 -10 16 0" stroke="#7A7F8C" stroke-width="1.4" fill="none"/></g>`+(good?'':`<ellipse cx="${on(0)||on(1)?80:x-6}" cy="${on(0)||on(1)?222:y}" rx="4" ry="3" fill="#9AA3B5"/>`); break;
+   case 'carseat': s=''; break;
+   case 'lollipop': s=good?`<g transform="translate(${x} ${y-10})"><circle r="8" fill="#F2545B"/><path d="M0 -8 q2 -5 4 -6" stroke="#6B3F24" stroke-width="1.5" fill="none"/><ellipse cx="4" cy="-12" rx="3" ry="1.6" fill="#3FAE5A"/></g>`:`<g transform="translate(${x} ${y-14})"><rect x="-1" y="0" width="2" height="18" fill="#fff"/><circle r="9" fill="#FF8FA8"/><path d="M-6 0 a6 6 0 1 1 6 6" stroke="#fff" stroke-width="2" fill="none"/></g>`; break;
+   case 'phone': s=''; break;
+   case 'redcar': s=toyCar(x,y+4,0,1,'#F2545B'); break;
+   case 'crayons': s=`<rect x="${x-18}" y="${y-4}" width="36" height="24" rx="2" fill="#fff" stroke="#E0D5C0" transform="rotate(-6 ${x} ${y})"/>`; const cc=['#F2545B','#FFCC33','#45B6F0','#3FAE5A','#9B6CE0']; cc.forEach((c,i)=>{const gx=good?(i%2? x+22+i*3 : x-30-i*3):x-34+i*4; s+=`<rect x="${gx}" y="${y+2}" width="3" height="12" rx="1.5" fill="${c}"/>`;}); if(good&&on(5))s+=`<path d="M${x-12} ${y+12} Q${x} ${y-2} ${x+12} ${y+12}" stroke="#F2545B" stroke-width="2" fill="none"/><path d="M${x-12} ${y+15} Q${x} ${y+1} ${x+12} ${y+15}" stroke="#45B6F0" stroke-width="2" fill="none"/>`; break;
+   case 'yarn': s=`<g transform="translate(${x} ${y+4})"><circle r="8" fill="#9B6CE0"/><path d="M-6 -3 q6 6 12 0 M-6 2 q6 6 12 0" stroke="#7A4FC0" stroke-width="1.2" fill="none"/></g>`; break;
+   case 'sandcastle': { const h=good?1:0.35; s=`<g transform="translate(${x} ${y+8})"><rect x="-20" y="${-24*h}" width="40" height="${24*h}" fill="#F4D58D"/>${good?`<rect x="-26" y="-34" width="12" height="12" fill="#F4D58D"/><rect x="14" y="-34" width="12" height="12" fill="#F4D58D"/><rect x="-8" y="-44" width="16" height="20" fill="#F4D58D"/><path d="M0 -44 L0 -56 L8 -52 L0 -48" fill="#F2545B" stroke="#7A7F8C"/>`:`<ellipse cx="0" cy="0" rx="26" ry="6" fill="#F4D58D"/>`}</g>`;} break;
+   case 'swing': { const a=Math.sin(t*2)*18; s=`<g transform="translate(${x} ${y+10})"><path d="M-18 0 L-12 -64 L12 -64 L18 0" stroke="#F2545B" stroke-width="3" fill="none"/><g transform="translate(0 -64) rotate(${a})"><path d="M-6 0 L-6 44 M6 0 L6 44" stroke="#7A7F8C" stroke-width="1.2"/><rect x="-8" y="44" width="16" height="4" rx="2" fill="#45B6F0"/></g></g>`;} break;
+   case 'slide': s=`<g transform="translate(${x} ${y+28}) scale(.9)">${slideProp(0,0)}</g>`; break;
+   case 'thunder': { const fl=(!good&&(t%2.4)<0.15)?1:0; s=`<rect x="104" y="96" width="60" height="70" rx="4" fill="${fl?'#FFF3C4':'#1B2550'}" stroke="#C9C3E8" stroke-width="4"/><g transform="translate(134 118)"><circle cx="-10" r="9" fill="#5B6AA8"/><circle cx="4" cy="-4" r="11" fill="#5B6AA8"/><circle cx="16" r="8" fill="#5B6AA8"/>${good?'':'<path d="M2 6 L-4 18 L4 16 L-2 30" stroke="#FFD84D" stroke-width="2.4" fill="none"/>'}</g>`;} break;
+   case 'milk': { const wipe=good?clamp((t-A[4])/3):0; s=`<g transform="translate(${x} ${y})"><g transform="rotate(${good?0:80})"><path d="M-5 -14 L5 -14 L4 0 L-4 0 Z" fill="#fff" stroke="#AEB8C4"/></g></g><ellipse cx="${x+18}" cy="${y+4}" rx="${18*(1-wipe)+0.1}" ry="${5*(1-wipe)+0.1}" fill="#fff" opacity=".95"/>`+(good?`<rect x="${x+10+Math.sin(t*10)*6}" y="${y-2}" width="16" height="8" rx="2" fill="#45B6F0"/>`:''); } break;
+   case 'painting': s=`<g transform="translate(${x} ${y+20})">${easel(0,0,good?0:1,good?clamp((t-A[4])/2.5):0)}</g>`; break;
+   case 'icecream': s=iceCream(good?x:x-14,y-24,1.5,good?0:1)+(good?'':`<ellipse cx="${x-14}" cy="${y+8}" rx="9" ry="3" fill="#FF8FA8"/>`); break;
+   case 'teddy': { let g=teddy(x,y,1.5); if(!good) g=g.replace(`<circle cx="7" cy="-13" r="4" fill="#A86A3D"/>`,''); else g+=`<g transform="translate(${x+10} ${y-20}) rotate(30)"><rect x="-6" y="-2" width="12" height="4" rx="2" fill="#FF8FA8"/></g>`; s=g;} break;
+   case 'tablet': s=`<g transform="translate(${x} ${y-6})"><rect x="-20" y="-14" width="40" height="28" rx="4" fill="#2E2A3B"/>${good?'<rect x="-17" y="-11" width="34" height="22" rx="2" fill="#1B1830"/>':`<rect x="-17" y="-11" width="34" height="22" rx="2" fill="#7CD3FF"/><circle cx="${-5+Math.sin(t*5)*6}" cy="0" r="5" fill="#FFCC33"/>`}</g>`; break;
+   case 'stethoscope': s=on(4)||on(5)?`<path transform="translate(62 214) scale(${0.8+0.3*Math.abs(Math.sin(t*6))})" d="M0 5 C -7 0, -6 -6, 0 -3 C 6 -6, 7 0, 0 5 Z" fill="#F2545B"/>`:''; break;
+  }
+  return s;
+}
+const PROPPOS={pot:{x:100,y:214},potty:{x:104,y:268},broccoli:{x:96,y:256},blocks:{x:100,y:266},mess:{x:100,y:266},book:{x:100,y:262},soapCookie:{x:92,y:262},cart:{x:106,y:268},flower:{x:98,y:262},shelf:{x:96,y:268},bathtub:{x:112,y:270},toothbrush:{x:96,y:258},backpack:{x:88,y:262},shoes:{x:96,y:270},pebble:{x:100,y:266},lollipop:{x:104,y:240},redcar:{x:96,y:266},crayons:{x:96,y:258},yarn:{x:100,y:266},sandcastle:{x:100,y:266},swing:{x:150,y:266},slide:{x:104,y:266},milk:{x:96,y:262},painting:{x:100,y:262},icecream:{x:96,y:262},teddy:{x:100,y:262},tablet:{x:96,y:252},ball:{x:96,y:268}};
+function storyEpisode(cfg){
+  EP.TIMING='v2'; EP.LANGV=cfg.lang;
+  if(cfg.lang==='vi'){EP.BADGE_TEXT='🐥 Gà Con'; EP.OUTRO='Hẹn gặp lại bé nhé!';}
+  let B;
+  EP.init=function(){
+    const LINES=cfg.lines.map(([tag,text],i)=>[tag,text,cfg.spk[i]]);
+    B=setupEpisode(LINES,{ep:cfg.cover,sub:cfg.lang==='vi'?'Hẹn gặp lại bé nhé!':'See you next time!'});
+    if(cfg.lang==='vi'){EP.LANG.en.name='Gà Con';}
+    const ox=cfg.other==='owl'?128:(cfg.other==='mom'||cfg.other==='momBaby'?132:124), vx=cfg.victim==='other'?ox:62;
+    EP.SHOTS=shotsAt(B,[[-1,1.3,92,236,1.38,92,236],[1,1.1,94,240,1.15,94,240],[2,1.5,vx,232,1.58,vx,230],[3,1.55,64,226,1.62,64,224],[4,1.1,94,240,1.15,94,240],[5,1.15,92,240,1.2,92,240]]);
+    const A=B.at, pop=['boing','thud','crack','whoosh'];
+    EP.SFX=[[0.1,'whoosh',.35],[0.3,pop[cfg.code.length%4],.35],[A[2],'ting784',.2],[A[3],'ting1568',.3],[A[4],'ting2093',.35],[A[4]+0.5,'pop',.4],[A[5],'applause',1],[A[5]+0.1,'ting2637',.3]];
+    if(['kitchen','bathroom','playroom','home','night','store','car','clinic'].includes(cfg.scene))EP.SFX.push([0,'noambience',0]);
+  };
+  EP.main=function(t){
+    const A=B.at,on=i=>lineOn(B,t,i), good=t>=A[4]-0.1;
+    const P=PROPPOS[cfg.prop]||{x:98,y:264};
+    let w=storyScene(cfg.scene,t,good);
+    // vị trí & biểu cảm Gà Con
+    let cx=62, cy=226, cs=.5, ce='open', cwl=0, cwr=0, cj=0, rot=0, body=C.body, sy=1;
+    const vChick=cfg.victim==='chick', vOther=cfg.victim==='other';
+    if(on(0)){ce=vChick?'sad':'wow'; rot=Math.sin(t*10)*4; if(cfg.reach)cx=lerp(62,78,eOut(prog(t,0,0.6)));}
+    if(on(1)){ce=vChick?'sad':'open'; if(cfg.reach)cx=78; if(cfg.wiggle)rot=Math.sin(t*8)*8;}
+    if(on(2)){ce=vChick?'sad':'open';}
+    if(on(3)){ce='open';}
+    if(good){ce='happy'; if(on(4)&&t<A[4]+0.6)cwl=110*eOut(prog(t,A[4],A[4]+0.3));}
+    if(on(5)){cj=7*Math.abs(Math.sin(t*Math.PI*1.6)); cwl=110; cwr=-110;}
+    if(t>A[5]+1.6){cj=0; cwl=0; cwr=waveWR(t,A[5]+1.6);}
+    if(cfg.prop==='carseat'){cy=220;}
+    if(cfg.prop==='shelf'&&!good){cx=96; cy=174; cs=.4; rot=Math.sin(t*9)*6;}
+    if(cfg.prop==='bathtub'&&good){cx=108; cy=232; cs=.4;}
+    if(cfg.prop==='book'&&on(5)&&t>A[5]+1.2){ce='sleep';}
+    if(cfg.prop==='soapCookie'&&!good){body=C.body;}
+    const cm=mouthFor(B,t,'chick');
+    // nhân vật phụ
+    let oe=vOther&&!good?'sad':'happy', of=0, oj=on(5)?7*Math.abs(Math.sin(t*Math.PI*1.6+1)):0;
+    if(cfg.other==='mom'&&!good&&cfg.victim==='none')oe='open';
+    if(on(0)&&cfg.spk[0]==='other')of=Math.abs(Math.sin(t*10));
+    const hide=cfg.hideOtherUntil!=null&&t<A[cfg.hideOtherUntil]-0.2;
+    let ox=cfg.other==='owl'?128:(cfg.other==='mom'||cfg.other==='momBaby'?132:124);
+    if(cfg.other==='kitty'&&on(2))ox=lerp(124,170,prog(t,A[2],A[2]+0.8));
+    if(cfg.other==='kitty'&&on(3))ox=170;
+    if(cfg.hideOtherUntil!=null&&!hide)ox=lerp(200,132,eOut(prog(t,A[cfg.hideOtherUntil]-0.2,A[cfg.hideOtherUntil]+0.6)));
+    const oy=cfg.other==='mom'||cfg.other==='momBaby'?222:226;
+    if(cfg.prop==='carseat'){w+=`<rect x="34" y="196" width="56" height="70" rx="12" fill="#3B3E66"/><rect x="40" y="186" width="44" height="22" rx="10" fill="#3B3E66"/>`;}
+    w+=storyOther(cfg.other,ox,oy,{eyes:oe,mouth:mouthFor(B,t,'other'),flap:of,jump:oj,hide},t);
+    // đồ vật (vẽ trước Gà Con trừ khi nằm trước mặt)
+    const pr=propDraw(cfg.prop,t,good,A,on,P);
+    const front=['broccoli','toothbrush','pebble','lollipop','crayons','icecream','soapCookie','stethoscope'].includes(cfg.prop);
+    if(!front)w+=pr;
+    if(cfg.prop==='phone'){w+=`<g transform="translate(${ox+16} ${oy-6}) rotate(${good?0:10})"><rect x="-4" y="-8" width="8" height="14" rx="2" fill="#2E2A3B"/></g>`;}
+    w+=selChick(cx,cy,cs,{rot,sy,jump:cj,wl:cwl,wr:cwr,eyes:ce,body,mouth:cm},t);
+    if(cfg.prop==='soapCookie'&&!good)w+=`<circle cx="34" cy="232" r="3" fill="#8B5A2B" opacity=".8"/><circle cx="90" cy="236" r="3.4" fill="#8B5A2B" opacity=".8"/><circle cx="40" cy="242" r="2.4" fill="#8B5A2B" opacity=".8"/>`;
+    if(cfg.prop==='carseat')w+=`<path d="M48 214 L76 246 M76 214 L48 246" stroke="${good?'#2F86C2':'transparent'}" stroke-width="5" stroke-linecap="round"/>`+(good&&on(4)&&t<A[4]+1.2?`<text x="90" y="200" font-family="'Baloo 2'" font-weight="800" font-size="12" fill="#F2545B" stroke="#fff" stroke-width="3" paint-order="stroke">CLICK!</text>`:'');
+    if(front)w+=pr;
+    // hiệu ứng theo câu
+    if(on(2)){ if(vChick)w+=fxTears(cx,cy-12,t); if(vOther&&cfg.other!=='kitty')w+=fxTears(ox,oy+(cfg.other==='frog'?24:6),t); }
+    if(on(0)&&vOther&&cfg.other!=='kitty')w+=fxTears(ox,oy+(cfg.other==='frog'?24:6),t);
+    if(on(3))w+=fxQ(cx,cy-44,t,A[3]+0.1);
+    if(on(4)&&t<A[4]+1.6)w+=fxBulb(cx,cy-46,t,A[4]);
+    if(t>A[5])w+=fxHearts(96,212,t,A[5]);
+    if(['meadow','playground','roadside','daycare'].includes(cfg.scene))w+=wind(t);
+    let s=`<g transform="${cam(t)}">${w}</g>`;
+    s+=bigWord(cfg.cover,t,0.12,A[1]-0.1,118,'#F2545B',36);
+    s+=bigWord(cfg.ruleWord||'',t,A[4]+0.2,A[5]-0.1,118,'#3FAE5A',30);
+    if(cfg.scene==='night'&&!good)s+=`<rect width="180" height="320" fill="#141A33" opacity=".18"/>`;
+    return s+confetti(t,A[5],3);
+  };
+}

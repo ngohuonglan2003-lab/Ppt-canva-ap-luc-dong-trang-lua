@@ -1,0 +1,3 @@
+// Meow! Too Rough! 🐱 Little Chick Learns Gentle Hands with Kitty | Toddler
+const EP={};
+const STORYCFG={"code": "S3", "lang": "en", "other": "kitty", "scene": "playroom", "prop": "yarn", "victim": "other", "spk": ["other", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "MEOW!", "ruleWord": "GENTLE PATS!", "lines": [["surprised", "Meow! Too rough!"], ["curious", "Little Chick squeezes Kitty very tight."], ["sweetly", "Kitty is scared and runs away."], ["curious", "How do we touch a kitty?"], ["cheerfully", "Gentle wings, soft pats, slow and nice. Pat, pat, pat."], ["joyful", "Purr, purr! Kitty loves gentle hands!"]]};

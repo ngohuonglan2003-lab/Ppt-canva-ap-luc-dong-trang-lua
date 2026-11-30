@@ -1,0 +1,3 @@
+// Tớ Xin Lỗi! 🎨 Gà Con Học Nói Lời Xin Lỗi | Phim Hoạt Hình Cho Bé
+const EP={};
+const STORYCFG={"code": "VN03", "lang": "vi", "other": "duck", "scene": "meadow", "prop": "painting", "victim": "other", "spk": ["other", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "HỎNG RỒI!", "ruleWord": "XIN LỖI!", "lines": [["surprised", "Ôi! Bức tranh của tớ hỏng rồi!"], ["curious", "Gà Con chạy nhanh, làm đổ màu lên tranh của Vịt Con."], ["sweetly", "Vịt Con buồn lắm."], ["curious", "Gà Con nên nói gì?"], ["cheerfully", "Tớ xin lỗi! Mình cùng vẽ lại nhé!"], ["joyful", "Một bức tranh mới còn đẹp hơn! Lời xin lỗi làm bạn vui."]]};

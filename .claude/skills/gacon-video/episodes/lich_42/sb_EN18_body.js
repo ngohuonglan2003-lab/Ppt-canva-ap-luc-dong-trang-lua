@@ -1,0 +1,3 @@
+// Not Food! 🪨 Little Chick Learns What Goes in Our Mouth | Toddler Safety
+const EP={};
+const STORYCFG={"code": "EN18", "lang": "en", "other": "mom", "scene": "meadow", "prop": "pebble", "victim": "none", "spk": ["other", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "NOT FOOD!", "ruleWord": "ONLY FOOD!", "lines": [["surprised", "Stop! That's not food!"], ["curious", "Little Chick finds a shiny pebble and puts it in the beak."], ["sweetly", "Mommy is worried. Small things can make you choke."], ["curious", "What goes in our mouth?"], ["cheerfully", "Only food! Pebbles go in the bucket, food goes in the tummy."], ["joyful", "Good job! Only food in our mouth!"]]};

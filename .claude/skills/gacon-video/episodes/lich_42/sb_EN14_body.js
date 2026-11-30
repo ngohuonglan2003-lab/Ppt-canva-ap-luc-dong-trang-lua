@@ -1,0 +1,3 @@
+// No Brushing! 🪥 Little Chick Says Bye-Bye Sugar Bugs | Brush Your Teeth
+const EP={};
+const STORYCFG={"code": "EN14", "lang": "en", "other": "mom", "scene": "bathroom", "prop": "toothbrush", "victim": "none", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "NO!", "ruleWord": "BRUSH, BRUSH!", "lines": [["surprised", "No! I don't want to brush!"], ["curious", "Little Chick ate candy, and now the teeth feel sticky."], ["sweetly", "Mommy says: Sugar bugs love sticky teeth!"], ["curious", "How do we say bye-bye to sugar bugs?"], ["cheerfully", "Brush up, brush down, round and round, and spit!"], ["joyful", "Shiny clean teeth! Brush every morning and night!"]]};

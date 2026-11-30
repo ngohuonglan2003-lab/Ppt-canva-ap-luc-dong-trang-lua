@@ -1,0 +1,3 @@
+// No Shoes! 👟 Little Chick Puts Shoes On All By Myself | Toddler Routine
+const EP={};
+const STORYCFG={"code": "EN16", "lang": "en", "other": "mom", "scene": "home", "prop": "shoes", "victim": "none", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "NO SHOES!", "ruleWord": "I DID IT!", "lines": [["surprised", "No shoes! I want to go barefoot!"], ["curious", "It's time for the park, but Little Chick won't wear shoes."], ["sweetly", "Mommy says: Shoes keep your feet safe outside."], ["curious", "Can Little Chick do it alone?"], ["cheerfully", "Left foot, right foot, push, pull, tap tap! All by myself!"], ["joyful", "Shoes on! Let's go to the park!"]]};

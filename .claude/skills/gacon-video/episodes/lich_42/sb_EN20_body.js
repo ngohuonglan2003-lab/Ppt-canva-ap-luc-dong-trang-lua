@@ -1,0 +1,3 @@
+// I Want Candy! 🍭 Little Chick's Big Feelings at the Store | Toddler Tantrum
+const EP={};
+const STORYCFG={"code": "EN20", "lang": "en", "other": "mom", "scene": "store", "prop": "lollipop", "victim": "chick", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "I WANT IT!", "ruleWord": "BIG BREATH!", "lines": [["surprised", "I want it! I want candy NOW!"], ["curious", "Mommy said no candy today. Little Chick stomps and yells."], ["sweetly", "Big feelings! Little Chick feels mad and sad."], ["curious", "What can Little Chick do with big feelings?"], ["cheerfully", "Take a big breath... and choose a fruit instead!"], ["joyful", "Calm and happy! Big breaths help big feelings."]]};

@@ -1,0 +1,3 @@
+// No Car Seat! 🚗 Little Chick Learns to Buckle Up | Car Safety for Toddlers
+const EP={};
+const STORYCFG={"code": "EN19", "lang": "en", "other": "mom", "scene": "car", "prop": "carseat", "victim": "none", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "NO SEAT!", "ruleWord": "CLICK!", "lines": [["surprised", "I don't want my car seat!"], ["curious", "Little Chick wants to sit free in the car."], ["sweetly", "Mommy says: The car can't go until everyone is safe."], ["curious", "What does a safe ride sound like?"], ["cheerfully", "Sit down, straps on, buckle up. Click!"], ["joyful", "Click! Safe and ready. Let's go, vroom vroom!"]]};

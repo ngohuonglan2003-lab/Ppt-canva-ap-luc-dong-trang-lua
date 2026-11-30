@@ -1,0 +1,3 @@
+// Dừng Lại! Nắm Tay Mẹ 🚗 Gà Con Học Qua Đường An Toàn | Phim Hoạt Hình Cho Bé
+const EP={};
+const STORYCFG={"code": "VN10", "lang": "vi", "other": "mom", "scene": "roadside", "prop": "ball", "victim": "none", "spk": ["other", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "DỪNG LẠI!", "ruleWord": "NẮM TAY MẸ!", "lines": [["surprised", "Dừng lại! Nắm tay mẹ nào!"], ["curious", "Quả bóng lăn ra đường. Gà Con muốn chạy theo."], ["sweetly", "Xe chạy nhanh lắm. Mẹ sợ quá."], ["curious", "Gần đường thì mình làm gì?"], ["cheerfully", "Nắm tay mẹ, dừng lại, nhìn trái, nhìn phải. Mẹ nhặt bóng giúp con."], ["joyful", "An toàn rồi! Gần đường luôn nắm tay mẹ nhé!"]]};

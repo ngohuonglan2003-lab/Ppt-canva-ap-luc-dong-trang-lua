@@ -1,0 +1,3 @@
+// Ái Da! Không Cắn Bạn! 🦷 Gà Con Học Nói Nhẹ Nhàng | Phim Hoạt Hình Cho Bé
+const EP={};
+const STORYCFG={"code": "VN02", "lang": "vi", "other": "frog", "scene": "meadow", "prop": "redcar", "victim": "other", "spk": ["other", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "ÁI DA!", "ruleWord": "DÙNG LỜI NÓI!", "lines": [["surprised", "Ái da! Đừng cắn tớ!"], ["curious", "Gà Con muốn chiếc xe đồ chơi nên cắn Ếch Xanh."], ["sweetly", "Ếch Xanh bị đau và khóc."], ["curious", "Thay vì cắn, Gà Con có thể làm gì?"], ["cheerfully", "Nói nhẹ nhàng: Cho tớ mượn xe nhé? Ếch Xanh đưa xe cho Gà Con."], ["joyful", "Răng để ăn, lời nói để làm bạn!"]]};

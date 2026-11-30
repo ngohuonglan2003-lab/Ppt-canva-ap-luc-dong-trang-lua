@@ -1,0 +1,3 @@
+// Thêm Chút Nữa! 📱 Gà Con Học Tắt Màn Hình | Phim Hoạt Hình Cho Bé
+const EP={};
+const STORYCFG={"code": "VN08", "lang": "vi", "other": "mom", "scene": "home", "prop": "tablet", "victim": "none", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "THÊM CHÚT!", "ruleWord": "HẾT GIỜ!", "lines": [["surprised", "Cho con xem thêm chút nữa!"], ["curious", "Gà Con xem máy tính bảng lâu ơi là lâu."], ["sweetly", "Mẹ nói: Hết giờ rồi, mắt con cần nghỉ."], ["curious", "Hết giờ thì mình làm gì?"], ["cheerfully", "Chào tạm biệt màn hình! Mình ra ngoài chơi nào!"], ["joyful", "Tắt màn hình, chơi thật vui!"]]};

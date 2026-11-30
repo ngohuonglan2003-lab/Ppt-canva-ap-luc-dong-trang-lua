@@ -1,0 +1,3 @@
+// No Bath! 🛁 Little Chick Learns Bath Time Is Fun | Toddler Routine
+const EP={};
+const STORYCFG={"code": "EN13", "lang": "en", "other": "mom", "scene": "bathroom", "prop": "bathtub", "victim": "none", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "NO BATH!", "ruleWord": "BUBBLES!", "lines": [["surprised", "No bath! I don't want a bath!"], ["curious", "Little Chick is muddy, but bath time looks boring."], ["sweetly", "Mommy says: Bath time can be fun!"], ["curious", "What makes bath time fun?"], ["cheerfully", "Bubbles, a rubber ducky, and splash, splash, splash!"], ["joyful", "Squeaky clean! Bath time is bubble time!"]]};

@@ -1,0 +1,3 @@
+// Tay Nhẹ Nhàng! 🙌 Gà Con Học Không Đánh Bạn | Phim Hoạt Hình Cho Bé
+const EP={};
+const STORYCFG={"code": "VN01", "lang": "vi", "other": "duck", "scene": "meadow", "prop": "ball", "victim": "other", "spk": ["other", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "ĐAU!", "ruleWord": "TAY NHẸ NHÀNG!", "lines": [["surprised", "Đau quá! Đừng đánh tớ!"], ["curious", "Gà Con muốn quả bóng nên đánh Vịt Con một cái."], ["sweetly", "Vịt Con bị đau và khóc."], ["curious", "Gà Con nên làm gì nhỉ?"], ["cheerfully", "Tay nhẹ nhàng, rồi hỏi: Cho tớ chơi cùng nhé?"], ["joyful", "Tay nhẹ nhàng, bạn bè vui vẻ! Giỏi lắm, Gà Con!"]]};

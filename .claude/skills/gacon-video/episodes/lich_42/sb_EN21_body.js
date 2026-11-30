@@ -1,0 +1,3 @@
+// Mommy! Mommy! 📱 Little Chick Learns Not to Interrupt | Toddler Manners
+const EP={};
+const STORYCFG={"code": "EN21", "lang": "en", "other": "mom", "scene": "home", "prop": "phone", "victim": "none", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "MOMMY!", "ruleWord": "WAIT NICELY!", "lines": [["surprised", "Mommy! Mommy! Mommy!"], ["curious", "Mommy is talking on the phone, and Little Chick keeps shouting."], ["sweetly", "Mommy can't hear the phone call."], ["curious", "How can Little Chick wait?"], ["cheerfully", "Put a wing on Mommy's arm and wait. Mommy taps back: one minute!"], ["joyful", "Thank you for waiting! Now Mommy listens to you."]]};

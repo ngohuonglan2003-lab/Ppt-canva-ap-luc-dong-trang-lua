@@ -1,0 +1,3 @@
+// Don't Go, Mommy! 🎒 Little Chick's First Day at Daycare | Separation Anxiety
+const EP={};
+const STORYCFG={"code": "EN15", "lang": "en", "other": "mom", "scene": "daycare", "prop": "backpack", "victim": "chick", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "DON'T GO!", "ruleWord": "MOMMY COMES BACK", "lines": [["surprised", "Mommy, don't go!"], ["curious", "It's Little Chick's first day at daycare."], ["sweetly", "Little Chick cries. Mommy hugs Little Chick tight."], ["curious", "Will Mommy come back?"], ["cheerfully", "Mommy says: I always come back after snack time! Kiss, hug, wave bye-bye."], ["joyful", "Little Chick has fun all day. Mommy always comes back!"]]};

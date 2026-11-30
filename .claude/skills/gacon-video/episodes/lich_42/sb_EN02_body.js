@@ -1,0 +1,3 @@
+// Stop! Hold My Hand! 🚗 Little Chick Learns Road Safety | Toddler Learning
+const EP={};
+const STORYCFG={"code": "EN02", "lang": "en", "other": "mom", "scene": "roadside", "prop": "ball", "victim": "none", "spk": ["other", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "STOP!", "ruleWord": "HOLD HANDS!", "lines": [["surprised", "Stop! Hold my hand, Little Chick!"], ["curious", "The ball rolls toward the road. Little Chick wants to run after it."], ["sweetly", "Cars go fast on the road. Mommy is scared."], ["curious", "What do we do near the road?"], ["cheerfully", "Hold hands, stop, look left, look right. Mommy gets the ball."], ["joyful", "Safe and happy! We always hold hands near the road."]]};

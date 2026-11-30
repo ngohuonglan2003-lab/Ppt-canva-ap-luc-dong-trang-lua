@@ -1,0 +1,3 @@
+// Ouch! No Feather Pulling! 🌸 Little Chick Learns Gentle Wings | Toddler Behavior
+const EP={};
+const STORYCFG={"code": "EN11", "lang": "en", "other": "duck", "scene": "meadow", "prop": "flower", "victim": "other", "spk": ["other", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "OUCH!", "ruleWord": "GENTLE WINGS!", "lines": [["surprised", "Ouch! Don't pull my feathers!"], ["curious", "Little Chick wants Duckie's flower and pulls Duckie's feathers."], ["sweetly", "Duckie cries. Pulling hurts."], ["curious", "What can Little Chick do instead?"], ["cheerfully", "Use gentle wings and ask: Can I smell the flower, please?"], ["joyful", "Gentle wings make happy friends!"]]};

@@ -1,0 +1,3 @@
+// Hu Hu! Khóc Cũng Không Sao 🍦 Gà Con Học Về Cảm Xúc | Phim Hoạt Hình Cho Bé
+const EP={};
+const STORYCFG={"code": "VN05", "lang": "vi", "other": "mom", "scene": "meadow", "prop": "icecream", "victim": "chick", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "HU HU!", "ruleWord": "CÓ MẸ ĐÂY!", "lines": [["surprised", "Hu hu! Kem của con rơi rồi!"], ["curious", "Cây kem rơi xuống đất. Gà Con buồn quá."], ["sweetly", "Gà Con khóc. Mẹ ôm Gà Con thật chặt."], ["curious", "Buồn thì có được khóc không?"], ["cheerfully", "Được chứ! Hít thật sâu, thở ra từ từ. Mẹ ở đây."], ["joyful", "Khóc cũng không sao. Một cái ôm làm mình thấy tốt hơn!"]]};

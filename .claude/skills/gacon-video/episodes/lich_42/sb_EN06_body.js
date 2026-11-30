@@ -1,0 +1,3 @@
+// So Messy! Clean Up Time 🧺 Little Chick Helps Tidy Up | Toddler Routine
+const EP={};
+const STORYCFG={"code": "EN06", "lang": "en", "other": "duck", "scene": "playroom", "prop": "mess", "victim": "other", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "MESSY!", "ruleWord": "CLEAN UP!", "lines": [["surprised", "Oh no! So messy!"], ["curious", "Toys everywhere! Duckie can't find Teddy."], ["sweetly", "Duckie feels sad. Where is Teddy?"], ["curious", "How can Little Chick help?"], ["cheerfully", "Clean up, clean up! Blocks in the box, books on the shelf."], ["joyful", "All clean! Teddy found! Clean up is more fun together!"]]};

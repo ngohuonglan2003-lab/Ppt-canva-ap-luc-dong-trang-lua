@@ -1,0 +1,3 @@
+// I'm Scared! 🩺 Little Chick Is Brave at the Doctor | Toddler Checkup
+const EP={};
+const STORYCFG={"code": "EN17", "lang": "en", "other": "owl", "scene": "clinic", "prop": "stethoscope", "victim": "chick", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "SCARED!", "ruleWord": "SO BRAVE!", "lines": [["surprised", "I'm scared of the doctor!"], ["curious", "Little Chick has a checkup today."], ["sweetly", "Little Chick hides and feels scared."], ["curious", "What helps Little Chick feel brave?"], ["cheerfully", "Take a deep breath, and listen to the heart: boom, boom!"], ["joyful", "So brave! Doctors help us stay healthy!"]]};

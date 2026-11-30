@@ -1,0 +1,3 @@
+// Wobble! Don't Climb! 🍪 Little Chick Asks for Help | Toddler Safety
+const EP={};
+const STORYCFG={"code": "EN12", "lang": "en", "other": "mom", "scene": "home", "prop": "shelf", "victim": "none", "spk": ["other", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "WOBBLE!", "ruleWord": "ASK FOR HELP!", "lines": [["surprised", "Wobble, wobble! Stop! Don't climb!"], ["curious", "The cookie jar is up high. Little Chick climbs the shelf."], ["sweetly", "The shelf wobbles! Mommy is scared Little Chick will fall."], ["curious", "How can Little Chick reach the cookie?"], ["cheerfully", "Ask for help! Mommy, can you help me, please?"], ["joyful", "Safe feet on the floor. Ask a grown-up for help!"]]};

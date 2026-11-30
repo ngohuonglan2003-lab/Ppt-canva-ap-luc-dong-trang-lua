@@ -1,0 +1,3 @@
+// Con Không Ăn Rau! 🥦 Gà Con Thử Một Miếng Nhỏ | Phim Hoạt Hình Cho Bé
+const EP={};
+const STORYCFG={"code": "VN12", "lang": "vi", "other": "mom", "scene": "kitchen", "prop": "broccoli", "victim": "none", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "KHÔNG ĂN!", "ruleWord": "MỘT MIẾNG!", "lines": [["surprised", "Con không ăn rau đâu!"], ["curious", "Gà Con đẩy đĩa rau ra xa. Rau xanh trông lạ quá."], ["sweetly", "Mẹ nói: Con thử một miếng nhỏ thôi nhé."], ["curious", "Gà Con có dám thử không?"], ["cheerfully", "Gà Con cắn một miếng nhỏ. Rộp rộp... Ngon quá!"], ["joyful", "Ăn rau cho khỏe! Thử một miếng nhỏ nhé!"]]};

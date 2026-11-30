@@ -1,0 +1,3 @@
+// Uh-Oh, Potty Time! 🚽 Little Chick Tells Mommy | Potty Training for Toddlers
+const EP={};
+const STORYCFG={"code": "EN03", "lang": "en", "other": "mom", "scene": "bathroom", "prop": "potty", "victim": "none", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "UH-OH!", "ruleWord": "POTTY TIME!", "lines": [["surprised", "Uh-oh! I need to go potty!"], ["curious", "Little Chick is playing, but the tummy says: potty time!"], ["sweetly", "Little Chick wiggles and feels worried."], ["curious", "What can Little Chick say?"], ["cheerfully", "Mommy, I need to go potty! Sit, go, flush, and wash hands."], ["joyful", "Hooray! Big kid potty! Little Chick did it!"]]};

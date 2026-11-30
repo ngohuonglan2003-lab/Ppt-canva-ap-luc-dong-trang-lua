@@ -1,0 +1,3 @@
+// All Mine! Let's Share the Crayons 🖍️ Little Chick Learns to Share | Toddler
+const EP={};
+const STORYCFG={"code": "S2", "lang": "en", "other": "frog", "scene": "playroom", "prop": "crayons", "victim": "other", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "ALL MINE!", "ruleWord": "SHARE!", "lines": [["surprised", "All mine! You can't have any!"], ["curious", "Little Chick has all the crayons. Froggy has none."], ["sweetly", "Froggy feels sad. Froggy wants to draw too."], ["curious", "How can Little Chick share?"], ["cheerfully", "One for you, one for me! Let's draw together!"], ["joyful", "Sharing is fun! Look, a rainbow picture!"]]};

@@ -1,0 +1,3 @@
+// Me First! The Swing 🎠 Little Chick Learns Taking Turns | Toddler
+const EP={};
+const STORYCFG={"code": "S5", "lang": "en", "other": "frog", "scene": "playground", "prop": "swing", "victim": "other", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "ME FIRST!", "ruleWord": "WAIT YOUR TURN!", "lines": [["surprised", "Me first! Me first!"], ["curious", "Little Chick pushes in front of Froggy at the swing."], ["sweetly", "Froggy was waiting. Froggy feels sad."], ["curious", "What's fair on the swing?"], ["cheerfully", "Wait your turn. Froggy swings, then Little Chick swings. Wheee!"], ["joyful", "Taking turns is fair, and fun for everyone!"]]};

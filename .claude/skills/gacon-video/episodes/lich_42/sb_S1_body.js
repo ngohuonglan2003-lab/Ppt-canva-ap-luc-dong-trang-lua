@@ -1,0 +1,3 @@
+// Ouch! No Biting at Daycare! 🦷 Little Chick Uses Words | Toddler Behavior
+const EP={};
+const STORYCFG={"code": "S1", "lang": "en", "other": "duck", "scene": "daycare", "prop": "redcar", "victim": "other", "spk": ["other", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "OUCH!", "ruleWord": "USE WORDS!", "lines": [["surprised", "Ouch! Don't bite me!"], ["curious", "At daycare, Little Chick wants the red car and bites Duckie."], ["sweetly", "Duckie cries. Biting hurts friends."], ["curious", "What can Little Chick do instead?"], ["cheerfully", "Use words: Can I have a turn, please? Duckie says: Here you go!"], ["joyful", "Teeth are for food. Words are for friends!"]]};

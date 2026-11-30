@@ -1,0 +1,3 @@
+// Where's Mommy? 🛒 Little Chick Gets Lost at the Store | Toddler Safety
+const EP={};
+const STORYCFG={"code": "EN10", "lang": "en", "other": "mom", "scene": "store", "prop": "cart", "victim": "chick", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "LOST!", "ruleWord": "ASK A HELPER!", "lines": [["surprised", "Mommy? Where are you?"], ["curious", "Little Chick looked at toys, and now Mommy is gone!"], ["sweetly", "Little Chick feels scared. The store is so big."], ["curious", "What should Little Chick do?"], ["cheerfully", "Stand still and ask a helper: I lost my Mommy! Mommy comes running."], ["joyful", "Found you! Stay close in the store, Little Chick!"]], "hideOtherUntil": 4};

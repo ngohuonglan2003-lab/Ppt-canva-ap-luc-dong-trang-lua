@@ -1,0 +1,3 @@
+// Bonk! No Throwing! 🧸 Little Chick Learns Toys Stay Down | Toddler Behavior
+const EP={};
+const STORYCFG={"code": "EN05", "lang": "en", "other": "frog", "scene": "playroom", "prop": "blocks", "victim": "other", "spk": ["other", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "BONK!", "ruleWord": "TOYS STAY DOWN", "lines": [["surprised", "Bonk! Ouch! Don't throw!"], ["curious", "Little Chick is mad and throws a block. It hits Froggy."], ["sweetly", "Froggy is hurt and starts to cry."], ["curious", "What can Little Chick do when feeling mad?"], ["cheerfully", "Say sorry, and put the toy down. Use words: I feel mad!"], ["joyful", "Toys stay down. Gentle play is fun play!"]]};

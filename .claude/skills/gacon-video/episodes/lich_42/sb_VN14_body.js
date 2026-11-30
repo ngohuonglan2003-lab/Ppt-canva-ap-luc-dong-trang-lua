@@ -1,0 +1,3 @@
+// Cốp! Không Ném Đồ Chơi 🧸 Gà Con Học Kiềm Chế Cơn Giận | Phim Hoạt Hình Cho Bé
+const EP={};
+const STORYCFG={"code": "VN14", "lang": "vi", "other": "frog", "scene": "playroom", "prop": "blocks", "victim": "other", "spk": ["other", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "CỐP!", "ruleWord": "ĐỪNG NÉM!", "lines": [["surprised", "Cốp! Ái da! Đừng ném!"], ["curious", "Gà Con giận quá nên ném khối gỗ, trúng Ếch Xanh."], ["sweetly", "Ếch Xanh bị đau và khóc."], ["curious", "Khi giận, Gà Con có thể làm gì?"], ["cheerfully", "Xin lỗi bạn, đặt đồ chơi xuống, và nói: Tớ đang giận!"], ["joyful", "Đồ chơi để chơi, không để ném!"]]};

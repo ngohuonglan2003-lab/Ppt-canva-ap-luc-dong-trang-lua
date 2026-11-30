@@ -1,0 +1,3 @@
+// Oops! I Spilled the Milk! 🥛 Little Chick Learns Mistakes Are Okay | Toddler
+const EP={};
+const STORYCFG={"code": "S7", "lang": "en", "other": "mom", "scene": "kitchen", "prop": "milk", "victim": "chick", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "OOPS!", "ruleWord": "WIPE IT UP!", "lines": [["surprised", "Oops! I spilled the milk!"], ["curious", "Little Chick pours milk all alone, and it spills everywhere."], ["sweetly", "Little Chick feels worried. Will Mommy be mad?"], ["curious", "What can Little Chick do?"], ["cheerfully", "Say: Oops, I made a mess! Grab a towel and wipe, wipe, wipe."], ["joyful", "Mistakes are okay. We clean up and try again!"]]};

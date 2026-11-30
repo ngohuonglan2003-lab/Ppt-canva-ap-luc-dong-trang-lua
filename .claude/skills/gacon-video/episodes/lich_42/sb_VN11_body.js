@@ -1,0 +1,3 @@
+// Mẹ Ơi, Con Muốn Đi Bô! 🚽 Gà Con Tập Đi Vệ Sinh | Phim Hoạt Hình Cho Bé
+const EP={};
+const STORYCFG={"code": "VN11", "lang": "vi", "other": "mom", "scene": "bathroom", "prop": "potty", "victim": "none", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "MẸ ƠI!", "ruleWord": "ĐI BÔ!", "lines": [["surprised", "Mẹ ơi! Con buồn đi vệ sinh!"], ["curious", "Gà Con đang chơi thì bụng bảo: đến giờ đi bô rồi!"], ["sweetly", "Gà Con ngọ nguậy và lo lắng."], ["curious", "Gà Con nên nói gì?"], ["cheerfully", "Mẹ ơi, con muốn đi bô! Ngồi bô, xong rồi rửa tay."], ["joyful", "Hoan hô! Gà Con tự đi bô rồi!"]]};

@@ -1,0 +1,3 @@
+// Tay Bẩn Quá! 🧼 Gà Con Rửa Tay Trước Khi Ăn | Phim Hoạt Hình Cho Bé
+const EP={};
+const STORYCFG={"code": "VN13", "lang": "vi", "other": "duck", "scene": "bathroom", "prop": "soapCookie", "victim": "none", "spk": ["other", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "BẨN QUÁ!", "ruleWord": "RỬA TAY!", "lines": [["surprised", "Khoan đã! Tay bẩn quá! Rửa tay trước!"], ["curious", "Gà Con vừa nghịch bùn, giờ muốn ăn bánh ngay."], ["sweetly", "Vịt Con nói: Trên cánh có vi trùng đó!"], ["curious", "Trước khi ăn mình làm gì?"], ["cheerfully", "Nước, xà phòng, bong bóng! Kỳ, kỳ, xả, lau khô."], ["joyful", "Tay sạch, bánh ngon! Rửa tay trước khi ăn nhé!"]]};

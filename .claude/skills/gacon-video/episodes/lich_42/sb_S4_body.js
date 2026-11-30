@@ -1,0 +1,3 @@
+// Crash! My Sandcastle! 🏰 Little Chick Learns to Say Sorry | Toddler
+const EP={};
+const STORYCFG={"code": "S4", "lang": "en", "other": "duck", "scene": "meadow", "prop": "sandcastle", "victim": "other", "spk": ["other", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "CRASH!", "ruleWord": "SORRY!", "lines": [["surprised", "Crash! My sandcastle!"], ["curious", "Little Chick runs fast and knocks down Duckie's sandcastle."], ["sweetly", "Duckie is so sad. The castle was so big!"], ["curious", "What can Little Chick do?"], ["cheerfully", "Say: I'm sorry! Let's build it again together!"], ["joyful", "A new castle, even bigger! Sorry makes things better."]]};

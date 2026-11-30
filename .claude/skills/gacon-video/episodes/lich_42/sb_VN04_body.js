@@ -1,0 +1,3 @@
+// Tớ Trước! Chờ Đến Lượt 🛝 Gà Con Học Xếp Hàng | Phim Hoạt Hình Cho Bé
+const EP={};
+const STORYCFG={"code": "VN04", "lang": "vi", "other": "frog", "scene": "playground", "prop": "slide", "victim": "other", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "TỚ TRƯỚC!", "ruleWord": "CHỜ LƯỢT!", "lines": [["surprised", "Tớ trước! Tớ trước!"], ["curious", "Gà Con chen lên trước Ếch Xanh ở cầu trượt."], ["sweetly", "Ếch Xanh đang xếp hàng. Ếch Xanh buồn lắm."], ["curious", "Thế nào mới công bằng nhỉ?"], ["cheerfully", "Xếp hàng chờ lượt. Ếch Xanh trượt trước, rồi đến Gà Con. Vèo!"], ["joyful", "Chờ đến lượt, ai cũng vui!"]]};

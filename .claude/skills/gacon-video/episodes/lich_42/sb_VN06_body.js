@@ -1,0 +1,3 @@
+// Ối! Con Làm Hỏng Rồi 🧸 Gà Con Học Nói Thật | Phim Hoạt Hình Cho Bé
+const EP={};
+const STORYCFG={"code": "VN06", "lang": "vi", "other": "mom", "scene": "home", "prop": "teddy", "victim": "chick", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "ỐI!", "ruleWord": "NÓI THẬT!", "lines": [["surprised", "Ối! Tai gấu bông bị rách rồi!"], ["curious", "Gà Con kéo mạnh quá, tai gấu bông bị rách."], ["sweetly", "Gà Con sợ mẹ mắng nên giấu gấu đi."], ["curious", "Gà Con nên làm gì?"], ["cheerfully", "Nói thật với mẹ: Con làm hỏng rồi. Mẹ và Gà Con cùng khâu lại."], ["joyful", "Nói thật thật dũng cảm! Gấu bông lành rồi!"]]};

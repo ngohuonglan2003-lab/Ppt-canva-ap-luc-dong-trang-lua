@@ -1,0 +1,3 @@
+// No Bed! I'm Not Sleepy! 😴 Little Chick's Bedtime Routine | Toddler Sleep
+const EP={};
+const STORYCFG={"code": "EN07", "lang": "en", "other": "mom", "scene": "night", "prop": "book", "victim": "none", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "NO BED!", "ruleWord": "BEDTIME!", "lines": [["surprised", "No bed! I'm not sleepy!"], ["curious", "It's bedtime, but Little Chick wants to play more."], ["sweetly", "Little Chick yawns. Mommy says: Your body needs rest."], ["curious", "What helps Little Chick sleep?"], ["cheerfully", "Bath, pajamas, brush teeth, one story, and a big hug."], ["joyful", "Goodnight, Little Chick. Sleep tight, see you in the morning!"]]};

@@ -1,0 +1,3 @@
+// Không Cho Chơi À? 🐸 Gà Con Học Rủ Bạn Chơi Cùng | Phim Hoạt Hình Cho Bé
+const EP={};
+const STORYCFG={"code": "VN07", "lang": "vi", "other": "frog", "scene": "meadow", "prop": "ball", "victim": "other", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "KHÔNG!", "ruleWord": "CHƠI CÙNG!", "lines": [["surprised", "Không! Cậu không được chơi!"], ["curious", "Gà Con đang chơi bóng, Ếch Xanh muốn chơi cùng."], ["sweetly", "Ếch Xanh buồn vì bị bỏ lại một mình."], ["curious", "Gà Con có thể làm gì?"], ["cheerfully", "Cậu chơi cùng tớ nhé! Hai bạn chuyền bóng cho nhau."], ["joyful", "Thêm bạn, thêm vui!"]]};

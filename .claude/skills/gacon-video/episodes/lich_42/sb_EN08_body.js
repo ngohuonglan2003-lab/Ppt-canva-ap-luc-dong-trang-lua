@@ -1,0 +1,3 @@
+// Icky Hands! Wash Your Hands 🧼 Little Chick Before Snack | Toddler Hygiene
+const EP={};
+const STORYCFG={"code": "EN08", "lang": "en", "other": "duck", "scene": "bathroom", "prop": "soapCookie", "victim": "none", "spk": ["other", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "ICKY!", "ruleWord": "WASH HANDS!", "lines": [["surprised", "Wait! Icky hands! Wash first!"], ["curious", "Little Chick played in the mud and wants a cookie right now."], ["sweetly", "Duckie says: Germs are on your wings!"], ["curious", "What do we do before snack?"], ["cheerfully", "Water, soap, bubbles! Scrub, scrub, rinse and dry."], ["joyful", "Clean hands, yummy snack! Wash your hands every time!"]]};

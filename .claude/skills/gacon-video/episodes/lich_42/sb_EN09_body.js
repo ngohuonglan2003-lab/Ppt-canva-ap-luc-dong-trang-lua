@@ -1,0 +1,3 @@
+// My Mommy! New Baby 👶 Little Chick Feels Left Out | Big Sibling Feelings
+const EP={};
+const STORYCFG={"code": "EN09", "lang": "en", "other": "momBaby", "scene": "home", "prop": "none", "victim": "chick", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "MY MOMMY!", "ruleWord": "LOVE FOR ALL!", "lines": [["surprised", "Mommy is MY Mommy!"], ["curious", "Mommy is holding the new baby. Little Chick feels left out."], ["sweetly", "Little Chick feels sad and jealous."], ["curious", "Does Mommy still love Little Chick?"], ["cheerfully", "Mommy says: I love you both! Little Chick gives baby a gentle pat."], ["joyful", "Big helper Little Chick! There is love for everyone!"]]};

@@ -1,0 +1,3 @@
+// Yuck! I Don't Want Veggies! 🥦 Little Chick Tries One Bite | Picky Eater
+const EP={};
+const STORYCFG={"code": "EN04", "lang": "en", "other": "mom", "scene": "kitchen", "prop": "broccoli", "victim": "none", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "YUCK!", "ruleWord": "ONE BITE!", "lines": [["surprised", "Yuck! I don't want broccoli!"], ["curious", "Little Chick pushes the plate away. Green food looks funny."], ["sweetly", "Mommy says: Just try one tiny bite."], ["curious", "Will Little Chick be brave?"], ["cheerfully", "Little Chick takes one tiny bite. Crunch, crunch... Yummy!"], ["joyful", "Veggies make us strong! Try one tiny bite!"]]};

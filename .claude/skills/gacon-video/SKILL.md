@@ -5,6 +5,12 @@ description: Làm video YouTube Shorts / TikTok hoạt hình 2D cho bé 1–3 tu
 
 # Kênh Gà Con – quy trình làm video
 
+> **CẬP NHẬT 30/11/2026: người dùng chọn đăng SHORTS 6 video/ngày, cả tiếng Anh và tiếng Việt, theo lịch 7 ngày (42 tập).**
+> - **Giữ nguyên hình vẽ Gà Con và các bạn.** Chỉ thêm nhân vật hoặc đồ vật mới. Người dùng đã phản đối khi một phiên khác vẽ lại.
+> - **Khuôn truyện 6 câu** (`storyEpisode(STORYCFG)` trong engine): xung đột → vấn đề → cảm xúc → câu hỏi → cách làm → kết.
+> - **Dữ liệu và lịch:** `references/lich_42/` (gồm episodes.py, lịch, lời thoại theo mã, caption). Tập: `episodes/lich_42/sb_<MÃ>.html`.
+> - **Khi có file giọng** (tên theo mã, ví dụ `EN07.mp3`): `bash scripts/voice_to_video.sh EN07.mp3 …` sẽ cắt câu, kiểm tra từng câu rồi xuất `Final_<MÃ>.mp4`.
+> - **Giờ đăng (VN):** 06:00 · 10:00 · 12:00 (bản tiếng Việt) · 16:00 · 19:30 (khung mạnh nhất) · 21:00 (bản tiếng Việt).
 > **QUY TẮC CỐ ĐỊNH: CỨ MỖI 10 TẬP MỚI → LÀM LUÔN 1 VIDEO DÀI KHUNG NGANG 16:9.** Không cần người dùng nhắc. Sau khi xuất bản chuẩn 10 tập ngắn (đã có giọng), chạy `bash scripts/make_long.sh "<Tên bộ>" <OUT> <10 tập>`. Lệnh này tạo video và file chương. Sau đó làm **ảnh bìa kiểu E** (hộp quà bí mật) và **tiêu đề, mô tả có chương, hashtag, thẻ** theo `references/youtube_long_mau.md`. Giao cùng lúc với 10 tập.
 > **TỪ 29/11/2026: ĐĂNG VIDEO DÀI KHUNG NGANG 16:9 (khoảng 5 phút) TRÊN YOUTUBE, KHÔNG ĐĂNG SHORTS NỮA.** Xem `references/VIDEO_DAI_KHUNG_NGANG.md`. Vẫn làm các tập ngắn theo quy trình mặc định, rồi ghép khoảng 10 tập thành một video ngang có chương và ảnh bìa 16:9.
 > **LÀM TẬP MỚI → ĐỌC `references/QUY_TRINH_MAC_DINH.md` VÀ LÀM ĐÚNG THEO ĐÓ.**

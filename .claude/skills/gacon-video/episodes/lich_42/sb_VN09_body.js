@@ -1,0 +1,3 @@
+// Nóng! Đừng Chạm! 🔥 Gà Con Học An Toàn Trong Bếp | Phim Hoạt Hình Cho Bé
+const EP={};
+const STORYCFG={"code": "VN09", "lang": "vi", "other": "mom", "scene": "kitchen", "prop": "pot", "victim": "none", "spk": ["other", "narr", "narr", "narr", "narr", "narr"], "reach": true, "cover": "NÓNG!", "ruleWord": "KHÔNG CHẠM!", "lines": [["surprised", "Dừng lại! Nóng lắm! Đừng chạm!"], ["curious", "Mẹ đang nấu canh. Gà Con muốn sờ cái nồi sáng bóng."], ["sweetly", "Mẹ lo lắm. Nồi nóng làm bỏng cánh đó."], ["curious", "Gặp đồ nóng thì mình làm gì?"], ["cheerfully", "Lùi lại và nói: Nóng! Không chạm! Gà Con chờ cùng mẹ."], ["joyful", "Giỏi lắm! Đồ nóng thì tránh xa. Cùng ăn canh nào!"]]};
