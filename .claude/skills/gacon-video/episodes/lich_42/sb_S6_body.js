@@ -1,3 +1,3 @@
 // Boom! Thunder! ⛈️ It's OK to Be Scared | Little Chick Bedtime Feelings
-const EP={};
+const EP={MINDUR:[3.1,0,0,0,9.6,4.1]}; // giọng thật câu 5 dài 9,4s
 const STORYCFG={"code": "S6", "lang": "en", "other": "mom", "scene": "night", "prop": "thunder", "victim": "chick", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "cover": "BOOM!", "ruleWord": "HUGS HELP!", "lines": [["surprised", "Boom! Thunder! I'm scared!"], ["curious", "A big storm comes at bedtime. Flash! Boom!"], ["sweetly", "Little Chick hides under the blanket and feels scared."], ["curious", "Is it OK to feel scared?"], ["cheerfully", "Yes! Mommy hugs Little Chick. Let's count: one, two, three... boom! Far away."], ["joyful", "Brave and cozy. It's OK to be scared. Hugs help!"]]};

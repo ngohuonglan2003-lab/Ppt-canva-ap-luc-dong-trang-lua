@@ -294,7 +294,7 @@ function mix(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const
 function wordCount(text){return text.replace(/ /g,' ').split(/\s+/).filter(Boolean).reduce((n,w)=>n+w.split('-').filter(Boolean).length,0);}
 function buildLines(lines,start=1.2,gap=0.4){
   let t=start; const caps=[],at=[],spk=[],tags=[];
-  for(const [tag,text,who] of lines){const w=wordCount(text); const d=(typeof EP!=='undefined'&&EP.TIMING==='v2')?Math.min(6.5,Math.max(2.4,1.0+0.42*w)):Math.min(5.0,Math.max(2.4,1.2+0.44*w)); caps.push([+t.toFixed(2),+(t+d).toFixed(2),text]); at.push(+t.toFixed(2)); spk.push(who||'chick'); tags.push(tag); t+=d+gap;}
+  lines.forEach(([tag,text,who],i)=>{const w=wordCount(text); let d=(typeof EP!=='undefined'&&EP.TIMING==='v2')?Math.min(6.5,Math.max(2.4,1.0+0.42*w)):Math.min(5.0,Math.max(2.4,1.2+0.44*w)); if(typeof EP!=='undefined'&&EP.MINDUR&&EP.MINDUR[i])d=Math.max(d,EP.MINDUR[i]); /* EP.MINDUR: độ dài tối thiểu từng câu khi giọng thật đọc dài hơn */ caps.push([+t.toFixed(2),+(t+d).toFixed(2),text]); at.push(+t.toFixed(2)); spk.push(who||'chick'); tags.push(tag); t+=d+gap;});
   return {caps,at,spk,tags,endAt:+t.toFixed(2)};
 }
 // Khởi tạo EP từ LINES. Gọi: const B=setupEpisode(LINES,{ep:'Bye-Bye, Mommy!', sub:'See you next time!'});

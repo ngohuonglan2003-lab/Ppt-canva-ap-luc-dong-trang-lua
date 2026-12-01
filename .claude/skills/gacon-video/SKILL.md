@@ -15,6 +15,8 @@ description: Làm video YouTube Shorts / TikTok hoạt hình 2D cho bé 1–3 tu
 >   - Tiếng Việt cần sửa tay vài ranh giới (lần này 7 chỗ). Ranh giới **giữa 2 tập** kiểm tra kỹ: câu chào cuối tập ("see you soon", "Hẹn gặp lại") hay bị dính sang tập sau.
 >   - Whisper nghe sai câu ngắn ("Tớ trước", "Ouch") là báo động giả: xem mốc chữ, nếu đúng chỗ thì bỏ qua.
 >   - **Người dùng tạo giọng ở tốc độ 0.75 và cho phép tăng tốc:** `atempo=1.15` cả file, mốc cắt chia 1.15. Video 26–36 giây, ít câu bị lùi.
+>   - **Câu đọc dài hơn chỗ trống, bị lùi trên 1 giây hoặc báo CẢNH BÁO:** thêm `EP.MINDUR` vào thân tập (độ dài tối thiểu từng câu, ví dụ `const EP={MINDUR:[0,0,0,0,9.6,4.1]};`). Sau đó chạy `mk_ep.py`, `export_meta.js` vào `plan/meta`, cập nhật `targets`/`dur` trong cfg, rồi `audio_auto.py` → place → mix → render. Đợt 01/12 phải sửa S3 và S6.
+>   - Gửi video thẳng từng file, chia theo ngày đăng. **KHÔNG nén zip** (người dùng yêu cầu).
 >   - Điểm cắt đã sửa của đợt 01/12: `references/lich_42/cfg_giong_0112/`.
 > - **Lịch đăng thực tế:** bắt đầu đúng giờ người dùng nói (01/12 15:00 → khung gần nhất 16:00). Khung 12:00 và 21:00 cho tiếng Việt, còn lại tiếng Anh. File: `references/lich_42/LichDang_tu_01-12.md`, `schedule_new.json`, caption sắp theo lịch `Caption_theo_lich_01-12.md`. Gửi trước các video của **hôm nay**, phần còn lại nén 1 file zip.
 > - **Khi có file giọng** (tên theo mã, ví dụ `EN07.mp3`): `bash scripts/voice_to_video.sh EN07.mp3 …` sẽ cắt câu, kiểm tra từng câu rồi xuất `Final_<MÃ>.mp4`.
