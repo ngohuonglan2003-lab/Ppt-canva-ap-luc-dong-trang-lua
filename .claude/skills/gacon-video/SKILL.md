@@ -10,6 +10,13 @@ description: Làm video YouTube Shorts / TikTok hoạt hình 2D cho bé 1–3 tu
 > - **Khuôn truyện 6 câu** (`storyEpisode(STORYCFG)` trong engine): xung đột → vấn đề → cảm xúc → câu hỏi → cách làm → kết.
 > - **Dữ liệu và lịch:** `references/lich_42/` (gồm episodes.py, lịch, lời thoại theo mã, caption). Tập: `episodes/lich_42/sb_<MÃ>.html`.
 > - **GIỌNG CHỈ 2 FILE (người dùng yêu cầu):** `EN.mp3` chứa tất cả tập tiếng Anh, `VN.mp3` chứa tất cả tập tiếng Việt, theo thứ tự lịch. Lời thoại: `references/lich_42/LoiThoai_EN_tatca.md` và `LoiThoai_VN_tatca.md`. Xử lý: `bash scripts/voice_all_to_video.sh EN.mp3`. **Không bắt người dùng tạo từng file theo mã.**
+> - **Ghép 2 file giọng (đã kiểm chứng 01/12/2026, 42 tập):** `bash scripts/voice_all_to_video.sh EN.mp3 cut` → đọc `voice_in/kiemtra_EN.txt`, sửa câu lệch → `SPEED=1.15 bash scripts/voice_all_to_video.sh EN.mp3 render`.
+>   - Tách câu bằng **so khớp chữ với kịch bản** (`auto_align.py`, bỏ dấu tiếng Việt), KHÔNG đếm chữ (`auto_cuts.py` hỏng khi whisper thừa/thiếu 1 chữ). Sau đó `fix_bounds.py` tự dời ranh giới vào khoảng lặng làm 2 câu khớp nhất, `check_lines.py` báo câu còn lệch.
+>   - Tiếng Việt cần sửa tay vài ranh giới (lần này 7 chỗ). Ranh giới **giữa 2 tập** kiểm tra kỹ: câu chào cuối tập ("see you soon", "Hẹn gặp lại") hay bị dính sang tập sau.
+>   - Whisper nghe sai câu ngắn ("Tớ trước", "Ouch") là báo động giả: xem mốc chữ, nếu đúng chỗ thì bỏ qua.
+>   - **Người dùng tạo giọng ở tốc độ 0.75 và cho phép tăng tốc:** `atempo=1.15` cả file, mốc cắt chia 1.15. Video 26–36 giây, ít câu bị lùi.
+>   - Điểm cắt đã sửa của đợt 01/12: `references/lich_42/cfg_giong_0112/`.
+> - **Lịch đăng thực tế:** bắt đầu đúng giờ người dùng nói (01/12 15:00 → khung gần nhất 16:00). Khung 12:00 và 21:00 cho tiếng Việt, còn lại tiếng Anh. File: `references/lich_42/LichDang_tu_01-12.md`, `schedule_new.json`, caption sắp theo lịch `Caption_theo_lich_01-12.md`. Gửi trước các video của **hôm nay**, phần còn lại nén 1 file zip.
 > - **Khi có file giọng** (tên theo mã, ví dụ `EN07.mp3`): `bash scripts/voice_to_video.sh EN07.mp3 …` sẽ cắt câu, kiểm tra từng câu rồi xuất `Final_<MÃ>.mp4`.
 > - **Giờ đăng (VN):** 06:00 · 10:00 · 12:00 (bản tiếng Việt) · 16:00 · 19:30 (khung mạnh nhất) · 21:00 (bản tiếng Việt).
 > **QUY TẮC CỐ ĐỊNH: CỨ MỖI 10 TẬP MỚI → LÀM LUÔN 1 VIDEO DÀI KHUNG NGANG 16:9.** Không cần người dùng nhắc. Sau khi xuất bản chuẩn 10 tập ngắn (đã có giọng), chạy `bash scripts/make_long.sh "<Tên bộ>" <OUT> <10 tập>`. Lệnh này tạo video và file chương. Sau đó làm **ảnh bìa kiểu E** (hộp quà bí mật) và **tiêu đề, mô tả có chương, hashtag, thẻ** theo `references/youtube_long_mau.md`. Giao cùng lúc với 10 tập.
