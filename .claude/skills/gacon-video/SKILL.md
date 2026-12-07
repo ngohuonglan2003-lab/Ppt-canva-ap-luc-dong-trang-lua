@@ -148,6 +148,8 @@ Video dài khoảng 41 giây, nghĩa là người xem rời đi sau khoảng 12�
 - **Dữ liệu đợt US:** `references/dot_us/` (episodes_us.py, make_docs.py, lịch, caption, lời thoại, spec). Tập: `episodes/dot_us/`.
 - **Phụ đề:** `python3 scripts/make_srt.py meta.json <MÃ>.srt` lấy đúng mốc chữ trên màn hình, kèm câu chào cuối. Giao kèm mỗi video và kèm `references/dot_us/HuongDan_PhuDe.md` (tải trên máy tính, tại studio.youtube.com → Subtitles → Upload file → With timing).
 - **Ghép giọng:** `PLAN=plan_us bash scripts/voice_all_to_video.sh US.mp3 cut`, rồi `render`.
+  - Đợt US: file giọng 265 giây, khớp 514/522 chữ, `fix_bounds` tự sửa 12 ranh giới, sửa tay 2 chỗ. Chỗ sửa tay là câu chào "See you soon" của tập trước dính sang tập sau, và đuôi chữ "paper" dính sang câu sau.
+  - **Đổi tên file giọng người dùng gửi thành `US.mp3` trước khi chạy**, vì script lấy tên spec theo tên file.
 
 ## Số liệu đợt lịch 42 tập (người dùng gửi 07/12/2026)
 - **Lượt xem phân hai cực:** mỗi Short hoặc được đẩy (200–1.300 lượt) hoặc kẹt dưới 15 lượt. Cùng chủ đề vẫn có thể trúng hoặc trượt ("All Mine!" 1,1 N, "That's Mine!" 10).
