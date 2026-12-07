@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Xả Giày Giá Rẻ</title>
 <meta name="description" content="Giày nhiều mẫu, size đủ, new full box. Ship COD GHTK đồng giá 30K toàn quốc.">
+<meta property="og:title" content="Xả Giày Giá Rẻ · chỉ từ 70K">
+<meta property="og:description" content="Giày nhiều mẫu, size đủ, new full box. Ship COD GHTK 30K đồng giá toàn quốc.">
+<meta property="og:image" content="https://raw.githubusercontent.com/ngohuonglan2003-lab/Ppt-canva-ap-luc-dong-trang-lua/claude/optimistic-franklin-7vw7bp/shop-giay/img/drive/IMG_0297.jpg">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -22,6 +26,7 @@
   --gutR:max(16px, env(safe-area-inset-right,0px));
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:150px}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;padding-bottom:110px}
 img{max-width:100%;display:block}
@@ -200,6 +205,18 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .done{text-align:center}
 .done .ok{width:84px;height:84px;border-radius:50%;background:var(--mint);display:grid;place-items:center;margin:6px auto 10px;color:#1c7a4d}
 .ocard{margin:12px 0;text-align:left}
+.grpbtn{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:#0068ff;color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:10px 18px;font-size:15px}
+.grpcard{display:flex;gap:18px;align-items:center;background:#eaf2ff;border-radius:28px;padding:18px}
+.grpcard img{width:150px;height:150px;border-radius:16px;background:#fff;padding:6px;flex:none}
+.grpcard h3{font-family:var(--display);font-weight:800;font-size:24px;margin:2px 0 4px;color:var(--espresso)}
+.grpcard p{margin:0 0 10px;color:var(--ink2)}
+.zbtn{background:#0068ff;color:#fff;height:50px;font-size:18px;max-width:320px}
+@media (max-width:520px){.grpcard{flex-direction:column;text-align:center}.grpcard .zbtn{margin:0 auto}}
+.step2{display:grid;gap:10px;text-align:left;margin-top:10px}
+.stepcard{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:14px}
+.stepcard h4{margin:0 0 8px;font-family:var(--display);font-size:19px;color:var(--espresso)}
+.stepcard h4 b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pink);color:#fff;margin-right:6px;font-size:15px}
+.paytag{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:800;color:#fff;font-size:14px;margin-top:6px}
 .zsteps{display:grid;gap:8px;text-align:left;background:#eaf2ff;border-radius:20px;padding:14px;margin-top:4px}
 .zsteps .zt{margin:0 0 4px;font-size:15px}
 .zsteps .zh{margin:0 4px 6px;font-size:13px;color:var(--ink2)}
@@ -300,6 +317,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
         <a class="cta" href="#chon-giay">Chọn giày ngay <b><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></b></a>
         <div class="sticker"><small>CHỈ TỪ</small><strong id="minPrice">99.000đ</strong></div>
       </div>
+      <div><a class="grpbtn" id="heroGroup" href="#nhom-zalo">👥 Vào nhóm Zalo xem thêm mẫu</a></div>
       <div class="fan" id="fan"></div>
     </div>
   </section>
@@ -330,6 +348,20 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
         <div class="selrow"><span class="count" id="count"></span><button class="reset" id="reset" hidden>Xoá lọc</button></div>
       </div>
       <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section id="nhom-zalo">
+    <div class="wrap">
+      <div class="grpcard">
+        <img src="img/zalo-nhom-qr.png" alt="Mã QR nhóm Zalo Xả giày giá rẻ" width="150" height="150">
+        <div>
+          <p class="eyebrow">Cộng đồng Zalo</p>
+          <h3>Nhóm xả giày giá rẻ</h3>
+          <p>Mẫu mới lên nhóm mỗi ngày. Quét mã QR hoặc bấm nút để vào nhóm.</p>
+          <a class="btn zbtn" id="grpLink" href="#" target="_blank" rel="noopener">👥 Vào nhóm Zalo</a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -411,7 +443,7 @@ window.SHOP = {
     // Điền link Messenger / Facebook (vd "https://m.me/tenpage")
     messenger: "",
     // Link nhóm Zalo cộng đồng (nếu có)
-    zaloGroup: "",
+    zaloGroup: "https://zalo.me/g/ymhuym827",
     phone: ""
   },
   // (Tuỳ chọn) URL Google Apps Script để đơn hàng tự lưu vào Google Sheet.
@@ -553,7 +585,9 @@ let soc = '';
 if (zaloLink) soc += `<a href="${esc(zaloLink)}" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0068ff"/><path d="M7 8h7l-7 8h7" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>Nhắn Zalo</a>`;
 if (msgLink) soc += `<a href="${esc(msgLink)}" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="#a033ff"><path d="M12 2C6.5 2 2 6.1 2 11.2c0 2.9 1.4 5.5 3.7 7.2V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.5 0 10-4.1 10-9.2S17.5 2 12 2z"/></svg>Messenger</a>`;
 if (S.contact.phone) soc += `<a href="tel:${esc(S.contact.phone)}">Gọi ${esc(S.contact.phone)}</a>`;
+if (S.contact.zaloGroup) soc += `<a href="${esc(S.contact.zaloGroup)}" target="_blank" rel="noopener">👥 Nhóm Zalo xem thêm mẫu</a>`;
 soc += `<button type="button" data-orders="lookup">Tra cứu mã vận đơn</button>`;
+if (S.contact.zaloGroup){ $('#grpLink').href = S.contact.zaloGroup; } else { $('#nhom-zalo').hidden = true; $('#heroGroup').hidden = true; }
 $('#socials').innerHTML = soc;
 
 /* ---------- filters ---------- */
@@ -767,36 +801,22 @@ function openCheckout(){
     </div>
     <div class="f"><label for="ca">Số nhà, tên đường, thôn/xóm *</label><input id="ca" name="street" autocomplete="address-line1" value="${esc(c.street||'')}" placeholder="vd 12 Lê Lợi"></div>
     <div class="f"><label for="cno">Ghi chú</label><input id="cno" name="note" value="${esc(c.note)}" placeholder="Gọi trước khi giao, đổi size nếu không vừa..."></div>
+    <div class="lbl" style="margin:4px 0 8px">Cách thanh toán</div>
     <div class="opts">
-      <label class="opt on"><input type="radio" name="pay" value="coc" checked><span><b>Chuyển cọc ${vnd(t.dep)} giữ hàng</b><small>30K/đôi, còn lại ${vnd(t.cod)} trả shipper</small></span></label>
-      <label class="opt"><input type="radio" name="pay" value="tuvan"><span><b>Nhắn shop tư vấn trước</b><small>Shop gọi lại tư vấn size, xong mới cọc</small></span></label>
+      <label class="opt on"><input type="radio" name="pay" value="coc" checked><span><b>Cọc giữ hàng ${vnd(t.dep)}</b><small>30K/đôi · còn ${vnd(t.cod)} trả shipper khi nhận</small></span></label>
+      <label class="opt"><input type="radio" name="pay" value="full"><span><b>Chuyển khoản hết ${vnd(t.total)}</b><small>Nhận hàng không phải trả thêm (COD 0đ)</small></span></label>
+      <label class="opt"><input type="radio" name="pay" value="tuvan"><span><b>Nhắn shop tư vấn trước</b><small>Chưa cần chuyển khoản, shop gọi tư vấn size</small></span></label>
     </div>
-    <div id="qrw"></div>
     ${sumHtml(t)}
     <div class="err" id="cerr"></div>
-    <button class="btn" type="submit" id="coBtn">Tôi đã chuyển cọc · Gửi đơn</button>
+    <button class="btn" type="submit" id="coBtn">Đặt hàng</button>
+    <p style="text-align:center;color:var(--ink2);font-size:13px;margin:8px 0 0">Bấm Đặt hàng xong, web mới hiện mã QR chuyển khoản.</p>
     <button class="btn soft" type="button" id="back" style="margin-top:10px">Quay lại giỏ</button>
   </form>`, 'co');
   const f = $('#co');
-  const ref = () => 'COC ' + (f.phone.value.replace(/\D/g,'') || 'SDT');
-  const draw = () => {
-    if (!f.isConnected) return;
-    const coc = f.pay.value === 'coc';
-    sheet.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.querySelector('input').checked));
-    $('#coBtn').textContent = coc ? 'Tôi đã chuyển cọc · Gửi đơn' : 'Gửi đơn · nhờ shop tư vấn';
-    if (!coc){ $('#qrw').innerHTML = `<div class="note">Shop sẽ gọi/nhắn lại số điện thoại của bạn để tư vấn size. Đơn được giữ sau khi chuyển cọc 30K/đôi.</div>`; return; }
-    const b = S.bank, url = `https://img.vietqr.io/image/${encodeURIComponent(b.bin)}-${encodeURIComponent(b.accountNo)}-compact2.png?amount=${t.dep}&addInfo=${encodeURIComponent(ref())}&accountName=${encodeURIComponent(b.accountName)}`;
-    $('#qrw').innerHTML = `<div class="qr"><p class="eyebrow" style="font-size:13px">Quét QR chuyển cọc</p>
-      <img src="${url}" alt="Mã QR chuyển khoản BIDV" onerror="this.onerror=null;this.src=window.SHOP.bank.staticQr">
-      <div class="bank">${esc(b.bankName)}<br>STK <b>${esc(b.accountNo)}</b><button type="button" class="cp" data-copy="${esc(b.accountNo)}">Copy</button><br>
-      Chủ TK <b>${esc(b.accountName)}</b><br>Số tiền <b style="color:var(--pink)">${vnd(t.dep)}</b><button type="button" class="cp" data-copy="${t.dep}">Copy</button><br>
-      Nội dung <b>${esc(ref())}</b><button type="button" class="cp" data-copy="${esc(ref())}">Copy</button></div></div>`;
-  };
-  f.addEventListener('change', e => { if (e.target.name==='pay') draw(); });
-  let tm; f.phone.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(draw, 500); });
+  f.addEventListener('change', e => { if (e.target.name==='pay') sheet.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.querySelector('input').checked)); });
   $('#back').onclick = openCart;
   setupAddress(f);
-  draw();
   f.onsubmit = e => { e.preventDefault(); submit(f, t); };
 }
 
@@ -882,109 +902,22 @@ function setupAddress(f){
     });
   };
 }
-/* ---------- Ảnh đơn hàng (có hình giày) để gửi Zalo ---------- */
-function loadImg(src){
-  return new Promise(res => {
-    if (!src) return res(null);
-    const im = new Image(); if (!src.startsWith('data:')) im.crossOrigin = 'anonymous';
-    const t = setTimeout(() => res(null), 6000);
-    im.onload = () => { clearTimeout(t); res(im); }; im.onerror = () => { clearTimeout(t); res(null); };
-    im.src = src;
-  });
-}
-function wrapText(ctx, text, maxW){
-  const words = String(text).split(' '), out = []; let line = '';
-  for (const w of words){ const tryL = line ? line + ' ' + w : w; if (ctx.measureText(tryL).width > maxW && line){ out.push(line); line = w; } else line = tryL; }
-  if (line) out.push(line); return out;
-}
-async function makeOrderImage(c){
-  try { await document.fonts.ready; } catch(e){}
-  const W = 1080, P = 56, F = '"Be Vietnam Pro", system-ui, -apple-system, sans-serif', D = '"Baloo 2", "Be Vietnam Pro", system-ui, sans-serif';
-  const imgs = await Promise.all(c.items.map(it => loadImg(it.img)));
-  const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
-  // đo chiều cao
-  ctx.font = `500 34px ${F}`;
-  const addrLines = wrapText(ctx, c.address, W - P*2 - 120);
-  const noteLines = c.note ? wrapText(ctx, 'Ghi chú: ' + c.note, W - P*2 - 80) : [];
-  const ROW = 300, H = 190 + c.items.length * (ROW + 24) + 60 + (3 + addrLines.length + noteLines.length) * 48 + 60 + 5 * 52 + 90;
-  cv.width = W; cv.height = H;
-  ctx.fillStyle = '#fbf1ec'; ctx.fillRect(0, 0, W, H);
-  // đầu ảnh
-  const theme = c.coc ? '#16a34a' : '#f59e0b';
-  ctx.fillStyle = theme; ctx.fillRect(0, 0, W, 150);
-  ctx.fillStyle = '#fff'; ctx.font = `800 64px ${D}`; ctx.textBaseline = 'middle'; ctx.fillText(c.coc ? 'ĐƠN ĐÃ CỌC ✔' : 'ĐƠN CẦN TƯ VẤN', P, 80);
-  ctx.font = `500 30px ${F}`; ctx.fillText(`${S.name} · ${new Date().toLocaleString('vi-VN', {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric'})}`, P, 126);
-  let y = 190;
-  const rr = (x, yy, w, h, r) => { ctx.beginPath(); ctx.moveTo(x+r, yy); ctx.arcTo(x+w, yy, x+w, yy+h, r); ctx.arcTo(x+w, yy+h, x, yy+h, r); ctx.arcTo(x, yy+h, x, yy, r); ctx.arcTo(x, yy, x+w, yy, r); ctx.closePath(); };
-  c.items.forEach((it, i) => {
-    ctx.fillStyle = '#fff'; rr(P, y, W - P*2, ROW, 32); ctx.fill();
-    const s = ROW - 40, ix = P + 20, iy = y + 20;
-    ctx.save(); rr(ix, iy, s, s, 24); ctx.clip();
-    const im = imgs[i];
-    if (im){ const r = Math.max(s / im.width, s / im.height), w = im.width * r, h = im.height * r; ctx.drawImage(im, ix + (s - w)/2, iy + (s - h)/2, w, h); }
-    else { ctx.fillStyle = '#f3e4dc'; ctx.fillRect(ix, iy, s, s); ctx.fillStyle = '#7a5b55'; ctx.font = `600 26px ${F}`; ctx.textAlign = 'center'; ctx.fillText('(chưa có ảnh)', ix + s/2, iy + s/2); ctx.textAlign = 'left'; }
-    ctx.restore();
-    const tx = ix + s + 32, tw = W - P - 24 - tx;
-    ctx.fillStyle = '#7a5b55'; ctx.font = `700 26px ${F}`; ctx.fillText(String(it.brand || '').toUpperCase(), tx, y + 50);
-    ctx.fillStyle = '#3a1c17'; ctx.font = `800 40px ${D}`;
-    const nl = wrapText(ctx, it.name, tw).slice(0, 2); nl.forEach((l, k) => ctx.fillText(l, tx, y + 98 + k * 46));
-    const by = y + 98 + nl.length * 46 + 16;
-    ctx.fillStyle = '#3a1c17'; rr(tx, by - 28, 210, 56, 28); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = `800 34px ${D}`; ctx.fillText(`SIZE ${it.size}`, tx + 26, by + 2);
-    ctx.fillStyle = '#3b1f1a'; ctx.font = `700 34px ${F}`; ctx.fillText(`× ${it.qty}`, tx + 236, by + 2);
-    ctx.fillStyle = '#f2457a'; ctx.font = `800 40px ${D}`; ctx.fillText(vnd(it.price * it.qty), tx, by + 66);
-    y += ROW + 24;
-  });
-  // khách hàng
-  y += 20; ctx.fillStyle = '#fff'; const ch = (3 + addrLines.length + noteLines.length) * 48 + 30; rr(P, y, W - P*2, ch, 32); ctx.fill();
-  let ty = y + 50; ctx.fillStyle = '#3b1f1a';
-  ctx.font = `800 36px ${D}`; ctx.fillText('👤 ' + c.name, P + 30, ty); ty += 52;
-  ctx.font = `600 34px ${F}`; ctx.fillText('📞 ' + c.phone, P + 30, ty); ty += 52;
-  ctx.font = `500 34px ${F}`; addrLines.forEach((l, k) => { ctx.fillText((k ? '     ' : '🏠 ') + l, P + 30, ty); ty += 48; });
-  ctx.fillStyle = '#7a5b55'; noteLines.forEach(l => { ctx.fillText(l, P + 30, ty); ty += 48; });
-  y += ch + 30;
-  // tiền
-  const t = c.t, rows = [['Tiền giày (' + t.n + ' đôi)', vnd(t.sub)], ['Ship COD GHTK', vnd(t.ship)], ['Tổng', vnd(t.total)]];
-  if (c.coc){ rows.push(['Đã chuyển cọc', vnd(t.dep)], ['Trả shipper khi nhận', vnd(t.cod)]); } else rows.push(['Nhờ shop tư vấn trước khi cọc', '']);
-  rows.forEach(([a, b], k) => {
-    const big = a === 'Tổng';
-    ctx.fillStyle = big ? '#3a1c17' : (a.startsWith('Đã chuyển') ? '#f2457a' : '#3b1f1a');
-    ctx.font = big ? `800 42px ${D}` : `500 34px ${F}`;
-    ctx.textAlign = 'left'; ctx.fillText(a, P + 10, y); ctx.textAlign = 'right'; ctx.fillText(b, W - P - 10, y); ctx.textAlign = 'left';
-    y += 52;
-  });
-  ctx.strokeStyle = theme; ctx.lineWidth = 28; ctx.strokeRect(14, 14, W - 28, H - 28);
-  return new Promise((res, rej) => { try { cv.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'); } catch(e){ rej(e); } });
-}
-let sentBody = null, sentAt = 0;
-function sendFormNewTab(url, params){
+/* ---------- Đặt hàng: lưu đơn vào Sheet TRƯỚC, rồi mới hiện QR chuyển khoản ---------- */
+const PAY = {
+  coc:   { label: 'Đã cọc',  tag: 'ĐƠN ĐÃ CỌC',      color: '#16a34a' },
+  full:  { label: 'CK full', tag: 'ĐƠN CK FULL · COD 0đ', color: '#8b5cf6' },
+  tuvan: { label: 'Tư vấn',  tag: 'ĐƠN CẦN TƯ VẤN',  color: '#f59e0b' }
+};
+function postNavigate(url, params){
   const fm = document.createElement('form');
-  fm.method = 'POST'; fm.action = url; fm.target = '_blank'; fm.acceptCharset = 'UTF-8'; fm.style.display = 'none';
-  for (const [k, v] of params){ const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; fm.appendChild(i); }
-  document.body.appendChild(fm); fm.submit(); setTimeout(() => fm.remove(), 5000);
+  fm.method = 'POST'; fm.action = url; fm.target = '_self'; fm.acceptCharset = 'UTF-8'; fm.style.display = 'none';
+  for (const [k, v] of params){ const inp = document.createElement('input'); inp.type = 'hidden'; inp.name = k; inp.value = v; fm.appendChild(inp); }
+  document.body.appendChild(fm); fm.submit();
 }
-async function arrived(phone){
+async function orderArrived(phone, ma){
   const r = await fetch(S.orderEndpoint + '?phone=' + encodeURIComponent(phone.replace(/\D/g,'')), {cache:'no-store'});
   const d = await r.json();
-  return (d.orders || []).some(o => Date.parse(o.time) > sentAt - 10*60*1000);
-}
-function verifySend(phone){
-  const el = $('#sendStatus'); if (!el || !sentBody) return;
-  const waits = [4000, 6000, 8000]; let k = 0, failed = false;
-  const fail = () => {
-    if (!$('#sendStatus')) return;
-    el.className = 'note';
-    el.innerHTML = (failed ? 'Chưa kiểm tra được đơn đã tới shop hay chưa.' : '⚠️ Shop chưa nhận được đơn.') +
-      ` Bấm <b>Gửi lại đơn</b>: một tab mới mở ra, thấy chữ <b>ok</b> là xong. Hoặc copy đơn gửi shop qua Zalo.<br><button class="btn" id="resend" style="margin-top:10px;height:48px;font-size:18px">Gửi lại đơn</button>`;
-    $('#resend').onclick = () => { sendFormNewTab(S.orderEndpoint, sentBody); el.innerHTML = 'Đã gửi lại. Thấy chữ <b>ok</b> ở tab mới là shop đã nhận đơn.'; };
-  };
-  const tick = () => setTimeout(async () => {
-    if (!$('#sendStatus')) return;
-    try { if (await arrived(phone)){ el.className = 'note good'; el.innerHTML = '✅ Shop đã nhận đơn của bạn.'; return; } }
-    catch (e){ failed = true; }
-    if (++k < waits.length) tick(); else fail();
-  }, waits[k]);
-  tick();
+  return (d.orders || []).some(o => o.ma === ma);
 }
 function submit(f, t){
   const name = f.hoten.value.trim(), phone = f.phone.value.replace(/[\s.]/g,''), note = f.note.value.trim(), err = $('#cerr');
@@ -1000,70 +933,70 @@ function submit(f, t){
   if (street.length < 2){ err.textContent = 'Bạn nhập số nhà, tên đường nhé'; return f.street.focus(); }
   err.textContent = '';
   store.set('cust_v1', {name, phone, province, ward, district, street, note});
-  const coc = f.pay.value === 'coc';
-  const lines = cart.map(i => { const p = byId(i.id); return `- ${p.name} (${p.brand}) | size ${i.size} | SL ${i.qty} | ${vnd(p.price*i.qty)}`; });
-  const card = { name, phone, address, note, coc, t, items: cart.map(i => { const p = byId(i.id); return { name: p.name, brand: p.brand, size: i.size, qty: i.qty, price: p.price, img: p.img || '' }; }) };
-  const text = `🛒 ĐƠN ĐẶT GIÀY\n👤 ${name}\n📞 ${phone}\n🏠 ${address}\n${note ? '📝 '+note+'\n' : ''}\n${lines.join('\n')}\n\nTiền giày: ${vnd(t.sub)}\nShip COD GHTK: ${vnd(t.ship)}\nTổng: ${vnd(t.total)}\n` +
-    (coc ? `✅ Đã chuyển cọc: ${vnd(t.dep)} (ND: COC ${phone.replace(/\D/g,'')})\nTrả shipper: ${vnd(t.cod)}` : `💬 Nhờ shop tư vấn trước khi cọc`);
+  const pay = f.pay.value, deposit = pay === 'coc' ? t.dep : pay === 'full' ? t.total : 0;
+  const ma = 'XG' + Date.now().toString(36).toUpperCase();
+  const lines = cart.map(i => { const p = byId(i.id); return `- ${p.name} | size ${i.size} | SL ${i.qty}`; });
   const orders = store.get('orders_v1', []);
-  orders.unshift({ time: new Date().toISOString(), phone, items: lines.join('\n'), total: t.total, status: coc ? 'Chờ shop xác nhận cọc' : 'Chờ shop tư vấn' });
+  orders.unshift({ time: new Date().toISOString(), phone, items: lines.join('\n'), total: t.total, status: PAY[pay].label === 'Tư vấn' ? 'Chờ shop tư vấn' : 'Chờ shop kiểm tra tiền' });
   store.set('orders_v1', orders.slice(0,30));
-  copyText(text);
-  if (S.orderEndpoint){
-    const items = cart.map(i => { const p = byId(i.id); return { name:p.name, brand:p.brand, size:i.size, qty:i.qty, price:p.price, img: p.file ? S.imageBase + p.file : (/^https?:/.test(p.img) ? p.img : (p.img && !p.img.startsWith('data:') ? (S.imageBase || location.href.replace(/[^/]*$/,'')) + p.img : '')) }; });
-    const back = location.href.split('#')[0];
-    const body = new URLSearchParams({ name, phone, address, province, district, ward, street, note, pay: coc?'Đã cọc':'Tư vấn', items: JSON.stringify(items), subtotal:t.sub, ship:t.ship, total:t.total, deposit: coc?t.dep:0, cod: coc?t.cod:t.total, back });
-    store.set('pending_v1', { name, phone, coc, text, card, at: Date.now() });
-    cart = []; store.set('cart_v2', cart);
-    // Gửi đơn bằng form thường (chuyển trang) — cách chắc chắn nhất với Google Apps Script.
-    // Trang của Google hiện "Đặt hàng thành công" và nút quay lại shop (#da-dat).
-    const fm = document.createElement('form');
-    fm.method = 'POST'; fm.action = S.orderEndpoint; fm.target = '_self'; fm.acceptCharset = 'UTF-8'; fm.style.display = 'none';
-    for (const [k, v] of body){ const inp = document.createElement('input'); inp.type = 'hidden'; inp.name = k; inp.value = v; fm.appendChild(inp); }
-    document.body.appendChild(fm);
-    $('#coBtn').textContent = 'Đang gửi đơn…'; $('#coBtn').disabled = true;
-    fm.submit();
-    return;
-  }
+  const order = { name, phone, pay, ma, total: t.total, deposit, cod: t.total - deposit };
+  if (!S.orderEndpoint){ cart = []; store.set('cart_v2', cart); syncCart(); showDone(order, 'none'); return; }
+  const items = cart.map(i => { const p = byId(i.id); return { name:p.name, brand:p.brand, size:i.size, qty:i.qty, price:p.price, img: p.file ? S.imageBase + p.file : (/^https?:/.test(p.img) ? p.img : (p.img && !p.img.startsWith('data:') ? (S.imageBase || location.href.replace(/[^/]*$/,'')) + p.img : '')) }; });
+  const body = new URLSearchParams({ ma, name, phone, address, province, district, ward, street, note, pay: PAY[pay].label, items: JSON.stringify(items), subtotal:t.sub, ship:t.ship, total:t.total, deposit, cod: t.total - deposit });
+  store.set('pending_v1', order);
   cart = []; store.set('cart_v2', cart); syncCart();
-  showDone({ name, phone, coc, text, card, confirmed: false });
+  sendForm(S.orderEndpoint, body);          // gửi ngầm, khách không rời trang
+  showDone(order, 'sending');
+  // Kiểm tra đơn đã vào Sheet chưa; chưa thấy thì gửi lại bằng cách chuyển trang (cách chắc chắn)
+  const waits = [3000, 4000, 5000, 6000]; let k = 0;
+  const check = () => setTimeout(async () => {
+    let ok = false; try { ok = await orderArrived(phone, ma); } catch(e){}
+    if (ok){ store.set('pending_v1', null); setStatus('ok'); return; }
+    if (++k < waits.length) return check();
+    setStatus('retry');
+    body.set('back', location.href.split('#')[0]);
+    setTimeout(() => postNavigate(S.orderEndpoint, body), 1200);
+  }, waits[k]);
+  check();
 }
-function showDone(o){
-  const { name, phone, coc } = o;
-  const c = o.card;
-  const caption = c ? `${c.coc ? '✅ ĐƠN ĐÃ CỌC ' + vnd(c.t.dep) : '💬 ĐƠN CẦN TƯ VẤN'}\nĐơn của: ${c.name}\nSĐT: ${c.phone}\nTiền COD: ${vnd(c.coc ? c.t.cod : c.t.total)}` : '';
-  const shopName = S.contact.zaloName || 'shop', shopPhone = S.contact.zalo || '';
-  openSheet(head('Đặt hàng xong') + `<div class="done">
-    <div class="ok"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-    <p style="font-family:var(--display);font-weight:800;font-size:24px;margin:0">Cảm ơn ${esc(name)}!</p>
-    ${o.confirmed ? `<div class="note good" style="margin:10px 0">✅ Shop đã nhận đơn của bạn.</div>` : ''}
-    ${c ? `<div class="zsteps">
-      <p class="zt"><b>Bước cuối:</b> gửi ảnh đơn cho shop qua Zalo</p>
-      <button class="btn" id="sendZalo" style="background:#0068ff" disabled>Đang tạo ảnh đơn…</button>
-      <p class="zh">Bấm nút → chọn <b>Zalo</b> → chọn <b>${esc(shopName)}</b>${shopPhone ? ` (hoặc tìm số <b>${esc(shopPhone)}</b>)` : ''} → <b>Gửi</b>.</p>
+function setStatus(st){
+  const el = $('#sendStatus'); if (!el) return;
+  if (st === 'ok'){ el.className = 'note good'; el.innerHTML = '✅ Shop đã nhận đơn của bạn'; }
+  else if (st === 'retry'){ el.className = 'note'; el.innerHTML = '⏳ Đang gửi lại đơn, đợi vài giây…'; }
+  else { el.className = 'note'; el.innerHTML = '⏳ Đang gửi đơn tới shop…'; }
+}
+function showDone(o, status){
+  const P2 = PAY[o.pay] || PAY.coc, b = S.bank;
+  const nd = 'DH ' + String(o.phone).replace(/\D/g,'');
+  const qr = `https://img.vietqr.io/image/${encodeURIComponent(b.bin)}-${encodeURIComponent(b.accountNo)}-compact2.png?amount=${o.deposit}&addInfo=${encodeURIComponent(nd)}&accountName=${encodeURIComponent(b.accountName)}`;
+  const zl = zaloLink || S.contact.zaloGroup || '';
+  const pay = o.pay !== 'tuvan';
+  openSheet(head('Đặt hàng thành công') + `<div class="done">
+    <p style="font-family:var(--display);font-weight:800;font-size:22px;margin:0">Cảm ơn ${esc(o.name)}!</p>
+    <span class="paytag" style="background:${P2.color}">${P2.tag}</span>
+    ${status !== 'none' ? `<div class="note" id="sendStatus" style="margin-top:10px"></div>` : ''}
+    <div class="step2">
+      ${pay ? `<div class="stepcard">
+        <h4><b>1</b>Chuyển khoản ${vnd(o.deposit)}</h4>
+        <div class="qr" style="margin:0"><img src="${qr}" alt="Mã QR chuyển khoản" onerror="this.onerror=null;this.src=window.SHOP.bank.staticQr">
+        <div class="bank">${esc(b.bankName)}<br>STK <b>${esc(b.accountNo)}</b><button type="button" class="cp" data-copy="${esc(b.accountNo)}">Copy</button><br>
+        Chủ TK <b>${esc(b.accountName)}</b><br>Số tiền <b style="color:var(--pink)">${vnd(o.deposit)}</b><button type="button" class="cp" data-copy="${o.deposit}">Copy</button><br>
+        Nội dung <b>${esc(nd)}</b><button type="button" class="cp" data-copy="${esc(nd)}">Copy</button></div></div>
+        ${o.pay === 'coc' ? `<p style="margin:8px 0 0;font-size:14px">Khi nhận hàng trả shipper <b>${vnd(o.cod)}</b>.</p>` : `<p style="margin:8px 0 0;font-size:14px">Nhận hàng không phải trả thêm (COD 0đ).</p>`}
+      </div>
+      <div class="stepcard">
+        <h4><b>2</b>Chụp màn hình chuyển khoản, gửi shop qua Zalo</h4>
+        <a class="btn zbtn" id="goZalo" href="${esc(zl)}" target="_blank" rel="noopener">Gửi ảnh chuyển khoản qua Zalo</a>
+      </div>` : `<div class="stepcard">
+        <h4>Shop sẽ gọi số ${esc(o.phone)} để tư vấn size</h4>
+        <a class="btn zbtn" id="goZalo" href="${esc(zl)}" target="_blank" rel="noopener">Nhắn Zalo cho shop</a>
+      </div>`}
+      <button class="btn soft" id="doneBack" hidden data-close>Xong · Quay lại cửa hàng</button>
     </div>
-    <div class="ocard"><div id="ocWrap"></div></div>` : ''}
-    <p style="color:var(--ink2);font-size:14px">Shop kiểm tra ${coc ? 'tiền cọc' : 'thông tin'} rồi gửi hàng qua Giao Hàng Tiết Kiệm. Có mã vận đơn, bạn tra cứu trên web bằng số điện thoại <b>${esc(phone)}</b>, hoặc trong app GHTK.</p>
+    <p style="color:var(--ink2);font-size:13px;margin-top:12px">Có mã vận đơn, bạn tra cứu trên web bằng số điện thoại hoặc trong app GHTK.</p>
   </div>`, 'done');
-  if (!c) return;
-  let file = null, blobRef = null;
-  makeOrderImage(c).catch(() => null).then(blob => {
-    const btn = $('#sendZalo'), wrap = $('#ocWrap'); if (!btn) return;
-    if (!blob){ btn.textContent = 'Nhắn shop qua Zalo'; btn.disabled = false; btn.onclick = () => window.open(zaloLink || '#', '_blank'); return; }
-    blobRef = blob; file = new File([blob], 'don-dat-giay.png', { type: 'image/png' });
-    wrap.innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="Ảnh đơn hàng" style="width:100%;border-radius:16px;border:1px solid var(--line)">`;
-    btn.textContent = '📷 Gửi đơn cho shop qua Zalo'; btn.disabled = false;
-    btn.onclick = () => {
-      // Điện thoại: mở bảng chia sẻ, ảnh + "Đơn của / SĐT / Tiền COD" đi cùng nhau
-      if (navigator.canShare && navigator.canShare({ files: [file] })){
-        navigator.share({ files: [file], text: caption }).catch(() => {});
-        return;
-      }
-      // Máy tính: copy ảnh rồi mở Zalo của shop để dán
-      try { navigator.clipboard.write([new ClipboardItem({ 'image/png': blobRef })]).then(() => toast('Đã copy ảnh đơn, dán vào Zalo nhé')).catch(() => {}); } catch (e){}
-      if (zaloLink) window.open(zaloLink, '_blank');
-    };
-  });
+  if (status && status !== 'none') setStatus(status);
+  const g = $('#goZalo'); if (g) g.addEventListener('click', () => { const bk = $('#doneBack'); if (bk) bk.hidden = false; });
 }
 
 /* ---------- orders ---------- */
@@ -1100,7 +1033,7 @@ applyCatalog(store.get('catalog_v1', null) || window.PRODUCTS);
 if (location.hash === '#da-dat'){
   const pd = store.get('pending_v1', null);
   try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
-  if (pd){ store.set('pending_v1', null); showDone(Object.assign({}, pd, { confirmed: true })); }
+  if (pd && pd.ma){ store.set('pending_v1', null); showDone(pd, 'ok'); }
 }
 if (S.productSheet){
   fetch(S.productSheet, {cache:'no-store'}).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => {

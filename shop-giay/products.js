@@ -21,7 +21,7 @@ window.SHOP = {
     // Điền link Messenger / Facebook (vd "https://m.me/tenpage")
     messenger: "",
     // Link nhóm Zalo cộng đồng (nếu có)
-    zaloGroup: "",
+    zaloGroup: "https://zalo.me/g/ymhuym827",
     phone: ""
   },
   // (Tuỳ chọn) URL Google Apps Script để đơn hàng tự lưu vào Google Sheet.

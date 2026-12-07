@@ -2,7 +2,7 @@
  * SỔ ĐƠN HÀNG + TỰ ĐỘNG GỬI ĐƠN SANG GIAO HÀNG TIẾT KIỆM (GHTK)
  * ------------------------------------------------------------------
  * Luồng làm việc:
- *   1. Khách đặt trên web → đơn tự vào tab "Đơn hàng" (mỗi đơn 1 dòng, có ảnh giày).
+ *   1. Khách đặt trên web → đơn tự vào tab "Đơn hàng" (mỗi đơn 1 dòng, mỗi đôi 1 cột ảnh: Ảnh 1, Ảnh 2…).
  *   2. Bạn kiểm tra tiền cọc → tick ô "Duyệt" ở dòng đó.
  *   3. Script tự gửi đơn sang GHTK → điền "Mã vận đơn GHTK", phí ship, trạng thái.
  *   4. Mỗi giờ script tự cập nhật trạng thái giao hàng.
@@ -41,9 +41,27 @@ var GHTK_HOST = 'https://services.giaohangtietkiem.vn';
 // ==========================
 
 var TEN_TAB = 'Đơn hàng';
-var COT = { thoiGian:1, anh:2, sanPham:3, soDoi:4, hoTen:5, sdt:6, tinh:7, huyen:8, xa:9, diaChi:10, ghiChu:11,
-  hinhThuc:12, tienGiay:13, ship:14, tong:15, coc:16, thuCod:17, duyet:18, maVanDon:19, phiGhtk:20, trangThai:21, heThong:22, maNoiBo:23 };
-var SO_COT = 23;
+// Cột được tìm theo TIÊU ĐỀ ở dòng 1 (thêm/bớt/đổi chỗ cột không làm hỏng script)
+var COT = {}, SO_COT = 0, COT_ANH = [];
+var TIEU_DE = { thoiGian: 'Thời gian', sanPham: 'Sản phẩm', soDoi: 'Số đôi', hoTen: 'Họ tên', sdt: 'SĐT', tinh: 'Tỉnh',
+  huyen: 'Quận', xa: 'Phường', diaChi: 'Số nhà', ghiChu: 'Ghi chú', hinhThuc: 'Đã cọc', ckFull: 'CK full', tienGiay: 'Tiền giày',
+  ship: 'Ship', tong: 'Tổng', coc: 'Cọc', thuCod: 'Thu COD', duyet: 'Duyệt', maVanDon: 'Mã vận đơn', phiGhtk: 'Phí GHTK',
+  trangThai: 'Trạng thái', heThong: 'Ghi chú hệ thống', maNoiBo: 'Mã nội bộ' };
+function layout_() {
+  var sh = sheet_(), H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function (h) { return String(h).trim(); });
+  SO_COT = H.length; COT = {}; COT_ANH = [];
+  H.forEach(function (h, i) { if (/^Ảnh/.test(h)) COT_ANH.push(i + 1); });
+  Object.keys(TIEU_DE).forEach(function (k) {
+    for (var i = 0; i < H.length; i++) {
+      if (H[i].indexOf(TIEU_DE[k]) !== 0) continue;
+      if (k === 'ghiChu' && H[i].indexOf('Ghi chú hệ thống') === 0) continue;
+      COT[k] = i + 1; break;
+    }
+  });
+  COT.anh = COT_ANH[0];
+  return COT;
+}
+function chu_(n) { var s = ''; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
 
 function sheet_() { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TEN_TAB); }
 // Token & mã shop: lấy từ menu 🚚 GHTK → 1 (cất kín), hoặc từ tab "Cài đặt GHTK" ô B2 / B3 (dùng được trên điện thoại)
@@ -59,48 +77,54 @@ function doPost(e) {
   if (!e || !e.parameter) return ContentService.createTextOutput('Hàm này chỉ chạy khi khách gửi đơn từ web, không bấm Chạy tay.');
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    var p = e.parameter, items = [];
+    layout_();
+    var p = e.parameter, items = [], sh = sheet_();
+    // Chống trùng: web có thể gửi lại cùng 1 đơn (mã đơn giống nhau) → bỏ qua
+    if (p.ma && COT.maNoiBo && sh.getLastRow() > 1) {
+      var maCu = sh.getRange(2, COT.maNoiBo, sh.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]); });
+      if (maCu.indexOf(String(p.ma)) >= 0) return p.back ? trangCamOn_(p) : ContentService.createTextOutput('ok');
+    }
     try { items = JSON.parse(p.items || '[]'); } catch (err) { items = []; }
-    var moTa = items.map(function (it) { return it.name + ' | size ' + it.size + ' | SL ' + it.qty; }).join('\n');
+    var moTa = items.map(function (it, k) { return (k + 1) + ') ' + it.name + ' | size ' + it.size + ' | SL ' + it.qty; }).join('\n');
     var soDoi = items.reduce(function (s, it) { return s + (+it.qty || 0); }, 0);
-    var anh = (items[0] && items[0].img) ? '=IMAGE("' + String(items[0].img).replace(/"/g, '') + '")' : '';
+    // Mỗi đôi 1 cột ảnh (Ảnh 1, Ảnh 2, ...) theo đúng thứ tự trong cột Sản phẩm
+    var anh = [];
+    items.forEach(function (it) { for (var q = 0; q < (+it.qty || 1); q++) anh.push(it.img || ''); });
     var row = [];
-    row[COT.thoiGian - 1] = new Date();
-    row[COT.anh - 1] = anh;
-    row[COT.sanPham - 1] = moTa;
-    row[COT.soDoi - 1] = soDoi;
-    row[COT.hoTen - 1] = p.name;
-    row[COT.sdt - 1] = "'" + p.phone;
-    row[COT.tinh - 1] = p.province || '';
-    row[COT.huyen - 1] = p.district || '';
-    row[COT.xa - 1] = p.ward || '';
-    row[COT.diaChi - 1] = p.street || p.address || '';
-    row[COT.ghiChu - 1] = p.note || '';
-    row[COT.hinhThuc - 1] = (p.pay === 'Đã cọc');   // ô tick "Đã cọc ✔"
-    row[COT.tienGiay - 1] = +p.subtotal;
-    row[COT.ship - 1] = +p.ship;
-    row[COT.tong - 1] = +p.total;
-    row[COT.coc - 1] = +p.deposit;
-    row[COT.thuCod - 1] = +p.cod;   // được thay bằng công thức Tổng − Cọc ngay sau khi ghi dòng
-    row[COT.duyet - 1] = false;
-    row[COT.maVanDon - 1] = '';
-    row[COT.phiGhtk - 1] = '';
-    row[COT.trangThai - 1] = 'Chờ shop kiểm tra cọc';
-    row[COT.heThong - 1] = '';
-    row[COT.maNoiBo - 1] = 'XG' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyMMddHHmmss') + Math.floor(Math.random() * 90 + 10);
-    // Lưu thêm danh sách sản phẩm dạng JSON ở ghi chú của ô Sản phẩm để gửi GHTK
-    var sh = sheet_();
+    for (var c = 0; c < SO_COT; c++) row[c] = '';
+    var dat = function (k, v) { if (COT[k]) row[COT[k] - 1] = v; };
+    dat('thoiGian', new Date());
+    COT_ANH.forEach(function (col, k) { if (anh[k]) row[col - 1] = '=IMAGE("' + String(anh[k]).replace(/"/g, '') + '")'; });
+    dat('sanPham', moTa);
+    dat('soDoi', soDoi);
+    dat('hoTen', p.name);
+    dat('sdt', "'" + p.phone);
+    dat('tinh', p.province || '');
+    dat('huyen', p.district || '');
+    dat('xa', p.ward || '');
+    dat('diaChi', p.street || p.address || '');
+    dat('ghiChu', p.note || '');
+    dat('hinhThuc', p.pay === 'Đã cọc');
+    dat('ckFull', p.pay === 'CK full');
+    dat('tienGiay', +p.subtotal);
+    dat('ship', +p.ship);
+    dat('tong', +p.total);
+    dat('duyet', false);
+    dat('trangThai', p.pay === 'Tư vấn' ? 'Cần tư vấn' : 'Chờ shop kiểm tra tiền');
+    dat('maNoiBo', p.ma || ('XG' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyMMddHHmmss') + Math.floor(Math.random() * 90 + 10)));
     sh.appendRow(row);
     var r = sh.getLastRow();
     sh.getRange(r, COT.sanPham).setNote(JSON.stringify(items.map(function (it) { return { name: it.name, size: it.size, qty: it.qty, price: it.price }; })));
-    sh.getRange(r, COT.duyet).insertCheckboxes();
-    sh.getRange(r, COT.hinhThuc).insertCheckboxes();
+    [COT.duyet, COT.hinhThuc, COT.ckFull].forEach(function (col) { if (col) sh.getRange(r, col).insertCheckboxes(); });
     if (p.pay === 'Đã cọc') sh.getRange(r, COT.hinhThuc).setValue(true);
-    sh.getRange(r, COT.coc).setFormula('=IF(L' + r + ';30000*D' + r + ';0)');   // tick Đã cọc → cọc 30K × số đôi (Sheet tiếng Việt dùng dấu ;)
-    sh.getRange(r, COT.thuCod).setFormula('=O' + r + '-P' + r);                // Thu COD = Tổng − Cọc
+    if (p.pay === 'CK full' && COT.ckFull) sh.getRange(r, COT.ckFull).setValue(true);
+    // Cọc: tick "CK full" → = Tổng (COD 0đ); tick "Đã cọc" → 30K × số đôi; không tick → 0
+    var L = function (k) { return chu_(COT[k]) + r; };
+    sh.getRange(r, COT.coc).setFormula('=IF(' + (COT.ckFull ? L('ckFull') : 'FALSE') + ';' + L('tong') + ';IF(' + L('hinhThuc') + ';30000*' + L('soDoi') + ';0))');
+    sh.getRange(r, COT.thuCod).setFormula('=' + L('tong') + '-' + L('coc'));
     sh.setRowHeight(r, 110);
   } finally { lock.releaseLock(); }
-  return trangCamOn_(e.parameter);
+  return e.parameter.back ? trangCamOn_(e.parameter) : ContentService.createTextOutput('ok');
 }
 
 /* Trang "Đặt hàng thành công" hiện cho khách sau khi gửi đơn, có nút quay lại shop */
@@ -112,8 +136,7 @@ function trangCamOn_(p) {
     + '<div style="font-size:64px">✅</div>'
     + '<h1 style="font-size:26px;margin:8px 0">Đặt hàng thành công!</h1>'
     + '<p style="font-size:17px;line-height:1.5">Cảm ơn <b>' + h(p.name) + '</b>. Shop đã nhận đơn và sẽ liên hệ số <b>' + h(p.phone) + '</b>.</p>'
-    + '<p style="font-size:15px;color:#7a5b55;line-height:1.5">Khi có mã vận đơn Giao Hàng Tiết Kiệm, bạn tra cứu trên web shop bằng số điện thoại, hoặc tìm trong app GHTK.</p>'
-    + '<a href="' + h(back + '#da-dat') + '" target="_top" style="display:block;margin-top:22px;background:#f2457a;color:#fff;text-decoration:none;font-weight:800;font-size:20px;padding:16px;border-radius:999px">Quay lại cửa hàng</a>'
+    + '<a href="' + h(back + '#da-dat') + '" target="_top" style="display:block;margin-top:22px;background:#f2457a;color:#fff;text-decoration:none;font-weight:800;font-size:20px;padding:16px;border-radius:999px">Tiếp tục: chuyển khoản &amp; gửi Zalo →</a>'
     + '</div>';
   return HtmlService.createHtmlOutput(html).setTitle('Đặt hàng thành công').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
@@ -123,6 +146,7 @@ function doGet(e) {
   var ph = String((e.parameter || {}).phone || '').replace(/\D/g, '').slice(-9);
   var out = { orders: [] };
   if (ph.length === 9) {
+    layout_();
     var v = sheet_().getDataRange().getValues();
     for (var i = 1; i < v.length; i++) {
       var r = v[i];
@@ -130,7 +154,7 @@ function doGet(e) {
       var label = String(r[COT.maVanDon - 1] || '');
       out.orders.push({
         time: r[COT.thoiGian - 1], items: String(r[COT.sanPham - 1] || ''), total: r[COT.tong - 1],
-        label: label,
+        label: label, ma: COT.maNoiBo ? String(r[COT.maNoiBo - 1]) : '',
         status: label ? String(r[COT.trangThai - 1] || 'Đã gửi GHTK') : (r[COT.duyet - 1] === true ? 'Shop đang tạo vận đơn' : 'Chờ shop kiểm tra cọc')
       });
     }
@@ -176,11 +200,14 @@ function batTuDong() {
 function khiSuaSheet(e) {
   var r = e.range;
   if (r.getSheet().getName() === 'Cài đặt GHTK' && r.getA1Notation() === 'B5' && r.getValue() === true) { kiemTraKetNoi(); return; }
-  if (r.getSheet().getName() !== TEN_TAB || r.getColumn() !== COT.duyet || r.getRow() < 2) return;
+  if (r.getSheet().getName() !== TEN_TAB || r.getRow() < 2) return;
+  layout_();
+  if (r.getColumn() !== COT.duyet) return;
   if (r.getValue() === true) guiMotDon_(r.getRow());
 }
 
 function guiDonDaDuyet() {
+  layout_();
   var sh = sheet_(), v = sh.getDataRange().getValues(), n = 0;
   for (var i = 1; i < v.length; i++) {
     if (v[i][COT.duyet - 1] === true && !v[i][COT.maVanDon - 1]) { guiMotDon_(i + 1); n++; }
@@ -231,6 +258,7 @@ function kiemTraKetNoi() {
 }
 
 function guiMotDon_(row) {
+  layout_();
   var sh = sheet_();
   var v = sh.getRange(row, 1, 1, SO_COT).getValues()[0];
   var cell = function (k) { return v[COT[k] - 1]; };
@@ -283,6 +311,7 @@ function guiMotDon_(row) {
  * Chạy mỗi giờ cùng lúc cập nhật trạng thái giao hàng. */
 var KHO_GIAY_ID = '1QqG1nJ4uhhmGLW5oNXd3A4Yu8Z3kk_YIwZZSksHPU_s';
 function capNhatHot() {
+  layout_();
   var v = sheet_().getDataRange().getValues(), dem = {}, tu = Date.now() - 30 * 864e5;
   for (var i = 1; i < v.length; i++) {
     var r = v[i], ten = String(r[COT.hoTen - 1]);
@@ -290,7 +319,7 @@ function capNhatHot() {
     var t = r[0] instanceof Date ? r[0].getTime() : Date.now();
     if (t < tu) continue;
     String(r[COT.sanPham - 1]).split('\n').forEach(function (dong) {
-      var m = dong.match(/^(.+?)\s*\|.*SL\s*(\d+)/); if (m) dem[m[1].trim()] = (dem[m[1].trim()] || 0) + (+m[2]);
+      var m = dong.replace(/^\d+\)\s*/, '').match(/^(.+?)\s*\|.*SL\s*(\d+)/); if (m) dem[m[1].trim()] = (dem[m[1].trim()] || 0) + (+m[2]);
     });
   }
   var hot = Object.keys(dem).filter(function (k) { return dem[k] >= 2; }).sort(function (a, b) { return dem[b] - dem[a]; }).slice(0, 5);
@@ -311,6 +340,7 @@ function capNhatHot() {
 function capNhatTrangThai() {
   try { capNhatHot(); } catch (e) { Logger.log('Hot: ' + e.message); }
   if (!token_()) return;
+  layout_();
   var sh = sheet_(), v = sh.getDataRange().getValues();
   for (var i = 1; i < v.length; i++) {
     var label = v[i][COT.maVanDon - 1], st = String(v[i][COT.trangThai - 1] || '');
