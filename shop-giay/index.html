@@ -957,7 +957,7 @@ function openOrders(mode){
     try{
       const r = await fetch(S.orderEndpoint + '?' + (isPhone ? 'phone=' + raw : 'q=' + encodeURIComponent(raw))); const data = await r.json();
       $('#lkr').innerHTML = ordersHtml(data.orders || []);
-    }catch(err){ $('#lkr').innerHTML = ordersHtml(local) + `<p class="note">Chưa kết nối được sổ đơn của shop, đang hiện đơn lưu trên máy này.</p>`; }
+    }catch(err){ $('#lkr').innerHTML = `<div class="note" style="background:#fee2e2;color:#b91c1c"><b>Chưa lấy được trạng thái từ shop.</b><br>Bạn thử lại sau ít phút, hoặc nhắn Zalo shop kèm số điện thoại để được kiểm tra.</div>` + (local.length ? `<p style="color:var(--ink2);font-size:14px;margin:10px 0 4px">Đơn đặt trên máy này (chưa có trạng thái từ shop):</p>` + ordersHtml(local) : ''); }
   };
 }
 $('#openOrders').onclick = () => openOrders('mine');
