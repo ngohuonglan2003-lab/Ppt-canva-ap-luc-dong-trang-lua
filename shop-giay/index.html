@@ -941,17 +941,21 @@ function ordersHtml(arr){
 function openOrders(mode){
   const mine = store.get('orders_v1', []);
   openSheet(head(mode==='lookup' ? 'Tra cứu mã vận đơn' : 'Đơn của tôi') +
-    `<p style="color:var(--ink2);margin:0">Nhập số điện thoại lúc đặt hàng để xem mã vận đơn và tình trạng giao hàng.</p>
-     <form class="lookup" id="lk"><input id="lkp" type="tel" inputmode="tel" placeholder="Số điện thoại đặt hàng" aria-label="Số điện thoại" value="${esc(store.get('cust_v1',{}).phone||'')}"><button>Tra cứu</button></form>
+    `<div class="szwarn" style="background:#eaf2ff;border-color:#0068ff;color:#1e3a8a"><b>Cách tra cứu:</b><br>
+     • Đặt hàng <b>trên web này</b>: nhập <b>số điện thoại</b> đã đặt.<br>
+     • Nhắn <b>trực tiếp qua Zalo</b>: nhập <b>mã vận đơn</b> shop gửi cho bạn (dãy 10 số cuối, ví dụ 1341679325).</div>
+     <form class="lookup" id="lk"><input id="lkp" type="text" autocomplete="off" placeholder="SĐT hoặc mã vận đơn" aria-label="Số điện thoại hoặc mã vận đơn" value="${esc(store.get('cust_v1',{}).phone||'')}"><button>Tra cứu</button></form>
      <div id="lkr">${mode==='lookup' ? '' : ordersHtml(mine)}</div>`, 'orders');
   $('#lk').onsubmit = async e => {
     e.preventDefault();
-    const ph = $('#lkp').value.replace(/\D/g,''); if (ph.length < 9){ $('#lkr').innerHTML = `<p class="err">Nhập đủ số điện thoại nhé</p>`; return; }
-    const local = mine.filter(o => (o.phone||'').replace(/\D/g,'').endsWith(ph.slice(-9)));
+    const raw = $('#lkp').value.toUpperCase().replace(/\s/g,'');
+    if (raw.length < 8){ $('#lkr').innerHTML = `<p class="err">Nhập số điện thoại hoặc mã vận đơn nhé</p>`; return; }
+    const isPhone = /^0\d{8,10}$/.test(raw);
+    const local = isPhone ? mine.filter(o => (o.phone||'').replace(/\D/g,'').endsWith(raw.slice(-9))) : [];
     if (!S.orderEndpoint){ $('#lkr').innerHTML = ordersHtml(local) + `<p class="note">Đây là các đơn đặt trên máy này. Bạn nhắn Zalo shop để hỏi tình trạng đơn nhé.</p>`; return; }
     $('#lkr').innerHTML = `<p style="color:var(--ink2)">Đang tra cứu…</p>`;
     try{
-      const r = await fetch(S.orderEndpoint + '?phone=' + encodeURIComponent(ph)); const data = await r.json();
+      const r = await fetch(S.orderEndpoint + '?' + (isPhone ? 'phone=' + raw : 'q=' + encodeURIComponent(raw))); const data = await r.json();
       $('#lkr').innerHTML = ordersHtml(data.orders || []);
     }catch(err){ $('#lkr').innerHTML = ordersHtml(local) + `<p class="note">Chưa kết nối được sổ đơn của shop, đang hiện đơn lưu trên máy này.</p>`; }
   };

@@ -211,12 +211,12 @@ function donGhtkNgoai_(ph) {
   var tu = Date.now() - 30 * 864e5, out = [];
   for (var r = hr + 1; r < v.length; r++) {
     var row = v[r], label = String(row[cMa] || '').trim();
-    if (!label || String(row[cSdt]).replace(/\D/g, '').slice(-9) !== ph) continue;
+    if (!label || (ph && String(row[cSdt]).replace(/\D/g, '').slice(-9) !== ph)) continue;
     var t = cNgay >= 0 ? row[cNgay] : '';
     if (!(t instanceof Date)) { var m = String(t).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); t = m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; }
     if (t && t.getTime() < tu) continue;
     out.push({ time: t || '', items: cSp >= 0 ? String(row[cSp] || '') : '', total: '', cod: cCod >= 0 ? row[cCod] : '',
-      label: label, ma: '', raw: cTt >= 0 ? String(row[cTt] || '') : '' });
+      label: label, ma: '', sdt: String(row[cSdt] || '').replace(/\D/g, ''), raw: cTt >= 0 ? String(row[cTt] || '') : '' });
   }
   return out.reverse();
 }
@@ -244,38 +244,51 @@ function ngayTaoVanDon_(heThong, thoiGian) {
   if (m) { var y = new Date().getFullYear(), d = new Date(y, +m[4] - 1, +m[3], +m[1], +m[2]); if (d > new Date()) d.setFullYear(y - 1); return d; }
   return thoiGian instanceof Date ? thoiGian : null;
 }
+/* Tra cứu: 3 cách
+ *  - Số điện thoại (bắt đầu bằng 0): chỉ đơn đặt qua web (có số điện thoại thật trong Sheet)
+ *  - Dãy số cuối mã vận đơn (vd 1341679325): tìm theo mã đã lưu trong Sheet / tab Đơn GHTK
+ *  - Mã vận đơn đầy đủ (vd S100694.BO.MB18-03-G6.1341679325)
+ *  Trạng thái luôn hỏi trực tiếp GHTK. */
 function doGet(e) {
-  var ph = String((e.parameter || {}).phone || '').replace(/\D/g, '').slice(-9);
+  var raw = String((e.parameter || {}).q || (e.parameter || {}).phone || '').toUpperCase().replace(/\s/g, '');
   var out = { orders: [] };
-  if (ph.length === 9) {
-    layout_();
-    var v = sheet_().getDataRange().getValues(), coToken = !!token_();
-    for (var i = 1; i < v.length; i++) {
-      var r = v[i];
-      if (String(r[COT.sdt - 1]).replace(/\D/g, '').slice(-9) !== ph) continue;
-      var label = String(r[COT.maVanDon - 1] || ''), raw = String(r[COT.trangThai - 1] || '');
-      // Lấy trạng thái mới nhất từ GHTK (nếu lỗi thì dùng trạng thái đã lưu trong Sheet)
-      if (label && coToken && !/đã giao|đối soát|hủy|huỷ/i.test(raw)) {
-        try { var d = goiGhtk_('get', '/services/shipment/v2/' + encodeURIComponent(label)); if (d.success && d.order) raw = d.order.status_text || raw; } catch (err) {}
-      }
-      out.orders.push({
-        time: r[COT.thoiGian - 1], items: String(r[COT.sanPham - 1] || ''), total: r[COT.tong - 1], cod: COT.thuCod ? r[COT.thuCod - 1] : '',
-        label: label, ma: COT.maNoiBo ? String(r[COT.maNoiBo - 1]) : '',
-        status: label ? trangThaiKhach_(raw, ngayTaoVanDon_(r[COT.heThong - 1], r[COT.thoiGian - 1]))
-                      : (r[COT.duyet - 1] === true ? 'Shop đang chuẩn bị hàng' : 'Chờ shop xác nhận')
-      });
+  if (!raw) return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+  layout_();
+  var mode = /^0\d{8,10}$/.test(raw) ? 'phone' : /^\d{8,}$/.test(raw) ? 'suffix' : 'label';
+  var ph = mode === 'phone' ? raw.slice(-9) : '', suffix = raw;
+  var khop = function (label, sdt) {
+    if (mode === 'phone') return String(sdt || '').replace(/\D/g, '').slice(-9) === ph;
+    if (!label) return false;
+    if (mode === 'suffix') return label === suffix || label.slice(-(suffix.length + 1)) === '.' + suffix;
+    return label === raw;
+  };
+  var coToken = !!token_(), v = sheet_().getDataRange().getValues(), daCo = {};
+  var layTrangThai = function (label, raw0) {
+    if (label && coToken && !/đã giao|đối soát|hủy|huỷ/i.test(raw0)) {
+      try { var d = goiGhtk_('get', '/services/shipment/v2/' + encodeURIComponent(label)); if (d.success && d.order) return d.order.status_text || raw0; } catch (err) {}
     }
-    out.orders.reverse();
-    // Đơn tạo thẳng trên app GHTK (không đặt qua web): tab "Đơn GHTK", dán từ file Excel xuất ở trang GHTK
-    var daCo = {}; out.orders.forEach(function (o) { if (o.label) daCo[o.label] = 1; });
-    donGhtkNgoai_(ph).forEach(function (o) {
-      if (daCo[o.label]) return;
-      var raw = '';
-      if (coToken) { try { var d2 = goiGhtk_('get', '/services/shipment/v2/' + encodeURIComponent(o.label)); if (d2.success && d2.order) raw = d2.order.status_text || ''; } catch (err) {} }
-      o.status = raw || o.raw ? trangThaiKhach_(raw || o.raw, o.time instanceof Date ? o.time : null) : 'Đã tạo đơn';
-      delete o.raw; out.orders.push(o);
+    return raw0;
+  };
+  for (var i = 1; i < v.length; i++) {
+    var r = v[i], label = String(r[COT.maVanDon - 1] || ''), sdt = r[COT.sdt - 1];
+    if (!khop(label, sdt)) continue;
+    var st = layTrangThai(label, String(r[COT.trangThai - 1] || ''));
+    if (label) daCo[label] = 1;
+    out.orders.push({
+      time: r[COT.thoiGian - 1], items: String(r[COT.sanPham - 1] || ''), total: r[COT.tong - 1], cod: COT.thuCod ? r[COT.thuCod - 1] : '',
+      label: label, ma: COT.maNoiBo ? String(r[COT.maNoiBo - 1]) : '',
+      status: label ? trangThaiKhach_(st, ngayTaoVanDon_(r[COT.heThong - 1], r[COT.thoiGian - 1]))
+                    : (r[COT.duyet - 1] === true ? 'Shop đang chuẩn bị hàng' : 'Chờ shop xác nhận')
     });
   }
+  out.orders.reverse();
+  // Đơn tạo trên app GHTK (tab "Đơn GHTK")
+  donGhtkNgoai_(mode === 'phone' ? ph : '').forEach(function (o) {
+    if (daCo[o.label] || !khop(o.label, o.sdt)) return;
+    var st = layTrangThai(o.label, o.raw);
+    o.status = trangThaiKhach_(st, o.time instanceof Date ? o.time : null);
+    delete o.raw; delete o.sdt; out.orders.push(o);
+  });
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
