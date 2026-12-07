@@ -77,6 +77,10 @@ function maShop_() { return PropertiesService.getScriptProperties().getProperty(
 /* ---------------- Nhận đơn từ web ---------------- */
 function doPost(e) {
   if (!e || !e.parameter) return ContentService.createTextOutput('Hàm này chỉ chạy khi khách gửi đơn từ web, không bấm Chạy tay.');
+  // GHTK gửi cập nhật trạng thái (webhook) → tự ghi đơn vào tab "Đơn GHTK"
+  var wh = e.parameter;
+  if (!wh.label_id && e.postData && /json/i.test(e.postData.type || '')) { try { wh = JSON.parse(e.postData.contents); } catch (x) {} }
+  if (wh && wh.label_id && !wh.items) { try { ghiDonWebhook_(wh); } catch (x) { Logger.log('webhook: ' + x.message); } return ContentService.createTextOutput('ok'); }
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     layout_();
@@ -215,6 +219,25 @@ function donGhtkNgoai_(ph) {
       label: label, ma: '', raw: cTt >= 0 ? String(row[cTt] || '') : '' });
   }
   return out.reverse();
+}
+/* Lấy thông tin 1 mã vận đơn từ GHTK, ghi vào tab "Đơn GHTK" nếu chưa có */
+function ghiDonWebhook_(wh) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName('Đơn GHTK');
+  if (!sh) return;
+  var label = String(wh.label_id).trim(), last = sh.getLastRow();
+  if (last > 1 && sh.getRange(2, 1, last - 1, 1).getValues().some(function (r) { return String(r[0]) === label; })) return;
+  var o = {};
+  try { var d = goiGhtk_('get', '/services/shipment/v2/' + encodeURIComponent(label)); if (d.success && d.order) o = d.order; } catch (x) {}
+  sh.appendRow([label, o.customer_fullname || o.name || '', "'" + String(o.customer_tel || o.tel || '').replace(/\D/g, ''),
+    o.created ? new Date(String(o.created).replace(' ', 'T')) : new Date(), +(o.pick_money || wh.pick_money || 0), o.products ? JSON.stringify(o.products) : '']);
+}
+/** Thử 1 mã vận đơn tạo trên app GHTK: điền mã vào ô B8 tab "Cài đặt GHTK" → chọn hàm này → Chạy.
+ *  Kết quả (GHTK trả về những thông tin gì) ghi vào ô B9. */
+function thuMaVanDon() {
+  var cd = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Cài đặt GHTK'), label = String(cd.getRange('B8').getValue()).trim(), kq;
+  try { var d = goiGhtk_('get', '/services/shipment/v2/' + encodeURIComponent(label)); kq = JSON.stringify(d.order || d).slice(0, 1500); }
+  catch (x) { kq = 'Lỗi: ' + x.message; }
+  cd.getRange('B9').setValue(kq); Logger.log(kq);
 }
 function ngayTaoVanDon_(heThong, thoiGian) {
   var m = String(heThong || '').match(/Tạo vận đơn lúc (\d{1,2}):(\d{2}) (\d{1,2})\/(\d{1,2})/);
