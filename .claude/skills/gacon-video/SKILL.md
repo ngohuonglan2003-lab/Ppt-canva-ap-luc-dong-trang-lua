@@ -149,6 +149,15 @@ Video dài khoảng 41 giây, nghĩa là người xem rời đi sau khoảng 12�
   - Tuổi 25–44 chiếm 84% (ba mẹ), nữ 58%.
   - Thiết bị: điện thoại 48%, **máy tính 36%, TV 9%** (đáng làm video dài).
   - 99% thời gian xem đến từ người chưa đăng ký.
+- **Ảnh bìa và khung đầu (phân tích 07/12):** tập trúng và tập trượt có khung đầu giống hệt nhau (chữ đỏ to, 2 nhân vật đứng giữa), nên ảnh bìa KHÔNG phải nguyên nhân chênh lệch. Ảnh bìa YouTube tự chọn thường lấy khung giữa video, lộ chữ xanh "cách giải quyết" và làm lộ kết thúc.
+  - **Điểm yếu cần sửa:**
+    - Gà Con luôn cười, mặt không khớp với xung đột.
+    - Đồ vật gây chuyện (nồi, bồn tắm) nhỏ hoặc bị che.
+    - Mọi tập cùng một bố cục.
+  - **Hướng sửa:**
+    - Giây 0: mặt cảm xúc (hoảng, giận, mếu) khớp với chữ.
+    - Đồ vật to, đặt ở chính giữa.
+    - Khi đăng, chọn khung giây 0 làm ảnh bìa.
 - **Mục tiêu người dùng:** tăng người xem ở Mỹ (doanh thu cao hơn) và đạt 1.000 người đăng ký.
 - **Hướng đi:**
   - Tách tiếng Việt sang kênh riêng.
