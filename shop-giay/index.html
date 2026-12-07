@@ -205,6 +205,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .done{text-align:center}
 .done .ok{width:84px;height:84px;border-radius:50%;background:var(--mint);display:grid;place-items:center;margin:6px auto 10px;color:#1c7a4d}
 .ocard{margin:12px 0;text-align:left}
+.szwarn{background:#fef3c7;border:2px solid #f59e0b;color:#92400e;border-radius:16px;padding:12px 14px;line-height:1.5;font-size:15px}
 .szt{width:100%;border-collapse:collapse;margin-top:10px;font-size:16px}
 .szt th,.szt td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:center}
 .szt th{background:var(--bg);font-weight:800}
@@ -630,19 +631,20 @@ document.addEventListener('click', e => {
 });
 const SIZE_CM = [[35,22.5],[36,23],[37,23.5],[38,24],[39,24.5],[40,25],[41,25.5],[42,26],[43,26.5],[44,27],[45,27.5]];
 function openSizeChart(){
-  openSheet(head('Bảng size giày') + `<p style="color:var(--ink2);margin:0 0 10px">Đo chiều dài bàn chân rồi đối chiếu bảng. Giữa 2 size thì chọn size lớn hơn.</p>
+  openSheet(head('Bảng size giày') + `<div class="szwarn"><b>⚠️ Đo chân bằng thước có thể KHÔNG chính xác.</b><br>Cách chắc nhất: xem <b>size in trên giày/dép bạn đang đi vừa</b> (ở lưỡi gà, trong thân giày hoặc dưới đế) rồi chọn đúng size đó.</div>
+    <p style="color:var(--ink2);margin:10px 0">Bảng dưới chỉ để <b>tham khảo</b> khi không xem được size giày đang đi. Giữa 2 size thì chọn size lớn hơn.</p>
     <div class="f"><label for="cmIn">Chân bạn dài bao nhiêu cm?</label><input id="cmIn" type="number" inputmode="decimal" step="0.1" min="20" max="30" placeholder="vd 24.3"></div>
     <div class="note good" id="cmOut" hidden></div>
     <table class="szt"><thead><tr><th>Size</th><th>Dài chân (cm)</th></tr></thead><tbody>${SIZE_CM.map(([s,c]) => `<tr data-s="${s}"><td>${s}</td><td>${c.toFixed(1)}</td></tr>`).join('')}</tbody></table>
     <div class="stepcard" style="margin-top:12px"><h4>Cách đo chân</h4>
       <ol style="margin:0;padding-left:20px;line-height:1.7"><li>Đặt tờ giấy sát tường, đứng lên, gót chân chạm tường.</li><li>Đánh dấu điểm ngón chân dài nhất.</li><li>Đo từ mép giấy đến điểm đánh dấu. Đo cả 2 chân, lấy số lớn hơn.</li></ol>
-      <p style="margin:8px 0 0;color:var(--ink2);font-size:14px">Mỗi mẫu có thể rộng/chật khác nhau. Chưa chắc thì nhắn Zalo shop tư vấn.</p></div>`, 'size');
+      <p style="margin:8px 0 0;color:#b45309;font-size:14px;font-weight:700">Đo tay thường lệch 0.5–1 size. Mỗi mẫu cũng rộng/chật khác nhau. Chưa chắc thì nhắn Zalo shop tư vấn.</p></div>`, 'size');
   $('#cmIn').oninput = e => {
     const cm = parseFloat(String(e.target.value).replace(',', '.')), out = $('#cmOut');
     sheet.querySelectorAll('.szt tr').forEach(r => r.classList.remove('on'));
     if (!(cm >= 20 && cm <= 30)){ out.hidden = true; return; }
     const hit = SIZE_CM.find(([, c]) => cm <= c) || SIZE_CM[SIZE_CM.length - 1];
-    out.hidden = false; out.innerHTML = `Bạn nên chọn <b>size ${hit[0]}</b>`;
+    out.hidden = false; out.innerHTML = `Tham khảo: khoảng <b>size ${hit[0]}</b>. Nên đối chiếu với size giày bạn đang đi cho chắc nhé.`;
     const tr = sheet.querySelector(`.szt tr[data-s="${hit[0]}"]`); if (tr) tr.classList.add('on');
   };
 }
@@ -664,7 +666,7 @@ function openProduct(p){
   openSheet(head(esc(p.name)) + gal + `<div class="pinfo">
       <div class="row2"><span class="price">${vnd(p.price)}</span><span class="brand">${esc(p.brand)}</span>${p.tag?`<span class="tag" data-t="${esc(p.tag)}">${esc(p.tag)}</span>`:''}</div>
       ${p.desc?`<p class="desc">${esc(p.desc)}</p>`:''}
-      <button type="button" class="reset" data-sizechart style="justify-self:start;padding:0">📏 Không biết size? Xem bảng size</button>
+      <button type="button" class="reset" data-sizechart style="justify-self:start;padding:0">📏 Không biết size? Xem size giày đang đi hoặc bảng size</button>
       <div class="sz-lbl" id="pzl">${pick[p.id] ? 'Size đã chọn: '+pick[p.id] : 'Chọn size'}</div>
       <div class="sizes" id="psz">${p.sizes.map(s=>`<button class="sz ${s===pick[p.id]?'on':''}" data-sz="${s}">${s}</button>`).join('')}</div>
       <button class="btn" id="padd">Thêm vào giỏ</button>
