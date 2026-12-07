@@ -205,6 +205,13 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .done{text-align:center}
 .done .ok{width:84px;height:84px;border-radius:50%;background:var(--mint);display:grid;place-items:center;margin:6px auto 10px;color:#1c7a4d}
 .ocard{margin:12px 0;text-align:left}
+.szt{width:100%;border-collapse:collapse;margin-top:10px;font-size:16px}
+.szt th,.szt td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:center}
+.szt th{background:var(--bg);font-weight:800}
+.szt tr.on td{background:var(--pink-soft);font-weight:800;color:var(--pink)}
+.ship-tip{background:var(--mint);border-radius:14px;padding:10px 12px;font-size:14px;margin-top:8px}
+.fbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fbgrid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px;border:3px solid #fff;box-shadow:var(--shadow);cursor:zoom-in}
 .grpbtn{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:#0068ff;color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:10px 18px;font-size:15px}
 .grpcard{display:flex;gap:18px;align-items:center;background:#eaf2ff;border-radius:28px;padding:18px}
 .grpcard img{width:150px;height:150px;border-radius:16px;background:#fff;padding:6px;flex:none}
@@ -346,6 +353,8 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
         <div class="selrow">
           <input class="search" id="q" type="search" placeholder="Tìm mẫu giày..." autocomplete="off" aria-label="Tìm mẫu giày">
           <select class="sel" id="size" aria-label="Lọc theo size"><option value="">Mọi size</option></select>
+          <select class="sel" id="type" aria-label="Lọc theo kiểu giày"><option value="">Mọi kiểu</option><option>Thể thao</option><option>Cao cổ</option><option>Sục · Dép</option></select>
+          <select class="sel" id="priceF" aria-label="Lọc theo giá"><option value="">Mọi giá</option><option value="0-100000">Dưới 100K</option><option value="100000-130000">100K – 120K</option><option value="130000-999999999">Từ 130K</option></select>
           <select class="sel" id="sort" aria-label="Sắp xếp">
             <option value="new">Mới nhất</option>
             <option value="hot">Bán chạy (Hot)</option>
@@ -355,9 +364,17 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
             <option value="brand">Theo hãng</option>
           </select>
         </div>
-        <div class="selrow"><span class="count" id="count"></span><button class="reset" id="reset" hidden>Xoá lọc</button></div>
+        <div class="selrow"><span class="count" id="count"></span><button class="reset" id="reset" hidden>Xoá lọc</button><button class="reset" type="button" data-sizechart style="margin-left:auto">📏 Bảng size</button></div>
       </div>
       <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section id="feedback" hidden>
+    <div class="wrap">
+      <p class="eyebrow">Khách thật · hàng thật</p>
+      <h2 class="big sec-h" style="font-size:clamp(34px,8.5vw,56px)">KHÁCH ĐÃ NHẬN HÀNG</h2>
+      <div class="fbgrid" id="fbgrid" style="margin-top:16px"></div>
     </div>
   </section>
 
@@ -462,6 +479,9 @@ window.SHOP = {
   // Địa chỉ công khai của thư mục web — dùng để Google Sheet hiện ảnh đôi giày trong đơn.
   // Link Google Sheet "Kho giày" (dạng CSV) — web đọc danh sách giày từ đây. Để "" thì dùng danh sách bên dưới.
   productSheet: "https://docs.google.com/spreadsheets/d/1QqG1nJ4uhhmGLW5oNXd3A4Yu8Z3kk_YIwZZSksHPU_s/gviz/tq?tqx=out:csv&sheet=Kho%20gi%C3%A0y",
+  // Ảnh "Khách đã nhận hàng": tab Feedback trong Sheet Kho giày (cột A link ảnh Drive, cột B ghi chú)
+  feedbackSheet: "https://docs.google.com/spreadsheets/d/1QqG1nJ4uhhmGLW5oNXd3A4Yu8Z3kk_YIwZZSksHPU_s/gviz/tq?tqx=out:csv&sheet=Feedback",
+  feedback: [],
   imageBase: "https://raw.githubusercontent.com/ngohuonglan2003-lab/Ppt-canva-ap-luc-dong-trang-lua/claude/optimistic-franklin-7vw7bp/shop-giay/"
 };
 
@@ -601,7 +621,8 @@ if (S.contact.zaloGroup){ $('#grpLink').href = S.contact.zaloGroup; } else { $('
 $('#socials').innerHTML = soc;
 
 /* ---------- filters ---------- */
-const st = { brand:'', size:'', sort:'new', q:'' };
+const st = { brand:'', size:'', sort:'new', q:'', type:'', price:'' };
+const kieu = p => /sục|crocs|dép|slip-on|mule/i.test(p.name) ? 'Sục · Dép' : /cao cổ|jordan 4|1970s cao/i.test(p.name) ? 'Cao cổ' : 'Thể thao';
 const pick = {}; // product id -> chosen size
 
 /* ---------- catalog: Google Sheet "Kho giày" -> fallback products.js ---------- */
@@ -642,7 +663,7 @@ function fromSheet(csv){
     id: g(r,'id') || 'sp-' + (i+1), name: g(r,'name'), brand: g(r,'brand') || 'Khác', price: parsePrice(g(r,'price')),
     sizes: parseSizes(g(r,'size')), imgs: [g(r,'img'), ...g(r,'det').split(/[\s,;]+/)].filter(u => /^https?:/.test(u)),
     tag: g(r,'tag'), desc: g(r,'desc'), added: (d => isNaN(d) ? '' : new Date(d).toISOString().slice(0,10))(Date.parse(g(r,'added')))
-  })).filter(p => p.price > 0 && p.sizes.length);
+  })).filter(p => p.price > 0 && p.sizes.length && !/^\s*hết/i.test(p.tag || ''));
 }
 function applyCatalog(list){
   P = list.map(normalize);
@@ -666,13 +687,16 @@ function renderBrands(){
 $('#brands').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; st.brand = b.dataset.b; renderBrands(); render(); };
 $('#size').onchange = e => { st.size = e.target.value; if (st.size) P.forEach(p => { if (p.sizes.includes(+st.size)) pick[p.id] = +st.size; }); render(); };
 $('#sort').onchange = e => { st.sort = e.target.value; render(); };
+$('#type').onchange = e => { st.type = e.target.value; render(); };
+$('#priceF').onchange = e => { st.price = e.target.value; render(); };
 $('#q').oninput = e => { st.q = e.target.value.trim(); render(); };
-$('#reset').onclick = () => { Object.assign(st,{brand:'',size:'',q:''}); $('#size').value=''; $('#q').value=''; renderBrands(); render(); };
+$('#reset').onclick = () => { Object.assign(st,{brand:'',size:'',q:'',type:'',price:''}); $('#size').value=''; $('#q').value=''; $('#type').value=''; $('#priceF').value=''; renderBrands(); render(); };
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
 function list(){
   const by = { new:(a,b)=>(!a.img - !b.img)||(b.added||'').localeCompare(a.added||''), asc:(a,b)=>a.price-b.price, hot:(a,b)=>((b.tag==='Hot')-(a.tag==='Hot'))||(b.added||'').localeCompare(a.added||''), desc:(a,b)=>b.price-a.price,
     name:(a,b)=>a.name.localeCompare(b.name,'vi'), brand:(a,b)=>a.brand.localeCompare(b.brand,'vi')||a.price-b.price }[st.sort];
-  return P.filter(p => (!st.brand || p.brand===st.brand) && (!st.size || p.sizes.includes(+st.size)) && (!st.q || norm(p.name+' '+p.brand).includes(norm(st.q)))).sort(by);
+  const [pa, pb] = st.price ? st.price.split('-').map(Number) : [0, Infinity];
+  return P.filter(p => (!st.brand || p.brand===st.brand) && (!st.size || p.sizes.includes(+st.size)) && (!st.type || kieu(p)===st.type) && p.price >= pa && p.price < pb && (!st.q || norm(p.name+' '+p.brand).includes(norm(st.q)))).sort(by);
 }
 
 /* ---------- cart ---------- */
@@ -700,7 +724,7 @@ const imgOr = p => p.img ? `<img src="${esc(p.img)}" alt="${esc(p.name)}" loadin
 function render(){
   const L = list();
   $('#count').textContent = `${L.length} mẫu`;
-  $('#reset').hidden = !(st.brand||st.size||st.q);
+  $('#reset').hidden = !(st.brand||st.size||st.q||st.type||st.price);
   $('#grid').innerHTML = L.length ? L.map(p => {
     const sz = pick[p.id], l = sz && lineOf(p.id, sz), inCart = cart.some(i=>i.id===p.id);
     return `<article class="card ${inCart?'inCart':''}" style="background:${tint(p.brand)}" data-id="${esc(p.id)}">
@@ -745,14 +769,34 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-close]')) closeSheet();
   const c = e.target.closest('[data-copy]'); if (c) copyText(c.dataset.copy).then(()=>toast('Đã copy'));
   const o = e.target.closest('[data-orders]'); if (o) openOrders(o.dataset.orders);
+  if (e.target.closest('[data-sizechart]')) openSizeChart();
 });
+const SIZE_CM = [[35,22.5],[36,23],[37,23.5],[38,24],[39,24.5],[40,25],[41,25.5],[42,26],[43,26.5],[44,27],[45,27.5]];
+function openSizeChart(){
+  openSheet(head('Bảng size giày') + `<p style="color:var(--ink2);margin:0 0 10px">Đo chiều dài bàn chân rồi đối chiếu bảng. Giữa 2 size thì chọn size lớn hơn.</p>
+    <div class="f"><label for="cmIn">Chân bạn dài bao nhiêu cm?</label><input id="cmIn" type="number" inputmode="decimal" step="0.1" min="20" max="30" placeholder="vd 24.3"></div>
+    <div class="note good" id="cmOut" hidden></div>
+    <table class="szt"><thead><tr><th>Size</th><th>Dài chân (cm)</th></tr></thead><tbody>${SIZE_CM.map(([s,c]) => `<tr data-s="${s}"><td>${s}</td><td>${c.toFixed(1)}</td></tr>`).join('')}</tbody></table>
+    <div class="stepcard" style="margin-top:12px"><h4>Cách đo chân</h4>
+      <ol style="margin:0;padding-left:20px;line-height:1.7"><li>Đặt tờ giấy sát tường, đứng lên, gót chân chạm tường.</li><li>Đánh dấu điểm ngón chân dài nhất.</li><li>Đo từ mép giấy đến điểm đánh dấu. Đo cả 2 chân, lấy số lớn hơn.</li></ol>
+      <p style="margin:8px 0 0;color:var(--ink2);font-size:14px">Mỗi mẫu có thể rộng/chật khác nhau. Chưa chắc thì nhắn Zalo shop tư vấn.</p></div>`, 'size');
+  $('#cmIn').oninput = e => {
+    const cm = parseFloat(String(e.target.value).replace(',', '.')), out = $('#cmOut');
+    sheet.querySelectorAll('.szt tr').forEach(r => r.classList.remove('on'));
+    if (!(cm >= 20 && cm <= 30)){ out.hidden = true; return; }
+    const hit = SIZE_CM.find(([, c]) => cm <= c) || SIZE_CM[SIZE_CM.length - 1];
+    out.hidden = false; out.innerHTML = `Bạn nên chọn <b>size ${hit[0]}</b>`;
+    const tr = sheet.querySelector(`.szt tr[data-s="${hit[0]}"]`); if (tr) tr.classList.add('on');
+  };
+}
 const head = t => `<div class="hrow"><h3 id="sheetTitle">${t}</h3><button class="x" data-close aria-label="Đóng">×</button></div>`;
 function sumHtml(t){ return `<div class="sum">
   <div class="row"><span>Tiền giày (${t.n} đôi)</span><b>${vnd(t.sub)}</b></div>
   <div class="row"><span>Ship COD GHTK đồng giá</span><b>${vnd(t.ship)}</b></div>
   <div class="row tot"><span>Tổng</span><span>${vnd(t.total)}</span></div>
   <div class="row dep"><span>Cọc trước (30K × ${t.n} đôi)</span><span>${vnd(t.dep)}</span></div>
-  <div class="row"><span>Trả shipper khi nhận</span><b>${vnd(t.cod)}</b></div></div>`; }
+  <div class="row"><span>Trả shipper khi nhận</span><b>${vnd(t.cod)}</b></div></div>
+  <div class="ship-tip">🚚 Lấy thêm đôi nữa <b>vẫn chỉ ${vnd(S.shipFee)} ship</b> · mua 2 đôi tiết kiệm ${vnd(S.shipFee)} so với đặt 2 lần</div>`; }
 
 function openProduct(p){
   const imgs = p.imgs;
@@ -763,6 +807,7 @@ function openProduct(p){
   openSheet(head(esc(p.name)) + gal + `<div class="pinfo">
       <div class="row2"><span class="price">${vnd(p.price)}</span><span class="brand">${esc(p.brand)}</span>${p.tag?`<span class="tag" data-t="${esc(p.tag)}">${esc(p.tag)}</span>`:''}</div>
       ${p.desc?`<p class="desc">${esc(p.desc)}</p>`:''}
+      <button type="button" class="reset" data-sizechart style="justify-self:start;padding:0">📏 Không biết size? Xem bảng size</button>
       <div class="sz-lbl" id="pzl">${pick[p.id] ? 'Size đã chọn: '+pick[p.id] : 'Chọn size'}</div>
       <div class="sizes" id="psz">${p.sizes.map(s=>`<button class="sz ${s===pick[p.id]?'on':''}" data-sz="${s}">${s}</button>`).join('')}</div>
       <button class="btn" id="padd">Thêm vào giỏ</button>
@@ -1057,6 +1102,20 @@ $('#openOrders').onclick = () => openOrders('mine');
 function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),1800); }
 
 applyCatalog(store.get('catalog_v1', null) || window.PRODUCTS);
+/* Ảnh khách đã nhận hàng: tab "Feedback" trong Sheet Kho giày (cột A = link ảnh, cột B = ghi chú) */
+function showFeedback(list){
+  list = (list || []).filter(x => x.img); if (!list.length) return;
+  $('#feedback').hidden = false;
+  $('#fbgrid').innerHTML = list.slice(0, 24).map((x, i) => `<img src="${esc(x.img)}" alt="${esc(x.note || 'Khách nhận hàng')}" loading="lazy" data-fb="${i}">`).join('');
+  $('#fbgrid').onclick = e => { const im = e.target.closest('[data-fb]'); if (im) openSheet(head('Khách đã nhận hàng') + `<img src="${esc(im.src)}" style="width:100%;border-radius:18px" alt="">${list[+im.dataset.fb].note ? `<p>${esc(list[+im.dataset.fb].note)}</p>` : ''}`, 'fb'); };
+}
+showFeedback(store.get('fb_v1', null) || S.feedback);
+if (S.feedbackSheet){
+  fetch(S.feedbackSheet, {cache:'no-store'}).then(r => r.ok ? r.text() : Promise.reject()).then(t => {
+    const rows = parseCSV(t).slice(1).map(r => ({ img: driveUrl((r[0] || '').trim()), note: (r[1] || '').trim() })).filter(x => /^https?:/.test(x.img));
+    store.set('fb_v1', rows); showFeedback(rows);
+  }).catch(() => {});
+}
 if (location.hash === '#da-dat'){
   const pd = store.get('pending_v1', null);
   try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}

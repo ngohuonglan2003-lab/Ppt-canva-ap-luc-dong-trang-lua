@@ -1,0 +1,3 @@
+# Netlify: web shop nằm trong thư mục shop-giay
+[build]
+  publish = "shop-giay"

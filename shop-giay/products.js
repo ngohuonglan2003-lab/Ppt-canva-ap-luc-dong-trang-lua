@@ -30,6 +30,9 @@ window.SHOP = {
   // Địa chỉ công khai của thư mục web — dùng để Google Sheet hiện ảnh đôi giày trong đơn.
   // Link Google Sheet "Kho giày" (dạng CSV) — web đọc danh sách giày từ đây. Để "" thì dùng danh sách bên dưới.
   productSheet: "https://docs.google.com/spreadsheets/d/1QqG1nJ4uhhmGLW5oNXd3A4Yu8Z3kk_YIwZZSksHPU_s/gviz/tq?tqx=out:csv&sheet=Kho%20gi%C3%A0y",
+  // Ảnh "Khách đã nhận hàng": tab Feedback trong Sheet Kho giày (cột A link ảnh Drive, cột B ghi chú)
+  feedbackSheet: "https://docs.google.com/spreadsheets/d/1QqG1nJ4uhhmGLW5oNXd3A4Yu8Z3kk_YIwZZSksHPU_s/gviz/tq?tqx=out:csv&sheet=Feedback",
+  feedback: [],
   imageBase: "https://raw.githubusercontent.com/ngohuonglan2003-lab/Ppt-canva-ap-luc-dong-trang-lua/claude/optimistic-franklin-7vw7bp/shop-giay/"
 };
 
