@@ -1,0 +1,3 @@
+// No Diaper! Catch Me! 🧷 Little Chick Learns Diaper Time Is Quick | Toddler
+const EP={};
+const STORYCFG={"code": "US04", "lang": "en", "other": "mom", "scene": "home", "prop": "diaper", "victim": "none", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "faces": ["mad", "mad", "open", "open"], "cover": "NO DIAPER!", "ruleWord": "QUICK CHANGE!", "lines": [["surprised", "No diaper! Catch me, Mommy!"], ["curious", "It's diaper time, but Little Chick runs away, giggling."], ["sweetly", "Mommy says: A wet diaper makes your bottom sore."], ["curious", "How can diaper time be fun?"], ["cheerfully", "Lie down, sing a song, and wiggle, wiggle, done! Quick change!"], ["joyful", "All clean and dry! Diaper time is quick and fun!"]], "runaway": true};

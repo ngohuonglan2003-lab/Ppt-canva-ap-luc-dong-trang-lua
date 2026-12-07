@@ -1,0 +1,3 @@
+// That's Not Candy! 💊 Little Chick Learns Medicine Safety | Toddler Safety
+const EP={};
+const STORYCFG={"code": "US02", "lang": "en", "other": "mom", "scene": "bathroom", "prop": "pills", "victim": "none", "spk": ["other", "narr", "narr", "narr", "narr", "narr"], "reach": true, "faces": ["shock", "open", "open", "open"], "cover": "NOT CANDY!", "ruleWord": "TELL MOMMY!", "lines": [["surprised", "Stop! That's not candy! That's medicine!"], ["curious", "Little Chick finds a bottle of colorful pills. They look like candy!"], ["sweetly", "Mommy is worried. Medicine can make you very sick."], ["curious", "What do we do when we find medicine?"], ["cheerfully", "Don't touch, don't taste! Tell a grown-up right away!"], ["joyful", "Good job! Only grown-ups give medicine!"]]};

@@ -1,0 +1,3 @@
+// So Loud! I'm Scared! 🌀 Little Chick and the Vacuum | Toddler Big Feelings
+const EP={};
+const STORYCFG={"code": "US10", "lang": "en", "other": "mom", "scene": "home", "prop": "vacuum", "victim": "chick", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "faces": ["scared", "scared", "scared", "open"], "cover": "SO LOUD!", "ruleWord": "BYE, DUST!", "lines": [["surprised", "Vroom! So loud! I'm scared!"], ["curious", "Mommy turns on the vacuum. It roars and roars!"], ["sweetly", "Little Chick covers both ears and hides behind Mommy."], ["curious", "Is the vacuum a scary monster?"], ["cheerfully", "No! It just eats the dust. Let's push it together: bye-bye, dust!"], ["joyful", "Big helper Little Chick! The vacuum isn't scary!"]]};

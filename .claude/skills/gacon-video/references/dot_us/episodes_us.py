@@ -1,0 +1,26 @@
+# Đợt US (07/12/2026): nhắm người xem Mỹ. code|other|scene|prop|victim|spk0|reach|faces|extra|cover|rule|title|6 câu (§)
+import json
+E=r"""
+US01|mom|playroom|scissors|none|other|1|shock,open,open,open||SHARP!|ASK MOMMY!|Sharp! Don't Touch! ✂️ Little Chick Learns Scissors Safety | Toddler Safety|Stop, Little Chick! Sharp! Don't touch!§Little Chick finds Mommy's big scissors and wants to cut paper.§Mommy is worried. Sharp things can cut your wings.§What should Little Chick do with sharp things?§Don't touch, ask Mommy! Snip, snip with safe kid scissors!§Safe and smart! Sharp things are for grown-ups!
+US02|mom|bathroom|pills|none|other|1|shock,open,open,open||NOT CANDY!|TELL MOMMY!|That's Not Candy! 💊 Little Chick Learns Medicine Safety | Toddler Safety|Stop! That's not candy! That's medicine!§Little Chick finds a bottle of colorful pills. They look like candy!§Mommy is worried. Medicine can make you very sick.§What do we do when we find medicine?§Don't touch, don't taste! Tell a grown-up right away!§Good job! Only grown-ups give medicine!
+US03|mom|kitchen|cocoa|chick|chick|0|shock,sad,sad,open||TOO HOT!|BLOW FIRST!|Too Hot! ☕ Little Chick Learns to Blow on Hot Cocoa | Toddler Winter Safety|Ouch! Too hot! My cocoa is too hot!§Little Chick takes a big sip of hot cocoa right away.§Little Chick's beak feels hot. Mommy gives a big hug.§How do we drink hot cocoa?§Wait, then blow, blow, blow! Take a tiny sip.§Mmm, just right! Blow first, then sip!
+US04|mom|home|diaper|none|chick|0|mad,mad,open,open|runaway|NO DIAPER!|QUICK CHANGE!|No Diaper! Catch Me! 🧷 Little Chick Learns Diaper Time Is Quick | Toddler|No diaper! Catch me, Mommy!§It's diaper time, but Little Chick runs away, giggling.§Mommy says: A wet diaper makes your bottom sore.§How can diaper time be fun?§Lie down, sing a song, and wiggle, wiggle, done! Quick change!§All clean and dry! Diaper time is quick and fun!
+US05|mom|snow|coat|none|chick|0|mad,scared,scared,open|shiver|NO COAT!|ZIP IT UP!|No Coat! Brrr! 🧥 Little Chick Learns to Bundle Up | Toddler Winter Routine|No coat! I don't want my coat!§It's snowing outside, but Little Chick runs out with no coat.§Brrr! Little Chick is shivering. So cold!§What keeps Little Chick warm?§Coat on, zip it up, hat and mittens too!§Toasty warm! Now let's play in the snow!
+US06|mom|home|clipper|none|chick|0|mad,open,scared,open||NO CLIP!|CLIP, CLIP!|No! Don't Cut My Nails! ✨ Little Chick Is Brave at Nail Time | Toddler|No! Don't cut my nails!§Little Chick's claws are long. Scratch! They scratch Mommy.§Little Chick is scared the clippers will hurt.§Do nail clippers hurt?§No! Sit on Mommy's lap and count: one, two, three. Clip, clip, clip!§All done! It doesn't hurt. Nice short nails!
+US07|duck|home|chair|other|chick|0|mad,mad,open,open||MY SPOT!|SIT TOGETHER!|That's My Spot! 🪑 Little Chick Learns to Share a Seat | Toddler|That's my spot! Move, Duckie!§Little Chick pushes Duckie away from the bench at snack time.§Duckie has no spot and feels sad.§Is there room for everyone?§Say sorry, and scoot over. Sit together, side by side!§Snack time with friends is the best time!
+US08|momBaby|home|rattle|none|chick|0|mad,mad,open,open||MINE!|GIVE IT BACK!|Mine! Baby Can't Have It! 👶 Little Chick Learns to Be a Kind Big Sibling | Toddler|Mine! Baby can't have my rattle!§Little Chick grabs the rattle right out of Baby's wings.§Baby cries. Waaah! Baby is sad.§How can Little Chick help Baby?§Give it back gently. Here you go, Baby! Shake, shake, shake!§Baby giggles! Big siblings are kind helpers!
+US09|frog|playground|fountain|other|chick|0|mad,mad,open,open||ME FIRST!|LINE UP!|Me First! Water Fountain 🚰 Little Chick Learns to Line Up | Toddler|Me first! I'm thirsty! Me first!§Little Chick cuts in front of Froggy at the water fountain.§Froggy was waiting first. Froggy feels sad.§Who goes first at the water fountain?§Line up and wait. Froggy drinks, then Little Chick. Slurp, slurp!§Taking turns feels good! Cool water for everyone!
+US10|mom|home|vacuum|chick|chick|0|scared,scared,scared,open||SO LOUD!|BYE, DUST!|So Loud! I'm Scared! 🌀 Little Chick and the Vacuum | Toddler Big Feelings|Vroom! So loud! I'm scared!§Mommy turns on the vacuum. It roars and roars!§Little Chick covers both ears and hides behind Mommy.§Is the vacuum a scary monster?§No! It just eats the dust. Let's push it together: bye-bye, dust!§Big helper Little Chick! The vacuum isn't scary!
+"""
+TAGS=['surprised','curious','sweetly','curious','cheerfully','joyful']
+EPS=[]
+for ln in E.strip().split('\n'):
+    f=ln.split('|'); code,other,scene,prop,victim,spk0,reach,faces,extra,cover,rule=f[:11]; title='|'.join(f[11:-1]); L=f[-1].split('§'); assert len(L)==6,code
+    c=dict(code=code,lang='en',other=other,scene=scene,prop=prop,victim=victim,spk=[spk0]+['narr']*5,reach=reach=='1',faces=faces.split(','),cover=cover,ruleWord=rule,lines=[[TAGS[i],L[i]] for i in range(6)])
+    for x in filter(None,extra.split(',')): c[x]=True
+    EPS.append(dict(c,title=title))
+if __name__=='__main__':
+    for e in EPS:
+        c={k:v for k,v in e.items() if k!='title'}
+        open(f"sb_{e['code']}_body.js",'w').write(f"// {e['title']}\nconst EP={{}};\nconst STORYCFG={json.dumps(c,ensure_ascii=False)};\n")
+    json.dump(EPS,open('plan_us/eps.json','w'),ensure_ascii=False,indent=1); print(len(EPS))

@@ -1,0 +1,3 @@
+// Mine! Baby Can't Have It! 👶 Little Chick Learns to Be a Kind Big Sibling | Toddler
+const EP={};
+const STORYCFG={"code": "US08", "lang": "en", "other": "momBaby", "scene": "home", "prop": "rattle", "victim": "none", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "faces": ["mad", "mad", "open", "open"], "cover": "MINE!", "ruleWord": "GIVE IT BACK!", "lines": [["surprised", "Mine! Baby can't have my rattle!"], ["curious", "Little Chick grabs the rattle right out of Baby's wings."], ["sweetly", "Baby cries. Waaah! Baby is sad."], ["curious", "How can Little Chick help Baby?"], ["cheerfully", "Give it back gently. Here you go, Baby! Shake, shake, shake!"], ["joyful", "Baby giggles! Big siblings are kind helpers!"]]};

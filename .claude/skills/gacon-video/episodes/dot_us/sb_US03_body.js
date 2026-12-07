@@ -1,0 +1,3 @@
+// Too Hot! ☕ Little Chick Learns to Blow on Hot Cocoa | Toddler Winter Safety
+const EP={};
+const STORYCFG={"code": "US03", "lang": "en", "other": "mom", "scene": "kitchen", "prop": "cocoa", "victim": "chick", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "faces": ["shock", "sad", "sad", "open"], "cover": "TOO HOT!", "ruleWord": "BLOW FIRST!", "lines": [["surprised", "Ouch! Too hot! My cocoa is too hot!"], ["curious", "Little Chick takes a big sip of hot cocoa right away."], ["sweetly", "Little Chick's beak feels hot. Mommy gives a big hug."], ["curious", "How do we drink hot cocoa?"], ["cheerfully", "Wait, then blow, blow, blow! Take a tiny sip."], ["joyful", "Mmm, just right! Blow first, then sip!"]]};

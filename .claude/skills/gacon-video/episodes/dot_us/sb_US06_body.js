@@ -1,0 +1,3 @@
+// No! Don't Cut My Nails! ✨ Little Chick Is Brave at Nail Time | Toddler
+const EP={};
+const STORYCFG={"code": "US06", "lang": "en", "other": "mom", "scene": "home", "prop": "clipper", "victim": "none", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "faces": ["mad", "open", "scared", "open"], "cover": "NO CLIP!", "ruleWord": "CLIP, CLIP!", "lines": [["surprised", "No! Don't cut my nails!"], ["curious", "Little Chick's claws are long. Scratch! They scratch Mommy."], ["sweetly", "Little Chick is scared the clippers will hurt."], ["curious", "Do nail clippers hurt?"], ["cheerfully", "No! Sit on Mommy's lap and count: one, two, three. Clip, clip, clip!"], ["joyful", "All done! It doesn't hurt. Nice short nails!"]]};

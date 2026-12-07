@@ -1,0 +1,3 @@
+// No Coat! Brrr! 🧥 Little Chick Learns to Bundle Up | Toddler Winter Routine
+const EP={};
+const STORYCFG={"code": "US05", "lang": "en", "other": "mom", "scene": "snow", "prop": "coat", "victim": "none", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "faces": ["mad", "scared", "scared", "open"], "cover": "NO COAT!", "ruleWord": "ZIP IT UP!", "lines": [["surprised", "No coat! I don't want my coat!"], ["curious", "It's snowing outside, but Little Chick runs out with no coat."], ["sweetly", "Brrr! Little Chick is shivering. So cold!"], ["curious", "What keeps Little Chick warm?"], ["cheerfully", "Coat on, zip it up, hat and mittens too!"], ["joyful", "Toasty warm! Now let's play in the snow!"]], "shiver": true};

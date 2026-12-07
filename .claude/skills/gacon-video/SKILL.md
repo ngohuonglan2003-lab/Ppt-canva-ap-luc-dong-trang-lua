@@ -136,6 +136,19 @@ Video dài khoảng 41 giây, nghĩa là người xem rời đi sau khoảng 12�
 - Share the Ball yếu hơn có thể vì trùng chủ đề với tập Chia bánh.
 - **Hướng tiếp:** mỗi tập 1 xung đột thật của trẻ 1–3 tuổi giữa Gà Con và bạn. Tiêu đề là câu bé hay nói. Hạn chế tập theo mùa và ru ngủ.
 
+## ĐỢT NHẮM NGƯỜI XEM MỸ (từ 07/12/2026) — làm theo cách này cho các tập mới
+- **Chỉ tiếng Anh trên @littlechickforbaby**, giọng ElevenLabs **giọng Mỹ**, từ ngữ Mỹ (Mommy, potty, diaper, cocoa, mittens).
+- **Đăng 3 video/ngày vào giờ Mỹ:** 06:30 VN (18:30 ET), 19:30 VN (07:30 ET), 21:30 VN (09:30 ET). Gợi ý tách bản tiếng Việt sang kênh riêng.
+- **Chủ đề theo 3 mô-típ thắng:** an toàn ("STOP!"), bé nói "NO!" với việc hằng ngày, tranh giành với bạn hoặc em bé. Thêm cảm xúc lớn (sợ). Tránh chủ đề lịch sự nhẹ, ngày lễ, giờ ngủ, trẻ bị lạc.
+- **Khung đầu (hook và ảnh bìa):** trong `STORYCFG` có `faces:[câu0,câu1,câu2,câu3]`, nhận các giá trị `shock`, `mad`, `scared`, `sad`, `open`.
+  - Khi có `faces`, chữ đỏ hiện sẵn ở giây 0.
+  - Cờ phụ: `runaway` (bé chạy trốn), `shiver` (run lạnh), `shot0` (góc máy đầu).
+  - Đồ vật mới: scissors, pills, cocoa, diaper, coat, clipper, chair, rattle, fountain, vacuum.
+  - Cảnh mới: `snow`.
+- **Dữ liệu đợt US:** `references/dot_us/` (episodes_us.py, make_docs.py, lịch, caption, lời thoại, spec). Tập: `episodes/dot_us/`.
+- **Phụ đề:** `python3 scripts/make_srt.py meta.json <MÃ>.srt` lấy đúng mốc chữ trên màn hình, kèm câu chào cuối. Giao kèm mỗi video và kèm `references/dot_us/HuongDan_PhuDe.md` (tải trên máy tính, tại studio.youtube.com → Subtitles → Upload file → With timing).
+- **Ghép giọng:** `PLAN=plan_us bash scripts/voice_all_to_video.sh US.mp3 cut`, rồi `render`.
+
 ## Số liệu đợt lịch 42 tập (người dùng gửi 07/12/2026)
 - **Lượt xem phân hai cực:** mỗi Short hoặc được đẩy (200–1.300 lượt) hoặc kẹt dưới 15 lượt. Cùng chủ đề vẫn có thể trúng hoặc trượt ("All Mine!" 1,1 N, "That's Mine!" 10).
 - **Nhóm trúng (≥ 900):**

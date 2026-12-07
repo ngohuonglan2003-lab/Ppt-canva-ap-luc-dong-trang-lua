@@ -1,0 +1,3 @@
+// That's My Spot! 🪑 Little Chick Learns to Share a Seat | Toddler
+const EP={};
+const STORYCFG={"code": "US07", "lang": "en", "other": "duck", "scene": "home", "prop": "chair", "victim": "other", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "faces": ["mad", "mad", "open", "open"], "cover": "MY SPOT!", "ruleWord": "SIT TOGETHER!", "lines": [["surprised", "That's my spot! Move, Duckie!"], ["curious", "Little Chick pushes Duckie away from the bench at snack time."], ["sweetly", "Duckie has no spot and feels sad."], ["curious", "Is there room for everyone?"], ["cheerfully", "Say sorry, and scoot over. Sit together, side by side!"], ["joyful", "Snack time with friends is the best time!"]]};

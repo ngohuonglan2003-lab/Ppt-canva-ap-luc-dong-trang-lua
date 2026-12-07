@@ -1,0 +1,3 @@
+// Me First! Water Fountain 🚰 Little Chick Learns to Line Up | Toddler
+const EP={};
+const STORYCFG={"code": "US09", "lang": "en", "other": "frog", "scene": "playground", "prop": "fountain", "victim": "other", "spk": ["chick", "narr", "narr", "narr", "narr", "narr"], "reach": false, "faces": ["mad", "mad", "open", "open"], "cover": "ME FIRST!", "ruleWord": "LINE UP!", "lines": [["surprised", "Me first! I'm thirsty! Me first!"], ["curious", "Little Chick cuts in front of Froggy at the water fountain."], ["sweetly", "Froggy was waiting first. Froggy feels sad."], ["curious", "Who goes first at the water fountain?"], ["cheerfully", "Line up and wait. Froggy drinks, then Little Chick. Slurp, slurp!"], ["joyful", "Taking turns feels good! Cool water for everyone!"]]};

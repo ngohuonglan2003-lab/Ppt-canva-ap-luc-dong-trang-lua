@@ -45,9 +45,13 @@ function chick(o){
   else if(eyes==='sleep') s+=`<path d="M-31 -12 q9 8 18 0 M13 -12 q9 8 18 0" fill="none" stroke="${C.eye}" stroke-width="4" stroke-linecap="round"/>`;
   else if(eyes==='sad'){ s+=`<circle cx="-22" cy="-10" r="8" fill="${C.eye}"/><circle cx="22" cy="-10" r="8" fill="${C.eye}"/><circle cx="-19" cy="-13" r="2.6" fill="#fff"/><circle cx="25" cy="-13" r="2.6" fill="#fff"/><path d="M-32 -21 L-14 -27 M32 -21 L14 -27" stroke="${C.eye}" stroke-width="3.5" stroke-linecap="round"/><path d="M-6 22 q6 -4 12 0" stroke="${C.eye}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`; }
   else if(eyes==='blink') s+=`<path d="M-30 -12 h16 M14 -12 h16" stroke="${C.eye}" stroke-width="4" stroke-linecap="round"/>`;
-  else{const r=eyes==='wow'?11:8.5;
+  else{const r=(eyes==='wow'||eyes==='shock'||eyes==='scared')?11:8.5;
     s+=`<circle cx="-22" cy="-12" r="${r}" fill="${C.eye}"/><circle cx="22" cy="-12" r="${r}" fill="${C.eye}"/>`;
-    s+=`<circle cx="-18.5" cy="-16" r="${r*.33}" fill="#fff"/><circle cx="25.5" cy="-16" r="${r*.33}" fill="#fff"/>`;}
+    s+=`<circle cx="-18.5" cy="-16" r="${r*.33}" fill="#fff"/><circle cx="25.5" cy="-16" r="${r*.33}" fill="#fff"/>`;
+    // biểu cảm mạnh cho giây 0 (hook): shock = hoảng, mad = giận, scared = sợ
+    if(eyes==='shock')s+=`<path d="M-33 -31 q11 -9 22 0 M11 -31 q11 -9 22 0" fill="none" stroke="${C.eye}" stroke-width="3.6" stroke-linecap="round"/>`;
+    if(eyes==='mad')s+=`<path d="M-34 -30 L-12 -21 M34 -30 L12 -21" stroke="${C.eye}" stroke-width="4.2" stroke-linecap="round"/><ellipse cx="-38" cy="10" rx="12" ry="7" fill="#F2545B" opacity=".45"/><ellipse cx="38" cy="10" rx="12" ry="7" fill="#F2545B" opacity=".45"/>`;
+    if(eyes==='scared')s+=`<path d="M-33 -24 L-13 -31 M33 -24 L13 -31" stroke="${C.eye}" stroke-width="3.6" stroke-linecap="round"/><path d="M48 -34 q6 9 0 13 q-6 -4 0 -13Z" fill="#7FC8F8"/>`;}
   s+=`<ellipse cx="-38" cy="10" rx="10" ry="6" fill="${C.cheek}" opacity=".85"/><ellipse cx="38" cy="10" rx="10" ry="6" fill="${C.cheek}" opacity=".85"/>`;
   const m=clamp(mouth);
   if(m<0.06){ s+=`<path d="M-11 2 L11 2 L0 11 Z" fill="${C.beak}"/>`; }
@@ -377,6 +381,7 @@ window.setLand=function(){ window.LAND=true; EP.SHIFT=0; const st=document.getEl
 const STORY={};
 function storyScene(sc,t,good){
   if(sc==='meadow'||sc==='playground')return meadow(t);
+  if(sc==='snow'){let s=meadow(t)+`<rect x="-320" y="-40" width="820" height="480" fill="#DDEBFF" opacity=".45"/><rect x="-320" y="246" width="820" height="200" fill="#F7FBFF"/><ellipse cx="20" cy="248" rx="70" ry="10" fill="#fff"/><ellipse cx="160" cy="250" rx="80" ry="12" fill="#fff"/>`;for(let i=0;i<34;i++){const fx=((i*53)%220)-20+Math.sin(t*1.5+i)*6, fy=((i*97+t*(18+i%5*4))%340)-20;s+=`<circle cx="${fx}" cy="${fy}" r="${1.2+(i%3)*.6}" fill="#fff" opacity=".9"/>`;}return s;}
   if(sc==='kitchen')return roomBg('#FFF1DC','#E8C9A0')+`<rect x="80" y="220" width="40" height="40" rx="4" fill="#E9EEF3" stroke="#AEB8C4" stroke-width="2"/><rect x="80" y="216" width="40" height="6" rx="2" fill="#AEB8C4"/><circle cx="100" cy="219" r="6" fill="#F2545B" opacity=".5"/>`;
   if(sc==='bathroom'){let s=roomBg('#E6F6FF','#BFE3F2');for(let i=0;i<9;i++)for(let j=0;j<4;j++)s+=`<rect x="${-30+i*24}" y="${180+j*20}" width="22" height="18" fill="#fff" opacity=".35"/>`;return s;}
   if(sc==='playroom')return roomBg('#F3ECFF','#D8CCEE');
@@ -390,7 +395,7 @@ function storyScene(sc,t,good){
   return meadow(t);
 }
 function storyOther(kind,x,y,o,t){const {eyes='happy',mouth=0,flap=0,jump=0,hide=false}=o; if(hide)return '';
-  if(kind==='mom'||kind==='momBaby'){let s=momHen(x,y-jump,.45,{eyes,mouth,wl:flap*60,wr:-flap*60}); if(kind==='momBaby')s+=`<g transform="translate(${x-14} ${y+8-jump}) scale(.18)">${chick({eyes:(t%3)>2.8?'blink':'happy'})}</g><path d="M${x-26} ${y+12} q12 10 24 0" fill="#9EDCFF"/>`; return s;}
+  if(kind==='mom'||kind==='momBaby'){let s=momHen(x,y-jump,.45,{eyes,mouth,wl:flap*60,wr:-flap*60}); if(kind==='momBaby')s+=`<g transform="translate(${x-14} ${y+8-jump}) scale(.18)">${chick({eyes:o.babySad?'sad':((t%3)>2.8?'blink':'happy')})}</g>${o.babySad?fxTears(x-14,y+4,t):''}<path d="M${x-26} ${y+12} q12 10 24 0" fill="#9EDCFF"/>`; return s;}
   if(kind==='duck')return duckStand(x,y+26-jump,{s:1.5,flap,eyes,quack:mouth});
   if(kind==='frog')return frogAt(x,y+40-jump,{puff:mouth,blink:eyes==='sad'?((t%1.4)>0.7):((t%3)>2.85)},1.6);
   if(kind==='kitty')return `<g transform="translate(${x} ${y+20-jump}) scale(.9)"><ellipse cx="0" cy="26" rx="18" ry="13" fill="#FFB25B"/>${animal(0,mouth,(t%3)>2.85)}</g>`;
@@ -399,6 +404,16 @@ function storyOther(kind,x,y,o,t){const {eyes='happy',mouth=0,flap=0,jump=0,hide
 function propDraw(p,t,good,A,on,P){ // P: vị trí {x,y}
   const x=P.x,y=P.y; let s='';
   switch(p){
+   case 'scissors': s=`<g transform="translate(${x} ${y})"><rect x="-26" y="0" width="52" height="5" rx="2" fill="#C98F5B"/><rect x="-22" y="5" width="4" height="22" fill="#B07A4A"/><rect x="18" y="5" width="4" height="22" fill="#B07A4A"/>`+(good?`<rect x="6" y="-16" width="14" height="16" rx="3" fill="#45B6F0"/><path d="M10 -16 L12 -30 M16 -16 L14 -30" stroke="#AEB8C4" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(-10 -6)"><circle cx="-4" cy="0" r="3.4" fill="none" stroke="#3FAE5A" stroke-width="2"/><circle cx="4" cy="0" r="3.4" fill="none" stroke="#3FAE5A" stroke-width="2"/><path d="M0 -2 L-3 -14 M0 -2 L3 -14" stroke="#3FAE5A" stroke-width="2.4" stroke-linecap="round"/></g>`:`<g transform="translate(0 -6) rotate(${-15+Math.sin(t*3)*4})"><circle cx="-9" cy="0" r="4.6" fill="none" stroke="#F2545B" stroke-width="2.6"/><circle cx="9" cy="0" r="4.6" fill="none" stroke="#F2545B" stroke-width="2.6"/><path d="M-5 -3 L10 -26 M5 -3 L-10 -26" stroke="#C9D2DC" stroke-width="3.2" stroke-linecap="round"/><path d="M-4 -18 l2 -3 M7 -20 l2 -3" stroke="#fff" stroke-width="1.4"/></g><path d="M16 -26 l3 -3 M20 -20 l4 0" stroke="#FFCC33" stroke-width="1.6" stroke-linecap="round" opacity="${0.5+0.5*Math.sin(t*8)}"/>`)+`</g>`; break;
+   case 'pills': s=good?`<g transform="translate(${x+34} ${y-74})"><rect x="-22" y="10" width="44" height="4" rx="2" fill="#C98F5B"/><rect x="-7" y="-8" width="14" height="18" rx="3" fill="#fff" stroke="#AEB8C4" stroke-width="1.5"/><rect x="-8" y="-12" width="16" height="5" rx="2" fill="#FF8C2B"/><rect x="5" y="-2" width="8" height="7" rx="2" fill="#7A7F8C"/></g>`:`<g transform="translate(${x} ${y}) scale(1.5)"><rect x="-7" y="-18" width="14" height="18" rx="3" fill="#fff" stroke="#AEB8C4" stroke-width="1.5" transform="rotate(70)"/>${[['#F2545B',-14,4],['#FFCC33',-4,7],['#45B6F0',8,3],['#3FAE5A',16,8],['#FF8FA8',2,10]].map(([c,a,b])=>`<rect x="${a-3}" y="${b-2}" width="7" height="4" rx="2" fill="${c}"/>`).join('')}</g>`; break;
+   case 'cocoa': {const st=good?0.35:1; s=`<g transform="translate(${x} ${y})"><rect x="-26" y="2" width="52" height="5" rx="2" fill="#C98F5B"/><path d="M-11 -18 h22 v16 q0 6 -6 6 h-10 q-6 0 -6 -6Z" fill="#E63946"/><path d="M11 -14 q8 0 8 6 q0 6 -8 6" fill="none" stroke="#E63946" stroke-width="3"/><ellipse cx="0" cy="-18" rx="11" ry="3" fill="#7A4A2A"/><circle cx="-4" cy="-19" r="2.4" fill="#fff"/><circle cx="3" cy="-20" r="2.2" fill="#fff"/>${[-5,0,5].map((d,k)=>`<path d="M${d} -24 q-3 -5 0 -10 q3 -5 0 -10" stroke="#fff" stroke-width="2" fill="none" opacity="${st*(0.5+0.5*Math.sin(t*4+k))}" transform="translate(0 ${-((t*6+k*3)%6)})"/>`).join('')}</g>`;} break;
+   case 'diaper': s=`<g transform="translate(${x+6} ${y})"><rect x="-26" y="-4" width="52" height="10" rx="5" fill="#7FC8F8"/>`+(good?'':`<path d="M-12 -12 Q0 4 12 -12 L10 -4 Q0 8 -10 -4Z" fill="#fff" stroke="#C9C3E8" stroke-width="1.5"/>`)+`</g>`; break;
+   case 'coat': s=good?'':`<g transform="translate(${x+22} ${y-36}) rotate(${Math.sin(t*2)*5})"><path d="M-14 -2 Q-16 26 -6 28 L6 28 Q16 26 14 -2 Q7 4 0 4 Q-7 4 -14 -2Z" fill="#E63946"/></g>`; break;
+   case 'clipper': s=`<g transform="translate(${x} ${y}) scale(1.7) rotate(${good?0:Math.sin(t*5)*8})"><rect x="-10" y="-3" width="20" height="5" rx="2.5" fill="#AEB8C4"/><path d="M-10 -3 L8 -9" stroke="#7A7F8C" stroke-width="2.4" stroke-linecap="round"/></g>`+(good?`<path d="M${x-12} ${y-14} l2 -4 l2 4 l4 2 l-4 2 l-2 4 l-2 -4 l-4 -2Z" fill="#FFCC33"/>`:''); break;
+   case 'chair': s=`<g transform="translate(${x} ${y})"><rect x="-40" y="-26" width="80" height="6" rx="3" fill="#C98F5B"/><rect x="-36" y="-20" width="4" height="28" fill="#B07A4A"/><rect x="32" y="-20" width="4" height="28" fill="#B07A4A"/><circle cx="-14" cy="-31" r="5" fill="#FFCC33"/><circle cx="12" cy="-31" r="5" fill="#E9A864"/></g>`; break;
+   case 'rattle': {const rx=good?x+16:x-14, ry=good?y-24:y-6; s=`<g transform="translate(${rx} ${ry}) rotate(${Math.sin(t*12)*15})"><rect x="-1.6" y="0" width="3.2" height="14" rx="1.6" fill="#FFCC33"/><circle cx="0" cy="-4" r="7" fill="#FF8FA8"/><circle cx="-2" cy="-6" r="2" fill="#fff" opacity=".7"/></g>`;} break;
+   case 'fountain': {const on2=good; s=`<g transform="translate(${x} ${y})"><rect x="-6" y="-36" width="12" height="40" rx="3" fill="#AEB8C4"/><ellipse cx="0" cy="-38" rx="14" ry="5" fill="#C9D2DC"/><path d="M-4 -40 q-10 -16 -18 -4" stroke="#7FC8F8" stroke-width="3" fill="none" opacity="${0.6+0.4*Math.sin(t*9)}"/></g>`;} break;
+   case 'vacuum': {const vx=x+(good?0:Math.sin(t*2.4)*16); s=`<g transform="translate(${vx} ${y})"><rect x="-12" y="-6" width="24" height="12" rx="5" fill="#9B6CE0"/><circle cx="-8" cy="7" r="3" fill="#2E2A3B"/><circle cx="8" cy="7" r="3" fill="#2E2A3B"/><path d="M6 -6 L18 -46" stroke="#7A7F8C" stroke-width="3" stroke-linecap="round"/><rect x="14" y="-52" width="10" height="6" rx="2" fill="#2E2A3B"/>`+(good?'':[0,1,2].map(k=>`<path d="M-16 ${-2+k*4} h-${6+((t*30+k*5)%8)}" stroke="#7A7F8C" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>`).join(''))+`</g>`;} break;
    case 'pot': s=`<g transform="translate(${x} ${y})"><rect x="-16" y="-14" width="32" height="18" rx="4" fill="#AEB8C4"/><rect x="-20" y="-16" width="40" height="5" rx="2" fill="#7A7F8C"/><rect x="-24" y="-8" width="6" height="3" fill="#7A7F8C"/><rect x="18" y="-8" width="6" height="3" fill="#7A7F8C"/></g>`+fxSteam(x,y-20,t).replace(/<path[^>]*\/>/,''); break;
    case 'ball': s=ballProp(x,y,8,t*80); break;
    case 'potty': s=`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="14" ry="5" fill="#fff" stroke="#AEB8C4" stroke-width="2"/><path d="M-12 0 Q-10 14 0 14 Q10 14 12 0" fill="#fff" stroke="#AEB8C4" stroke-width="2"/><rect x="-10" y="-16" width="20" height="14" rx="4" fill="#FF8FA8"/></g>`+(good?fxSparkle(x,y-10,t,A[4]+0.3,30):''); break;
@@ -434,7 +449,7 @@ function propDraw(p,t,good,A,on,P){ // P: vị trí {x,y}
   }
   return s;
 }
-const PROPPOS={pot:{x:100,y:214},potty:{x:104,y:268},broccoli:{x:96,y:256},blocks:{x:100,y:266},mess:{x:100,y:266},book:{x:100,y:262},soapCookie:{x:92,y:262},cart:{x:106,y:268},flower:{x:98,y:262},shelf:{x:96,y:268},bathtub:{x:112,y:270},toothbrush:{x:96,y:258},backpack:{x:88,y:262},shoes:{x:96,y:270},pebble:{x:100,y:266},lollipop:{x:104,y:240},redcar:{x:96,y:266},crayons:{x:96,y:258},yarn:{x:100,y:266},sandcastle:{x:100,y:266},swing:{x:150,y:266},slide:{x:104,y:266},milk:{x:96,y:262},painting:{x:100,y:262},icecream:{x:96,y:262},teddy:{x:100,y:262},tablet:{x:96,y:252},ball:{x:96,y:268}};
+const PROPPOS={scissors:{x:100,y:236},pills:{x:100,y:262},cocoa:{x:98,y:236},diaper:{x:104,y:270},coat:{x:96,y:262},clipper:{x:114,y:236},chair:{x:100,y:270},rattle:{x:96,y:250},fountain:{x:98,y:268},vacuum:{x:108,y:262},pot:{x:100,y:214},potty:{x:104,y:268},broccoli:{x:96,y:256},blocks:{x:100,y:266},mess:{x:100,y:266},book:{x:100,y:262},soapCookie:{x:92,y:262},cart:{x:106,y:268},flower:{x:98,y:262},shelf:{x:96,y:268},bathtub:{x:112,y:270},toothbrush:{x:96,y:258},backpack:{x:88,y:262},shoes:{x:96,y:270},pebble:{x:100,y:266},lollipop:{x:104,y:240},redcar:{x:96,y:266},crayons:{x:96,y:258},yarn:{x:100,y:266},sandcastle:{x:100,y:266},swing:{x:150,y:266},slide:{x:104,y:266},milk:{x:96,y:262},painting:{x:100,y:262},icecream:{x:96,y:262},teddy:{x:100,y:262},tablet:{x:96,y:252},ball:{x:96,y:268}};
 function storyEpisode(cfg){
   EP.TIMING='v2'; EP.LANGV=cfg.lang;
   if(cfg.lang==='vi'){EP.BADGE_TEXT='🐥 Gà Con'; EP.OUTRO='Hẹn gặp lại bé nhé!';}
@@ -444,7 +459,7 @@ function storyEpisode(cfg){
     B=setupEpisode(LINES,{ep:cfg.cover,sub:cfg.lang==='vi'?'Hẹn gặp lại bé nhé!':'See you next time!'});
     if(cfg.lang==='vi'){EP.LANG.en.name='Gà Con';}
     const ox=cfg.other==='owl'?128:(cfg.other==='mom'||cfg.other==='momBaby'?132:124), vx=cfg.victim==='other'?ox:62;
-    EP.SHOTS=shotsAt(B,[[-1,1.3,92,236,1.38,92,236],[1,1.1,94,240,1.15,94,240],[2,1.5,vx,232,1.58,vx,230],[3,1.55,64,226,1.62,64,224],[4,1.1,94,240,1.15,94,240],[5,1.15,92,240,1.2,92,240]]);
+    EP.SHOTS=shotsAt(B,[cfg.shot0||[-1,1.3,92,236,1.38,92,236],[1,1.1,94,240,1.15,94,240],[2,1.5,vx,232,1.58,vx,230],[3,1.55,64,226,1.62,64,224],[4,1.1,94,240,1.15,94,240],[5,1.15,92,240,1.2,92,240]]);
     const A=B.at, pop=['boing','thud','crack','whoosh'];
     EP.SFX=[[0.1,'whoosh',.35],[0.3,pop[cfg.code.length%4],.35],[A[2],'ting784',.2],[A[3],'ting1568',.3],[A[4],'ting2093',.35],[A[4]+0.5,'pop',.4],[A[5],'applause',1],[A[5]+0.1,'ting2637',.3]];
     if(['kitchen','bathroom','playroom','home','night','store','car','clinic'].includes(cfg.scene))EP.SFX.push([0,'noambience',0]);
@@ -463,12 +478,16 @@ function storyEpisode(cfg){
     if(good){ce='happy'; if(on(4)&&t<A[4]+0.6)cwl=110*eOut(prog(t,A[4],A[4]+0.3));}
     if(on(5)){cj=7*Math.abs(Math.sin(t*Math.PI*1.6)); cwl=110; cwr=-110;}
     if(t>A[5]+1.6){cj=0; cwl=0; cwr=waveWR(t,A[5]+1.6);}
+    if(cfg.faces){const F=cfg.faces; if(t<A[1]-0.05&&F[0])ce=F[0]; for(let i=1;i<4;i++)if(on(i)&&F[i])ce=F[i];}
+    if(cfg.shiver&&!good&&(on(1)||on(2)))rot=Math.sin(t*40)*3;
+    if(cfg.runaway&&!good&&(on(0)||on(1)))cx=62+Math.sin(t*3)*14;
+    if(cfg.prop==='vacuum'&&!good&&(on(1)||on(2)))cx=lerp(62,50,prog(t,A[1],A[1]+0.5));
     if(cfg.prop==='carseat'){cy=220;}
     if(cfg.prop==='shelf'&&!good){cx=96; cy=174; cs=.4; rot=Math.sin(t*9)*6;}
     if(cfg.prop==='bathtub'&&good){cx=108; cy=232; cs=.4;}
     if(cfg.prop==='book'&&on(5)&&t>A[5]+1.2){ce='sleep';}
     if(cfg.prop==='soapCookie'&&!good){body=C.body;}
-    const cm=mouthFor(B,t,'chick');
+    let cm=mouthFor(B,t,'chick'); if(t<A[1]-0.05&&cfg.faces&&['shock','scared'].includes(cfg.faces[0]))cm=Math.max(cm,0.45);
     // nhân vật phụ
     let oe=vOther&&!good?'sad':'happy', of=0, oj=on(5)?7*Math.abs(Math.sin(t*Math.PI*1.6+1)):0;
     if(cfg.other==='mom'&&!good&&cfg.victim==='none')oe='open';
@@ -480,15 +499,18 @@ function storyEpisode(cfg){
     if(cfg.hideOtherUntil!=null&&!hide)ox=lerp(200,132,eOut(prog(t,A[cfg.hideOtherUntil]-0.2,A[cfg.hideOtherUntil]+0.6)));
     const oy=cfg.other==='mom'||cfg.other==='momBaby'?222:226;
     if(cfg.prop==='carseat'){w+=`<rect x="34" y="196" width="56" height="70" rx="12" fill="#3B3E66"/><rect x="40" y="186" width="44" height="22" rx="10" fill="#3B3E66"/>`;}
-    w+=storyOther(cfg.other,ox,oy,{eyes:oe,mouth:mouthFor(B,t,'other'),flap:of,jump:oj,hide},t);
+    w+=storyOther(cfg.other,ox,oy,{eyes:oe,mouth:mouthFor(B,t,'other'),flap:of,jump:oj,hide,babySad:cfg.prop==='rattle'&&!good&&t>A[1]},t);
     // đồ vật (vẽ trước Gà Con trừ khi nằm trước mặt)
     const pr=propDraw(cfg.prop,t,good,A,on,P);
-    const front=['broccoli','toothbrush','pebble','lollipop','crayons','icecream','soapCookie','stethoscope'].includes(cfg.prop);
+    const front=['scissors','pills','cocoa','clipper','rattle','broccoli','toothbrush','pebble','lollipop','crayons','icecream','soapCookie','stethoscope'].includes(cfg.prop);
     if(!front)w+=pr;
     if(cfg.prop==='phone'){w+=`<g transform="translate(${ox+16} ${oy-6}) rotate(${good?0:10})"><rect x="-4" y="-8" width="8" height="14" rx="2" fill="#2E2A3B"/></g>`;}
     w+=selChick(cx,cy,cs,{rot,sy,jump:cj,wl:cwl,wr:cwr,eyes:ce,body,mouth:cm},t);
     if(cfg.prop==='soapCookie'&&!good)w+=`<circle cx="34" cy="232" r="3" fill="#8B5A2B" opacity=".8"/><circle cx="90" cy="236" r="3.4" fill="#8B5A2B" opacity=".8"/><circle cx="40" cy="242" r="2.4" fill="#8B5A2B" opacity=".8"/>`;
     if(cfg.prop==='carseat')w+=`<path d="M48 214 L76 246 M76 214 L48 246" stroke="${good?'#2F86C2':'transparent'}" stroke-width="5" stroke-linecap="round"/>`+(good&&on(4)&&t<A[4]+1.2?`<text x="90" y="200" font-family="'Baloo 2'" font-weight="800" font-size="12" fill="#F2545B" stroke="#fff" stroke-width="3" paint-order="stroke">CLICK!</text>`:'');
+    if(cfg.prop==='coat'&&good)w+=`<g transform="translate(${cx} ${cy-cj}) scale(${cs})"><path d="M-60 6 Q-62 66 -20 70 L20 70 Q62 66 60 6 Q30 26 0 26 Q-30 26 -60 6Z" fill="#E63946"/><path d="M0 26 V70" stroke="#B02A35" stroke-width="3"/><circle cx="-8" cy="40" r="3" fill="#FFCC33"/><circle cx="-8" cy="56" r="3" fill="#FFCC33"/><path d="M-44 -40 Q-2 -96 44 -40 Z" fill="#45B6F0"/><circle cx="0" cy="-74" r="10" fill="#fff"/><rect x="-48" y="-46" width="96" height="12" rx="6" fill="#fff"/></g>`;
+    if(cfg.prop==='diaper'&&good)w+=`<g transform="translate(${cx} ${cy-cj}) scale(${cs})"><path d="M-40 40 Q0 78 40 40 L36 62 Q0 82 -36 62Z" fill="#fff" stroke="#C9C3E8" stroke-width="3"/><circle cx="0" cy="58" r="5" fill="#7FC8F8"/></g>`;
+    if(cfg.prop==='vacuum'&&!good&&(on(1)||on(2)))w+=`<g transform="translate(${cx} ${cy})">${[0,1].map(k=>`<path d="M${-30+60*k} -6 q${k?8:-8} 6 0 14" stroke="#7A7F8C" stroke-width="2.4" fill="none" opacity=".7"/>`).join('')}</g>`;
     if(front)w+=pr;
     // hiệu ứng theo câu
     if(on(2)){ if(vChick)w+=fxTears(cx,cy-12,t); if(vOther&&cfg.other!=='kitty')w+=fxTears(ox,oy+(cfg.other==='frog'?24:6),t); }
@@ -498,7 +520,7 @@ function storyEpisode(cfg){
     if(t>A[5])w+=fxHearts(96,212,t,A[5]);
     if(['meadow','playground','roadside','daycare'].includes(cfg.scene))w+=wind(t);
     let s=`<g transform="${cam(t)}">${w}</g>`;
-    s+=bigWord(cfg.cover,t,0.12,A[1]-0.1,118,'#F2545B',36);
+    s+=bigWord(cfg.cover,t,cfg.faces?-0.4:0.12,A[1]-0.1,118,'#F2545B',36); // tập có faces: chữ hiện sẵn ở giây 0 (khung ảnh bìa)
     s+=bigWord(cfg.ruleWord||'',t,A[4]+0.2,A[5]-0.1,118,'#3FAE5A',30);
     if(cfg.scene==='night'&&!good)s+=`<rect width="180" height="320" fill="#141A33" opacity=".18"/>`;
     return s+confetti(t,A[5],3);
