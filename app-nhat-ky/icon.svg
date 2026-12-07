@@ -1,34 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f1f7ee"/>
-      <stop offset="1" stop-color="#d3e5cc"/>
+      <stop offset="0" stop-color="#f3f8f0"/>
+      <stop offset="1" stop-color="#d6e8cf"/>
     </linearGradient>
-    <linearGradient id="pot" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#e3a98c"/>
-      <stop offset="1" stop-color="#cf8d6f"/>
+    <linearGradient id="l1" x1="1" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#4f9a45"/>
+      <stop offset="1" stop-color="#9fd67a"/>
     </linearGradient>
-    <linearGradient id="lf" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#4f7d5a"/>
-      <stop offset="1" stop-color="#86b585"/>
+    <linearGradient id="l2" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#3f8a3c"/>
+      <stop offset="1" stop-color="#8ccd6a"/>
     </linearGradient>
-    <linearGradient id="lf2" x1="1" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="#5a8a63"/>
-      <stop offset="1" stop-color="#a3c99a"/>
+    <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b98a68"/>
+      <stop offset="1" stop-color="#8f6447"/>
     </linearGradient>
   </defs>
   <rect width="1024" height="1024" fill="url(#bg)"/>
-  <ellipse cx="512" cy="842" rx="230" ry="26" fill="#9fbf96" opacity=".35"/>
   <!-- thân -->
-  <path d="M512 640 C510 540 506 450 512 330" stroke="#4f7d5a" stroke-width="16" fill="none" stroke-linecap="round"/>
-  <!-- lá -->
-  <path d="M512 330 C470 250 480 175 540 130 C585 200 570 275 512 330Z" fill="url(#lf)"/>
-  <path d="M510 470 C430 470 345 430 310 345 C405 330 480 380 510 470Z" fill="url(#lf2)"/>
-  <path d="M514 420 C590 420 670 380 705 300 C610 285 540 335 514 420Z" fill="url(#lf)"/>
-  <path d="M510 570 C445 585 380 565 345 510 C420 485 480 515 510 570Z" fill="url(#lf)" opacity=".9"/>
-  <path d="M514 545 C575 560 640 540 672 490 C600 465 542 495 514 545Z" fill="url(#lf2)" opacity=".9"/>
-  <!-- chậu -->
-  <rect x="352" y="610" width="320" height="58" rx="22" fill="#d99b7c"/>
-  <path d="M376 668 H648 L620 840 Q616 860 596 860 H428 Q408 860 404 840 Z" fill="url(#pot)"/>
-  <rect x="352" y="610" width="320" height="18" rx="9" fill="#fff" opacity=".25"/>
+  <path d="M512 760 C512 660 506 560 520 470" stroke="#4c8f45" stroke-width="34" fill="none" stroke-linecap="round"/>
+  <!-- lá trái -->
+  <path d="M514 500 C470 380 360 300 205 310 C215 455 330 540 514 500Z" fill="url(#l1)"/>
+  <path d="M500 492 C430 430 345 380 255 350" stroke="#3f8a3c" stroke-opacity=".35" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <!-- lá phải -->
+  <path d="M522 470 C560 330 680 235 840 240 C835 410 705 500 522 470Z" fill="url(#l2)"/>
+  <path d="M536 460 C610 390 700 330 790 290" stroke="#2f7a32" stroke-opacity=".35" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <!-- đất -->
+  <path d="M300 800 C330 730 420 700 512 700 C604 700 694 730 724 800 Z" fill="url(#soil)"/>
+  <ellipse cx="512" cy="802" rx="236" ry="22" fill="#8f6447" opacity=".35"/>
 </svg>
