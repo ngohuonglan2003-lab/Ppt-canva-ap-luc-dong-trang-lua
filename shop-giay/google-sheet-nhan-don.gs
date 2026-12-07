@@ -174,20 +174,45 @@ function trangCamOn_(p) {
 }
 
 /* ---------------- Khách tra cứu mã vận đơn bằng SĐT ---------------- */
+/* Trạng thái hiện cho khách (gọn, dễ hiểu):
+ *  - Chưa có mã vận đơn: "Chờ shop xác nhận" / "Shop đang chuẩn bị hàng"
+ *  - Có mã, GHTK chưa lấy hàng: < 1 ngày → "Đã tạo đơn", từ 1 ngày → "Đang vận chuyển" (ẩn "delay lấy hàng")
+ *  - Đã lấy hàng / đang luân chuyển → "Đang vận chuyển"
+ *  - Đến kho giao, đang giao, delay giao, không giao được, đã giao, trả hàng, huỷ → hiện đúng nội dung GHTK */
+function trangThaiKhach_(raw, ngayTao) {
+  var t = String(raw || '').trim(), n = t.toLowerCase();
+  var ngay = ngayTao ? (Date.now() - ngayTao.getTime()) / 864e5 : 0;
+  if (/hủy|huỷ/.test(n)) return 'Đơn đã huỷ';
+  if (/trả hàng|hoàn hàng/.test(n)) return t;
+  if (/đã giao|đối soát/.test(n)) return 'Đã giao hàng';
+  if (/giao hàng|đang giao|delay giao|không giao|chuẩn bị giao|đến kho|kho giao|bưu cục giao/.test(n)) return t;
+  if (/đã lấy|nhập kho|vận chuyển|luân chuyển|xuất kho/.test(n)) return 'Đang vận chuyển';
+  return ngay >= 1 ? 'Đang vận chuyển' : 'Đã tạo đơn';
+}
+function ngayTaoVanDon_(heThong, thoiGian) {
+  var m = String(heThong || '').match(/Tạo vận đơn lúc (\d{1,2}):(\d{2}) (\d{1,2})\/(\d{1,2})/);
+  if (m) { var y = new Date().getFullYear(), d = new Date(y, +m[4] - 1, +m[3], +m[1], +m[2]); if (d > new Date()) d.setFullYear(y - 1); return d; }
+  return thoiGian instanceof Date ? thoiGian : null;
+}
 function doGet(e) {
   var ph = String((e.parameter || {}).phone || '').replace(/\D/g, '').slice(-9);
   var out = { orders: [] };
   if (ph.length === 9) {
     layout_();
-    var v = sheet_().getDataRange().getValues();
+    var v = sheet_().getDataRange().getValues(), coToken = !!token_();
     for (var i = 1; i < v.length; i++) {
       var r = v[i];
       if (String(r[COT.sdt - 1]).replace(/\D/g, '').slice(-9) !== ph) continue;
-      var label = String(r[COT.maVanDon - 1] || '');
+      var label = String(r[COT.maVanDon - 1] || ''), raw = String(r[COT.trangThai - 1] || '');
+      // Lấy trạng thái mới nhất từ GHTK (nếu lỗi thì dùng trạng thái đã lưu trong Sheet)
+      if (label && coToken && !/đã giao|đối soát|hủy|huỷ/i.test(raw)) {
+        try { var d = goiGhtk_('get', '/services/shipment/v2/' + encodeURIComponent(label)); if (d.success && d.order) raw = d.order.status_text || raw; } catch (err) {}
+      }
       out.orders.push({
-        time: r[COT.thoiGian - 1], items: String(r[COT.sanPham - 1] || ''), total: r[COT.tong - 1],
+        time: r[COT.thoiGian - 1], items: String(r[COT.sanPham - 1] || ''), total: r[COT.tong - 1], cod: COT.thuCod ? r[COT.thuCod - 1] : '',
         label: label, ma: COT.maNoiBo ? String(r[COT.maNoiBo - 1]) : '',
-        status: label ? String(r[COT.trangThai - 1] || 'Đã gửi GHTK') : (r[COT.duyet - 1] === true ? 'Shop đang tạo vận đơn' : 'Chờ shop kiểm tra cọc')
+        status: label ? trangThaiKhach_(raw, ngayTaoVanDon_(r[COT.heThong - 1], r[COT.thoiGian - 1]))
+                      : (r[COT.duyet - 1] === true ? 'Shop đang chuẩn bị hàng' : 'Chờ shop xác nhận')
       });
     }
     out.orders.reverse();

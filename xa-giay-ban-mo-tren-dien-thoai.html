@@ -223,6 +223,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .done pre{text-align:left;white-space:pre-wrap;background:var(--bg);border-radius:18px;padding:14px;font-size:14px;font-family:var(--body);max-height:240px;overflow:auto}
 .ordcard{background:#fff;border-radius:20px;padding:14px 16px;margin-bottom:10px;border:1.5px solid var(--line)}
 .ordcard .h{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ordcard .st.go{background:#dbeafe;color:#1d4ed8}.ordcard .st.ok{background:var(--mint);color:#15803d}.ordcard .st.bad{background:#fee2e2;color:#b91c1c}
 .ordcard .st{background:var(--pink-soft);color:var(--pink);border-radius:999px;padding:1px 10px;font-size:13px}
 .ordcard p{margin:6px 0 0;color:var(--ink2);font-size:14px;white-space:pre-line}
 .lookup{display:flex;gap:8px;margin:10px 0 16px}
@@ -934,7 +935,8 @@ function submit(f, t){
   err.textContent = '';
   store.set('cust_v1', {name, phone, province, ward, district, street, note});
   const pay = f.pay.value, deposit = pay === 'coc' ? t.dep : pay === 'full' ? t.total : 0;
-  const ma = 'XG' + Date.now().toString(36).toUpperCase();
+  const nw = new Date(), z = n => String(n).padStart(2, '0');
+  const ma = 'XG' + String(nw.getFullYear()).slice(2) + z(nw.getMonth()+1) + z(nw.getDate()) + z(nw.getHours()) + z(nw.getMinutes()) + z(nw.getSeconds()) + (Math.floor(Math.random()*90) + 10);
   const lines = cart.map(i => { const p = byId(i.id); return `- ${p.name} | size ${i.size} | SL ${i.qty}`; });
   const orders = store.get('orders_v1', []);
   orders.unshift({ time: new Date().toISOString(), phone, items: lines.join('\n'), total: t.total, status: PAY[pay].label === 'Tư vấn' ? 'Chờ shop tư vấn' : 'Chờ shop kiểm tra tiền' });
@@ -993,7 +995,7 @@ function showDone(o, status){
       </div>`}
       <button class="btn soft" id="doneBack" hidden data-close>Xong · Quay lại cửa hàng</button>
     </div>
-    <p style="color:var(--ink2);font-size:13px;margin-top:12px">Có mã vận đơn, bạn tra cứu trên web bằng số điện thoại hoặc trong app GHTK.</p>
+    <p style="color:var(--ink2);font-size:13px;margin-top:12px">Theo dõi đơn: bấm <b>Tra cứu đơn</b> ở cuối trang, nhập số điện thoại để xem mã vận đơn và trạng thái giao hàng.</p>
   </div>`, 'done');
   if (status && status !== 'none') setStatus(status);
   const g = $('#goZalo'); if (g) g.addEventListener('click', () => { const bk = $('#doneBack'); if (bk) bk.hidden = false; });
@@ -1002,22 +1004,27 @@ function showDone(o, status){
 /* ---------- orders ---------- */
 const trackUrl = l => 'https://i.ghtk.vn/' + encodeURIComponent(l);
 function ordersHtml(arr){
-  return arr.length ? arr.map(o => `<div class="ordcard"><div class="h"><span>Đặt ${esc(new Date(o.time).toLocaleDateString('vi-VN'))}</span><span class="st">${esc(o.status||'Chờ shop kiểm tra')}</span></div>
-    <p>${o.total ? vnd(o.total) + '\n' : ''}${esc(o.items||'')}</p>
-    ${o.label ? `<div class="label"><span>Mã vận đơn GHTK</span><b>${esc(o.label)}</b><button type="button" class="cp" data-copy="${esc(o.label)}">Copy</button><a href="${esc(trackUrl(o.label))}" target="_blank" rel="noopener">Xem hành trình →</a></div>` : ''}
-  </div>`).join('') : `<p style="color:var(--ink2)">Chưa tìm thấy đơn nào với số này.</p>`;
+  return arr.length ? arr.map(o => {
+    const st = o.status || 'Chờ shop xác nhận';
+    const cls = /giao hàng$|Đã giao/.test(st) ? 'ok' : /huỷ|trả/i.test(st) ? 'bad' : /vận chuyển|giao|kho/i.test(st) ? 'go' : '';
+    return `<div class="ordcard"><div class="h"><span>Đặt ${esc(new Date(o.time).toLocaleDateString('vi-VN'))}</span><span class="st ${cls}">${esc(st)}</span></div>
+    ${o.label ? `<div class="label"><span>Mã vận đơn</span><b>${esc(o.label)}</b><button type="button" class="cp" data-copy="${esc(o.label)}">Copy</button>
+      <small style="flex-basis:100%;color:var(--ink2)">Dán mã này vào ô tra cứu của app/web Giao Hàng Tiết Kiệm để xem chi tiết hành trình.</small></div>`
+      : `<div class="label" style="background:var(--bg)"><span>Mã đơn shop</span><b>${esc(o.ma || '—')}</b><small style="flex-basis:100%;color:var(--ink2)">Có mã vận đơn khi shop gửi hàng (thường trong ngày).</small></div>`}
+    <p>${esc(o.items||'')}${o.cod !== '' && o.cod != null ? '\nTrả shipper khi nhận: ' + vnd(o.cod) : ''}</p>
+  </div>`; }).join('') : `<p style="color:var(--ink2)">Chưa tìm thấy đơn nào với số này. Kiểm tra lại số điện thoại lúc đặt hàng, hoặc nhắn Zalo shop.</p>`;
 }
 function openOrders(mode){
   const mine = store.get('orders_v1', []);
   openSheet(head(mode==='lookup' ? 'Tra cứu mã vận đơn' : 'Đơn của tôi') +
-    `<p style="color:var(--ink2);margin:0">Nhập số điện thoại đặt hàng để lấy mã vận đơn Giao Hàng Tiết Kiệm. Bạn cũng có thể tải app GHTK và tra theo số điện thoại.</p>
+    `<p style="color:var(--ink2);margin:0">Nhập số điện thoại lúc đặt hàng để xem mã vận đơn và tình trạng giao hàng.</p>
      <form class="lookup" id="lk"><input id="lkp" type="tel" inputmode="tel" placeholder="Số điện thoại đặt hàng" aria-label="Số điện thoại" value="${esc(store.get('cust_v1',{}).phone||'')}"><button>Tra cứu</button></form>
      <div id="lkr">${mode==='lookup' ? '' : ordersHtml(mine)}</div>`, 'orders');
   $('#lk').onsubmit = async e => {
     e.preventDefault();
     const ph = $('#lkp').value.replace(/\D/g,''); if (ph.length < 9){ $('#lkr').innerHTML = `<p class="err">Nhập đủ số điện thoại nhé</p>`; return; }
     const local = mine.filter(o => (o.phone||'').replace(/\D/g,'').endsWith(ph.slice(-9)));
-    if (!S.orderEndpoint){ $('#lkr').innerHTML = ordersHtml(local) + `<p class="note">Đây là các đơn đặt trên máy này. Shop chưa bật tra cứu mã vận đơn, bạn nhắn shop hoặc tra trên app GHTK bằng số điện thoại nhé.</p>`; return; }
+    if (!S.orderEndpoint){ $('#lkr').innerHTML = ordersHtml(local) + `<p class="note">Đây là các đơn đặt trên máy này. Bạn nhắn Zalo shop để hỏi tình trạng đơn nhé.</p>`; return; }
     $('#lkr').innerHTML = `<p style="color:var(--ink2)">Đang tra cứu…</p>`;
     try{
       const r = await fetch(S.orderEndpoint + '?phone=' + encodeURIComponent(ph)); const data = await r.json();
