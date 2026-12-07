@@ -75,14 +75,14 @@ ul.list li.done span.t{color:var(--mute);text-decoration:line-through}
 .cal button.sel .n{color:#fff}
 .streak{padding:14px 0;border-bottom:1px solid var(--line)}
 .streak:last-child{border-bottom:0}
-.streak .cnt{font-family:"Cormorant Garamond",serif;font-size:30px;color:var(--main);line-height:1}
+.streak .cnt{font-weight:600;font-size:28px;font-variant-numeric:tabular-nums;color:var(--main);line-height:1}
 .dots{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin-top:10px}
 .dots i{aspect-ratio:1;border-radius:50%;background:var(--soft)}
 .dots i.on{background:var(--sage)}
 .dots i.td{outline:1.5px solid var(--main)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
 .stat{background:var(--soft);border-radius:16px;padding:14px}
-.stat b{display:block;font-family:"Cormorant Garamond",serif;font-size:clamp(26px,6vw,34px);line-height:1;color:var(--main)}
+.stat b{display:block;font-weight:600;font-size:clamp(22px,5vw,28px);font-variant-numeric:tabular-nums;line-height:1;color:var(--main)}
 .stat span{font-size:13px;color:var(--mute)}
 .bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
 .bar .tr{height:10px;border-radius:9px;background:var(--soft);overflow:hidden}
@@ -95,6 +95,16 @@ ul.list li.done span.t{color:var(--mute);text-decoration:line-through}
 @media(prefers-reduced-motion:reduce){.view.on{animation:none}}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
 .toast.show{opacity:1}
+select{font:15px "Be Vietnam Pro";color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:14px;padding:0 12px;min-height:44px}
+.mx{padding:14px 0;border-bottom:1px dashed var(--line)}.mx:last-child{border-bottom:0}
+.mx .tot{font-weight:600;font-size:24px;color:var(--main);font-variant-numeric:tabular-nums;white-space:nowrap}
+.step{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer;flex:none}
+.step.plus{background:var(--main);border-color:var(--main);color:#fff}
+.log{font-size:13px;color:var(--mute);margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+.log span{background:var(--soft);border-radius:999px;padding:4px 6px 4px 10px;display:inline-flex;align-items:center;gap:2px}
+.log button{border:0;background:none;color:var(--mute);cursor:pointer;width:24px;height:24px}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute);margin-left:6px;white-space:nowrap}
+.tag.due{background:var(--peach);color:#fff}
 .empty{color:var(--mute);font-size:14px;font-style:italic;padding:6px 0}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px}.cal{gap:4px}.cal button{border-radius:10px}}
 </style>
@@ -124,8 +134,18 @@ ul.list li.done span.t{color:var(--mute);text-decoration:line-through}
     </div>
 
     <div class="card">
+      <div class="row sp"><h3>Kết quả hôm nay</h3><span class="mute">Ghi ngay khi có, tối khỏi phải đếm lại</span></div>
+      <div id="mxList"></div>
+      <details style="margin-top:10px"><summary class="mute" style="cursor:pointer;min-height:32px">+ Thêm chỉ số theo dõi</summary>
+        <div class="row" id="mxPresets" style="margin:10px 0"></div>
+        <form class="row" id="mxForm"><input type="text" id="mxName" placeholder="Tên, ví dụ: Giày bán được" style="flex:2 1 160px"><input type="text" id="mxUnit" placeholder="Đơn vị: đôi" style="flex:1 1 90px"><select id="mxKind"><option value="count">Đếm (+1)</option><option value="money">Tiền (nhập số)</option></select><button class="btn">Thêm</button></form>
+      </details>
+    </div>
+
+    <div class="card">
       <div class="row sp"><h3>Việc cần làm buổi chiều</h3><span class="mute" id="pmCount"></span></div>
-      <form class="row" id="pmForm" style="margin-top:10px"><input type="text" id="pmIn" placeholder="Thêm một việc…" style="flex:1"><button class="btn">Thêm</button></form>
+      <textarea id="pmIn" placeholder="Viết hết ra, ví dụ: tập gym, đăng bài fb, lên lịch video youtube…" style="margin-top:10px;min-height:72px"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn" id="pmAdd">Tạo danh sách</button><span class="mute" id="pmNote"></span></div>
       <ul class="list" id="pmList"></ul>
     </div>
 
@@ -174,7 +194,7 @@ ul.list li.done span.t{color:var(--mute);text-decoration:line-through}
     <div class="card">
       <h2>Chuỗi thói quen</h2>
       <p class="mute">Đánh dấu mỗi ngày để giữ chuỗi. 14 chấm là 14 ngày gần nhất.</p>
-      <form class="row" id="stForm" style="margin:12px 0"><input type="text" id="stIn" placeholder="Ví dụ: dậy sớm, tập gym, làm video…" style="flex:1"><button class="btn">Tạo chuỗi</button></form>
+      <form class="row" id="stForm" style="margin:12px 0"><input type="text" id="stIn" placeholder="Ví dụ: dậy sớm, tập gym, làm video…" style="flex:2 1 180px"><select id="stEvery" aria-label="Tần suất"><option value="1">Mỗi ngày</option><option value="2">2 ngày 1 lần</option><option value="3">3 ngày 1 lần</option><option value="4">4 ngày 1 lần</option><option value="5">5 ngày 1 lần</option><option value="7">7 ngày 1 lần</option></select><button class="btn">Tạo chuỗi</button></form>
       <div class="row" id="stPresets"></div>
       <div id="stList" style="margin-top:8px"></div>
     </div>
@@ -186,6 +206,7 @@ ul.list li.done span.t{color:var(--mute);text-decoration:line-through}
       <div class="row sp"><h2>Tổng quan</h2><div class="row" id="rangeSel"><button class="chip" data-r="3">3 ngày</button><button class="chip" data-r="5">5 ngày</button><button class="chip on" data-r="7">7 ngày</button></div></div>
       <div class="stats" id="stats"></div>
       <div class="sec"><h3>Tâm trạng</h3><div id="moodBars"></div></div>
+      <div class="sec"><h3>Kết quả</h3><div id="mxBars"></div></div>
       <div class="sec"><h3>Chuỗi</h3><div id="stBars"></div></div>
       <div class="sec"><h3>Nhận xét</h3><p id="review" style="margin:6px 0"></p>
         <button class="btn" id="aiBtn" hidden>Nhờ Claude nhận xét kỹ hơn</button><div class="ai" id="aiOut"></div></div>
@@ -218,10 +239,12 @@ const MOODS=[
  {id:'stressed',n:'Căng thẳng',c:'#d99a8e',qs:['Điều gì đang tạo áp lực cho bạn?','Việc nào có thể bỏ bớt hoặc nhờ người khác?']}];
 const MOOD_SCORE={happy:5,excited:5,grateful:5,calm:4,thinking:3,tired:2,anxious:2,stressed:2,sad:1};
 const PRESETS=['Kiếm tiền','Đăng bài','Dậy sớm','Tập gym','Làm video','Đọc sách','Uống đủ nước'];
+const MX_PRESETS=[{n:'Tiền kiếm được',u:'đ',k:'money'},{n:'Giày bán được',u:'đôi',k:'count'},{n:'Bài đăng',u:'bài',k:'count'},{n:'Video hoàn thành',u:'video',k:'count'}];
+const LINKS=[['tiền','tiền'],['bán','tiền'],['bài','bài'],['video','video'],['gym','gym']];
 
 /* ---------- Lưu trữ: db của Claude nếu có, localStorage dự phòng ---------- */
-const S={days:{},meta:{streaks:[]},col:null};
-try{const l=JSON.parse(localStorage.getItem('nk-cache')||'null');if(l){S.days=l.days||{};S.meta=l.meta||S.meta}}catch(e){}
+const S={days:{},meta:{streaks:[],metrics:[]},col:null};
+try{const l=JSON.parse(localStorage.getItem('nk-cache')||'null');if(l){S.days=l.days||{};S.meta={...S.meta,...(l.meta||{})}}}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem('nk-cache',JSON.stringify({days:S.days,meta:S.meta}))}catch(e){}};
 const timers={},busy={},again={};
 function persist(id){saveLocal();if(!S.col)return;clearTimeout(timers[id]);timers[id]=setTimeout(()=>flush(id),600)}
@@ -229,7 +252,9 @@ async function flush(id){if(busy[id]){again[id]=1;return}busy[id]=1;
   const body=id==='meta'?S.meta:S.days[id.slice(2)];
   try{await S.col.doc(id).set(JSON.parse(JSON.stringify(body||{})))}catch(e){if(e&&e.code==='quota_exceeded')toast('Bộ nhớ đã đầy');}
   busy[id]=0;if(again[id]){again[id]=0;flush(id)}}
-const day=k=>S.days[k]||(S.days[k]={noon:{text:'',items:[]},eve:{text:'',items:[]},pm:[],plan:[],mood:'',ans:{},perf:0,journal:'',memo:'',st:{}});
+const day=k=>S.days[k]||(S.days[k]={noon:{text:'',items:[]},eve:{text:'',items:[]},pm:[],plan:[],mood:'',ans:{},perf:0,journal:'',memo:'',st:{},mx:{}});
+const mxOf=d=>d.mx||(d.mx={});
+const dDiff=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
 const touch=k=>persist('d-'+k);
 
 /* ---------- Trạng thái giao diện ---------- */
@@ -245,13 +270,16 @@ function renderCheckin(){const d=day(today),b=d[ci];
   if(document.activeElement!==$('#ciText'))$('#ciText').value=b.text;
   $('#ciList').innerHTML=b.items.length?b.items.map((t,i)=>`<li><span class="dot"></span><span class="t">${esc(t)}</span><button class="ic" data-rm-ci="${i}" aria-label="Xoá">×</button></li>`).join(''):'<li class="empty">Danh sách tổng hợp sẽ hiện ở đây.</li>'}
 function localSplit(t){return t.split(/\n|[,;•]|\s-\s|\.\s+|\bvà\b/i).map(s=>s.replace(/^[\s\-*+\d.)]+/,'').trim()).filter(s=>s.length>1).map(s=>s[0].toUpperCase()+s.slice(1))}
+async function toList(t,what){const sample=await useCap('sample');let items=null;
+  if(sample){try{const r=await sample.json(`Người dùng viết bằng tiếng Việt ${what}. Hãy tách và viết gọn thành danh sách, mỗi mục ngắn (dưới 12 từ), bắt đầu bằng động từ, giữ nguyên ý và các chữ như "có thể", không bịa thêm. Trả về JSON dạng {"items":["..."]}.\n\nNội dung:\n"""${t}"""`,{modelTier:'quick'});
+    if(r&&Array.isArray(r.items))items=r.items.map(String).filter(Boolean).slice(0,30)}catch(e){}}
+  return items&&items.length?items:localSplit(t)}
+async function addPM(){const t=$('#pmIn').value.trim();if(!t)return toast('Hãy viết các việc định làm');$('#pmAdd').disabled=true;$('#pmNote').textContent='Đang tạo danh sách…';
+  const items=await toList(t,'về những việc họ định làm buổi chiều');const d=day(today);items.forEach(x=>d.pm.push({t:x,done:false}));
+  $('#pmIn').value='';$('#pmAdd').disabled=false;$('#pmNote').textContent='';touch(today);renderPM();toast('Đã thêm '+items.length+' việc')}
 async function summarize(){const t=$('#ciText').value.trim(),d=day(today);if(!t)return toast('Hãy viết vài dòng trước nhé');
-  d[ci].text=t;let items=null;const sample=await useCap('sample');
-  if(sample){$('#ciNote').textContent='Claude đang tổng hợp…';$('#ciSave').disabled=true;
-    try{const r=await sample.json(`Người dùng viết bằng tiếng Việt về những việc họ đã làm trong ngày. Hãy tách và viết gọn thành danh sách các việc đã làm, mỗi mục ngắn (dưới 12 từ), bắt đầu bằng động từ, giữ nguyên ý, không bịa thêm. Trả về JSON dạng {"items":["..."]}.\n\nNội dung:\n"""${t}"""`,{modelTier:'quick'});
-      if(r&&Array.isArray(r.items))items=r.items.map(String).filter(Boolean).slice(0,30)}catch(e){}
-    $('#ciNote').textContent='';$('#ciSave').disabled=false}
-  d[ci].items=items||localSplit(t);touch(today);renderCheckin();renderBanner();toast('Đã tổng hợp '+d[ci].items.length+' việc')}
+  d[ci].text=t;$('#ciNote').textContent='Đang tổng hợp…';$('#ciSave').disabled=true;
+  d[ci].items=await toList(t,'về những việc họ đã làm được trong ngày');$('#ciNote').textContent='';$('#ciSave').disabled=false;touch(today);renderCheckin();renderBanner();toast('Đã tổng hợp '+d[ci].items.length+' việc')}
 
 function renderPM(){const d=day(today),done=d.pm.filter(x=>x.done).length;
   $('#pmCount').textContent=d.pm.length?done+'/'+d.pm.length+' xong':'';
@@ -266,13 +294,32 @@ function renderMood(){const d=day(today);
   $('#moodQs').innerHTML=m?m.qs.map((q,i)=>`<p class="q">${esc(q)}</p><textarea data-ans="${m.id}-${i}" placeholder="Viết ra đây…">${esc(d.ans[m.id+'-'+i]||'')}</textarea>`).join(''):'';
   $('#perf').innerHTML=[1,2,3,4,5].map(n=>`<button class="${d.perf===n?'on':''}" data-perf="${n}" aria-label="Hiệu suất ${n}">${n}</button>`).join('')}
 
+const money=v=>Math.round(v).toLocaleString('vi-VN')+'đ';
+const fmtMx=(m,v)=>m.k==='money'?money(v):v.toLocaleString('vi-VN',{maximumFractionDigits:1})+' '+m.u;
+const mxTot=(d,id)=>d&&d.mx&&d.mx[id]?d.mx[id].reduce((a,e)=>a+e.v,0):0;
+function parseMoney(x){x=String(x).toLowerCase().replace(/\s/g,'');const m=x.match(/^([\d.,]+)(k|nghìn|ngàn|tr|triệu|m)?$/);if(!m)return NaN;
+  let n=m[2]?parseFloat(m[1].replace(',','.')):parseFloat(m[1].replace(/[.,]/g,''));return m[2]?n*(/^(k|ng)/.test(m[2])?1e3:1e6):n}
+const linkOf=m=>{const n=m.n.toLowerCase();for(const[a,b]of LINKS)if(n.includes(a)){const s=S.meta.streaks.find(x=>x.n.toLowerCase().includes(b));if(s)return s}return null};
+function renderMx(){const d=day(today),M=S.meta.metrics;
+  $('#mxPresets').innerHTML=MX_PRESETS.filter(p=>!M.some(m=>m.n===p.n)).map(p=>`<button class="chip" data-mxp="${esc(p.n)}">+ ${esc(p.n)}</button>`).join('');
+  $('#mxList').innerHTML=M.length?M.map(m=>{const e=mxOf(d)[m.id]||[],tot=mxTot(d,m.id),l=linkOf(m);
+    const ctl=m.k==='money'?`<form class="row" data-mxf="${m.id}" style="margin-top:8px"><input type="text" inputmode="decimal" placeholder="Ví dụ: 350k, 1.2tr, 250000" style="flex:1"><button class="btn">Cộng</button></form>
+      ${e.length?`<div class="log">${e.map((x,i)=>`<span>+${money(x.v)} · ${esc(x.at)}<button data-mxdel="${m.id}|${i}" aria-label="Xoá">×</button></span>`).join('')}</div>`:''}`
+      :'';
+    return `<div class="mx"><div class="row sp"><div><b style="font-weight:500">${esc(m.n)}</b>${l?`<span class="tag">tự tích chuỗi ${esc(l.n)}</span>`:''}</div>
+      <div class="row"><span class="tot">${esc(fmtMx(m,tot))}</span>${m.k==='count'?`<button class="step" data-mxdec="${m.id}" aria-label="Bớt 1">−</button><button class="step plus" data-mxinc="${m.id}" aria-label="Thêm 1">+</button>`:''}<button class="ic" data-rm-mx="${m.id}" aria-label="Xoá chỉ số">×</button></div></div>${ctl}</div>`}).join('')
+    :'<p class="empty">Chọn chỉ số muốn theo dõi bên dưới, ví dụ tiền kiếm được, giày bán được, số bài đăng.</p>'}
+function addEntry(id,v){const d=day(today),m=S.meta.metrics.find(x=>x.id===id);(mxOf(d)[id]=mxOf(d)[id]||[]).push({v,at:pad(now().getHours())+':'+pad(now().getMinutes())});
+  const l=linkOf(m);if(l&&mxTot(d,id)>0)d.st[l.id]=true;touch(today);renderMx();renderTodayStreaks()}
+function addMetric(n,u,k){if(!n)return;if(S.meta.metrics.some(m=>m.n.toLowerCase()===n.toLowerCase()))return toast('Chỉ số này đã có');
+  S.meta.metrics.push({id:'m'+Date.now().toString(36),n,u:u||(k==='money'?'đ':'lần'),k});persist('meta');renderMx()}
 function renderJournal(){const d=day(today);if(document.activeElement!==$('#journal'))$('#journal').value=d.journal;if(document.activeElement!==$('#memo'))$('#memo').value=d.memo}
 function renderTodayStreaks(){const d=day(today);const st=S.meta.streaks;
-  $('#todayStreaks').innerHTML=st.length?st.map(s=>`<button class="chip ${d.st[s.id]?'on':''}" data-st="${s.id}">${d.st[s.id]?'✓ ':''}${esc(s.n)}</button>`).join(''):'<span class="empty">Chưa có chuỗi nào. Tạo ở tab Chuỗi.</span>'}
+  $('#todayStreaks').innerHTML=st.length?st.map(s=>{const i=stInfo(s);return `<button class="chip ${d.st[s.id]?'on':''}" data-st="${s.id}">${d.st[s.id]?'✓ ':''}${esc(s.n)}${!i.dt?`<span class="tag ${i.due?'due':''}">${i.due?'đến lịch':'nghỉ'}</span>`:''}</button>`}).join(''):'<span class="empty">Chưa có chuỗi nào. Tạo ở tab Chuỗi.</span>'}
 
 function renderToday(){$('#dateLbl').textContent=fmtLong(now());const h=now().getHours();
   $('#hello').textContent=h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối';
-  renderCheckin();renderPM();$('#todayPlan').innerHTML=planHTML(today);renderMood();renderJournal();renderTodayStreaks()}
+  renderCheckin();renderMx();renderPM();$('#todayPlan').innerHTML=planHTML(today);renderMood();renderJournal();renderTodayStreaks()}
 
 /* ---------- Lịch ---------- */
 function renderCal(){const y=viewM.getFullYear(),m=viewM.getMonth();$('#mLbl').textContent='Tháng '+(m+1)+', '+y;
@@ -281,7 +328,9 @@ function renderCal(){const y=viewM.getFullYear(),m=viewM.getMonth();$('#mLbl').t
   for(let i=1;i<=n;i++){const k=key(new Date(y,m,i)),d=S.days[k],mo=d&&MOODS.find(x=>x.id===d.mood),c=d?d.plan.length:0;
     h+=`<button data-day="${k}" class="${k===today?'today':''} ${k===selDay?'sel':''}" aria-label="Ngày ${i}">${i}<span class="m" style="background:${mo?mo.c:'transparent'}"></span>${c?`<span class="n">${c} việc</span>`:''}</button>`}
   $('#cal').innerHTML=h;const sd=parse(selDay);$('#selLbl').textContent=fmtLong(sd);$('#planList').innerHTML=planHTML(selDay);
-  const d=S.days[selDay];let r='';
+  const d=S.days[selDay];let r='';const off=dDiff(selDay,today);
+  if(off>=0){const due=S.meta.streaks.filter(s=>{const i=stInfo(s);if(off===0)return i.due||i.dt;const x=off-i.next;return x>=0&&x%i.ev===0});
+    if(due.length)r+=`<p class="mute" style="margin-top:12px">Chuỗi theo lịch: ${due.map(s=>esc(s.n)).join(', ')}</p>`}
   if(d){const mo=MOODS.find(x=>x.id===d.mood),all=[...d.noon.items,...d.eve.items];
     if(all.length)r+=`<div class="sec"><h3>Đã làm được</h3><ul class="list">${all.map(t=>`<li><span class="dot"></span><span class="t">${esc(t)}</span></li>`).join('')}</ul></div>`;
     if(mo||d.perf)r+=`<p class="mute">${mo?'Tâm trạng: '+mo.n:''}${mo&&d.perf?' · ':''}${d.perf?'Hiệu suất: '+d.perf+'/5':''}</p>`;
@@ -290,38 +339,51 @@ function renderCal(){const y=viewM.getFullYear(),m=viewM.getMonth();$('#mLbl').t
   $('#dayRecap').innerHTML=r}
 
 /* ---------- Chuỗi ---------- */
-function streakCount(id){let c=0,d=now();if(!day(key(d)).st[id])d=addD(d,-1);while(S.days[key(d)]&&S.days[key(d)].st[id]){c++;d=addD(d,-1)}return c}
+const doneAt=(id,i)=>{const x=S.days[key(addD(now(),-i))];return !!(x&&x.st&&x.st[id])};
+function stInfo(s){const ev=s.every||1,dt=doneAt(s.id,0);let last=null;for(let i=0;i<=730;i++)if(doneAt(s.id,i)){last=i;break}
+  if(last===null)return{ev,c:0,dt,due:true,alive:false,next:0};
+  const alive=last<=ev;let c=0;if(alive){c=1;let cur=last;for(;;){let f=null;for(let j=cur+1;j<=cur+ev;j++)if(doneAt(s.id,j)){f=j;break}if(f===null)break;c++;cur=f}}
+  const due=!dt&&last>=ev;return{ev,c,dt,due,alive,next:dt?ev:due?0:ev-last}}
+const stStatus=i=>i.dt?'Đã làm hôm nay'+(i.ev>1?' · lần tới sau '+i.ev+' ngày':''):i.due?(i.c?'Hôm nay đến lịch — giữ chuỗi nhé':'Bắt đầu hôm nay nhé'):'Hôm nay nghỉ · lần tới '+(i.next===1?'ngày mai':'sau '+i.next+' ngày');
+const evLbl=ev=>ev===1?'Mỗi ngày':ev+' ngày 1 lần';
 function renderStreaks(){const st=S.meta.streaks;
   $('#stPresets').innerHTML=PRESETS.filter(p=>!st.some(s=>s.n.toLowerCase()===p.toLowerCase())).map(p=>`<button class="chip" data-preset="${esc(p)}">+ ${esc(p)}</button>`).join('');
-  $('#stList').innerHTML=st.length?st.map(s=>{const c=streakCount(s.id);let dots='';for(let i=13;i>=0;i--){const k=key(addD(now(),-i));dots+=`<i class="${S.days[k]&&S.days[k].st[s.id]?'on':''} ${i===0?'td':''}" title="${k}"></i>`}
-    return `<div class="streak"><div class="row sp"><div><h3>${esc(s.n)}</h3><span class="mute">${c?'Đang giữ chuỗi':'Bắt đầu lại hôm nay nhé'}</span></div><div class="row"><span class="cnt">${c}</span><span class="mute">ngày</span><button class="ic" data-rm-st="${s.id}" aria-label="Xoá chuỗi">×</button></div></div><div class="dots">${dots}</div>
-    <button class="btn ${day(today).st[s.id]?'ghost':''}" data-st="${s.id}" style="margin-top:10px">${day(today).st[s.id]?'✓ Đã làm hôm nay':'Đánh dấu hôm nay'}</button></div>`}).join(''):'<p class="empty">Tạo chuỗi đầu tiên của bạn — chọn nhanh ở trên.</p>'}
+  $('#stList').innerHTML=st.length?st.map(s=>{const I=stInfo(s),c=I.c;let dots='';for(let i=13;i>=0;i--){const k=key(addD(now(),-i));dots+=`<i class="${S.days[k]&&S.days[k].st[s.id]?'on':''} ${i===0?'td':''}" title="${k}"></i>`}
+    return `<div class="streak"><div class="row sp"><div><h3>${esc(s.n)}</h3><span class="mute">${esc(stStatus(I))}</span></div><div class="row"><span class="cnt">${c}</span><span class="mute">${I.ev===1?'ngày':'lần'}</span><button class="ic" data-rm-st="${s.id}" aria-label="Xoá chuỗi">×</button></div></div><div class="dots">${dots}</div>
+    <div class="row sp" style="margin-top:10px"><select data-every="${s.id}" aria-label="Tần suất">${[1,2,3,4,5,7].map(n=>`<option value="${n}" ${n===I.ev?'selected':''}>${evLbl(n)}</option>`).join('')}</select>
+    <button class="btn ${day(today).st[s.id]?'ghost':''}" data-st="${s.id}">${day(today).st[s.id]?'✓ Đã làm hôm nay':'Đánh dấu hôm nay'}</button></div></div>`}).join(''):'<p class="empty">Tạo chuỗi đầu tiên của bạn — chọn nhanh ở trên.</p>'}
 
 /* ---------- Tổng quan ---------- */
 function collect(n){const out=[];for(let i=n-1;i>=0;i--){const k=key(addD(now(),-i));out.push({k,d:S.days[k]})}return out}
 function renderSum(){$$('[data-r]').forEach(b=>b.classList.toggle('on',+b.dataset.r===range));
-  const L=collect(range),filled=L.filter(x=>x.d&&(x.d.mood||x.d.noon.items.length||x.d.eve.items.length||x.d.journal));
+  const L=collect(range),filled=L.filter(x=>x.d&&(x.d.mood||x.d.noon.items.length||x.d.eve.items.length||x.d.journal||x.d.pm.length||x.d.perf||Object.values(x.d.st||{}).some(Boolean)||Object.values(x.d.mx||{}).some(e=>e.length)));
   const doneItems=L.reduce((a,x)=>a+(x.d?x.d.noon.items.length+x.d.eve.items.length:0),0);
   const tasks=L.flatMap(x=>x.d?[...x.d.pm,...x.d.plan]:[]),tDone=tasks.filter(t=>t.done).length;
   const perfs=L.map(x=>x.d&&x.d.perf).filter(Boolean),avgP=perfs.length?(perfs.reduce((a,b)=>a+b,0)/perfs.length):0;
   const moods=L.map(x=>x.d&&x.d.mood).filter(Boolean);const st=S.meta.streaks;
-  const stHit=st.map(s=>({s,c:L.filter(x=>x.d&&x.d.st[s.id]).length}));
-  $('#stats').innerHTML=[[filled.length+'/'+range,'ngày có ghi chép'],[doneItems,'việc đã làm được'],[tasks.length?Math.round(tDone/tasks.length*100)+'%':'—','việc kế hoạch hoàn thành'],[avgP?avgP.toFixed(1):'—','hiệu suất trung bình /5'],[moods.length?(moods.reduce((a,m)=>a+MOOD_SCORE[m],0)/moods.length).toFixed(1):'—','điểm tâm trạng /5'],[st.length?Math.round(stHit.reduce((a,x)=>a+x.c,0)/(st.length*range)*100)+'%':'—','giữ chuỗi']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  const stHit=st.map(s=>({s,c:L.filter(x=>x.d&&x.d.st[s.id]).length,exp:Math.ceil(range/(s.every||1))}));
+  const M=S.meta.metrics,mxT=M.map(m=>({m,t:L.reduce((a,x)=>a+mxTot(x.d,m.id),0),per:L.map(x=>mxTot(x.d,m.id))}));
+  $('#stats').innerHTML=[[filled.length+'/'+range,'ngày có ghi chép'],[doneItems,'việc đã làm được'],[tasks.length?Math.round(tDone/tasks.length*100)+'%':'—','việc kế hoạch hoàn thành'],[avgP?avgP.toFixed(1):'—','hiệu suất trung bình /5'],[moods.length?(moods.reduce((a,m)=>a+MOOD_SCORE[m],0)/moods.length).toFixed(1):'—','điểm tâm trạng /5'],[st.length?Math.min(100,Math.round(stHit.reduce((a,x)=>a+x.c,0)/stHit.reduce((a,x)=>a+x.exp,0)*100))+'%':'—','giữ chuỗi đúng lịch']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
   const cnt={};moods.forEach(m=>cnt[m]=(cnt[m]||0)+1);
   $('#moodBars').innerHTML=moods.length?MOODS.filter(m=>cnt[m.id]).map(m=>`<div class="bar"><span>${m.n}</span><span class="tr"><i style="width:${cnt[m.id]/range*100}%;background:${m.c}"></i></span><span class="v">${cnt[m.id]}</span></div>`).join(''):'<p class="empty">Chưa chọn tâm trạng ngày nào.</p>';
-  $('#stBars').innerHTML=st.length?stHit.map(x=>`<div class="bar"><span>${esc(x.s.n)}</span><span class="tr"><i style="width:${x.c/range*100}%;background:var(--sage)"></i></span><span class="v">${x.c}/${range}</span></div>`).join(''):'<p class="empty">Chưa có chuỗi nào.</p>';
-  $('#review').textContent=localReview({filled,doneItems,tasks,tDone,avgP,moods,cnt,stHit});$('#aiOut').textContent=''}
+  $('#stBars').innerHTML=st.length?stHit.map(x=>`<div class="bar"><span>${esc(x.s.n)}</span><span class="tr"><i style="width:${Math.min(100,x.c/x.exp*100)}%;background:var(--sage)"></i></span><span class="v">${x.c}/${x.exp}</span></div>`).join(''):'<p class="empty">Chưa có chuỗi nào.</p>';
+  $('#mxBars').innerHTML=M.length?mxT.map(({m,t,per})=>{const mx=Math.max(...per,1);return `<div style="margin:10px 0"><div class="row sp"><span>${esc(m.n)}</span><b style="font-weight:600;color:var(--main)">${esc(fmtMx(m,t))}</b></div>
+    <div style="display:grid;grid-template-columns:repeat(${range},minmax(0,1fr));gap:4px;align-items:end;height:48px;margin-top:6px">${per.map((v,i)=>`<i title="${esc(L[i].k+': '+fmtMx(m,v))}" style="display:block;height:${Math.max(4,v/mx*100)}%;border-radius:6px;background:${v?'var(--main)':'var(--soft)'}"></i>`).join('')}</div>
+    <div class="mute" style="font-size:13px">Trung bình ${esc(fmtMx(m,t/range))}/ngày</div></div>`}).join(''):'<p class="empty">Chưa có chỉ số nào. Thêm ở thẻ “Kết quả hôm nay”.</p>';
+  $('#review').textContent=localReview({filled,doneItems,tasks,tDone,avgP,moods,cnt,stHit,mxT});$('#aiOut').textContent=''}
 function localReview(o){if(!o.filled.length)return `Bạn chưa ghi chép trong ${range} ngày qua. Bắt đầu nhẹ nhàng: trưa nay chỉ cần viết 3 việc đã làm.`;
   const p=[];p.push(`Trong ${range} ngày, bạn ghi chép ${o.filled.length} ngày và hoàn thành ${o.doneItems} việc.`);
   if(o.tasks.length){const r=o.tDone/o.tasks.length;p.push(r>=.8?'Bạn làm theo kế hoạch rất tốt.':r>=.5?'Khoảng một nửa kế hoạch được hoàn thành — thử giảm số việc mỗi buổi chiều để tập trung hơn.':'Nhiều việc trong kế hoạch còn dang dở; hãy chọn tối đa 3 việc quan trọng nhất mỗi buổi chiều.')}
   if(o.avgP)p.push(o.avgP>=4?'Hiệu suất của bạn đang ở mức cao, giữ nhịp này nhé.':o.avgP>=3?'Hiệu suất ổn định; tìm khung giờ bạn tập trung nhất và dồn việc khó vào đó.':'Hiệu suất đang thấp — có thể bạn cần ngủ đủ hơn hoặc chia nhỏ việc.');
   const top=Object.entries(o.cnt).sort((a,b)=>b[1]-a[1])[0];if(top){const m=MOODS.find(x=>x.id===top[0]);p.push(`Tâm trạng xuất hiện nhiều nhất: ${m.n.toLowerCase()}.`+(MOOD_SCORE[top[0]]<=2?' Hãy dành thời gian nghỉ ngơi và viết ra điều làm bạn nặng lòng.':''))}
-  const best=[...o.stHit].sort((a,b)=>b.c-a.c)[0],worst=[...o.stHit].sort((a,b)=>a.c-b.c)[0];
-  if(best&&best.c)p.push(`Chuỗi đều nhất: ${best.s.n} (${best.c}/${range}).`);if(worst&&o.stHit.length>1&&worst.c<range/2)p.push(`Cần chú ý hơn: ${worst.s.n}.`);
+  const best=[...o.stHit].sort((a,b)=>b.c/b.exp-a.c/a.exp)[0],worst=[...o.stHit].sort((a,b)=>a.c/a.exp-b.c/b.exp)[0];
+  o.mxT.filter(x=>x.t).forEach(x=>p.push(`${x.m.n}: tổng ${fmtMx(x.m,x.t)}.`));
+  if(best&&best.c)p.push(`Chuỗi đều nhất: ${best.s.n} (${best.c}/${best.exp} lần theo lịch).`);if(worst&&o.stHit.length>1&&worst.c<worst.exp/2)p.push(`Cần chú ý hơn: ${worst.s.n}.`);
   return p.join(' ')}
-async function aiReview(){const sample=await useCap('sample');if(!sample)return;const L=collect(range).filter(x=>x.d).map(x=>({ngay:x.k,da_lam:[...x.d.noon.items,...x.d.eve.items],viec_chieu:x.d.pm,lich:x.d.plan,tam_trang:(MOODS.find(m=>m.id===x.d.mood)||{}).n||'',tra_loi:x.d.ans,hieu_suat:x.d.perf,nhat_ky:x.d.journal,chuoi:S.meta.streaks.filter(s=>x.d.st[s.id]).map(s=>s.n)}));
+async function aiReview(){const sample=await useCap('sample');if(!sample)return;const L=collect(range).filter(x=>x.d).map(x=>({ngay:x.k,da_lam:[...x.d.noon.items,...x.d.eve.items],viec_chieu:x.d.pm,lich:x.d.plan,tam_trang:(MOODS.find(m=>m.id===x.d.mood)||{}).n||'',tra_loi:x.d.ans,hieu_suat:x.d.perf,nhat_ky:x.d.journal,chuoi:S.meta.streaks.filter(s=>x.d.st[s.id]).map(s=>s.n),ket_qua:Object.fromEntries(S.meta.metrics.map(m=>[m.n,fmtMx(m,mxTot(x.d,m.id))]))}));
+  const tanSuat=S.meta.streaks.map(s=>s.n+': '+evLbl(s.every||1)).join('; ');
   if(!L.length)return toast('Chưa có dữ liệu để nhận xét');const out=$('#aiOut');out.textContent='Claude đang đọc nhật ký của bạn…';$('#aiBtn').disabled=true;
-  try{const r=await sample(`Bạn là một người bạn đồng hành dịu dàng giúp người dùng sống năng suất hơn. Dưới đây là dữ liệu ${range} ngày gần nhất (JSON) từ app nhật ký của họ. Viết nhận xét bằng tiếng Việt, giọng ấm áp, ngắn gọn (dưới 180 từ), văn bản thuần không dùng markdown, gồm: 1) điểm nổi bật về năng suất, 2) xu hướng cảm xúc, 3) chuỗi thói quen, 4) ba gợi ý cụ thể cho những ngày tới. Chỉ dựa trên dữ liệu, không bịa.\n\n${JSON.stringify(L)}`,{onText:({text})=>{out.textContent=text}});out.textContent=r.text}
+  try{const r=await sample(`Bạn là một người bạn đồng hành dịu dàng giúp người dùng sống năng suất hơn. Dưới đây là dữ liệu ${range} ngày gần nhất (JSON) từ app nhật ký của họ (tần suất chuỗi: ${tanSuat}). Viết nhận xét bằng tiếng Việt, giọng ấm áp, ngắn gọn (dưới 220 từ), văn bản thuần không dùng markdown, gồm: 1) điểm nổi bật về năng suất, 2) kết quả cụ thể (tiền, số lượng bán, số bài…), 3) xu hướng cảm xúc, 4) chuỗi thói quen so với tần suất đặt ra, 5) ba gợi ý cụ thể cho những ngày tới. Chỉ dựa trên dữ liệu, không bịa.\n\n${JSON.stringify(L)}`,{onText:({text})=>{out.textContent=text}});out.textContent=r.text}
   catch(e){out.textContent=e&&e.code==='rate_limited'?'Claude đang bận, thử lại sau ít phút nhé.':'Chưa thể nhận xét lúc này.'}
   $('#aiBtn').disabled=false}
 
@@ -351,16 +413,25 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(ds.mood){d.mood=d.mood===ds.mood?'':ds.mood;touch(today);return renderMood()}
   if(ds.perf){d.perf=d.perf===+ds.perf?0:+ds.perf;touch(today);return renderMood()}
   if(ds.st){d.st[ds.st]=!d.st[ds.st];touch(today);renderTodayStreaks();if($('#v-streak').classList.contains('on'))renderStreaks();return toast(d.st[ds.st]?'Tuyệt! Chuỗi tiếp tục':'Đã bỏ đánh dấu')}
-  if(ds.preset)return addStreak(ds.preset);
+  if(ds.preset)return addStreak(ds.preset,ds.preset==='Tập gym'?2:1);
+  if(ds.mxp){const p=MX_PRESETS.find(x=>x.n===ds.mxp);return addMetric(p.n,p.u,p.k)}
+  if(ds.mxinc)return addEntry(ds.mxinc,1);
+  if(ds.mxdec){const e=mxOf(d)[ds.mxdec]||[];if(!e.length)return;e.pop();touch(today);return renderMx()}
+  if(ds.mxdel){const[id,i]=ds.mxdel.split('|');mxOf(d)[id].splice(+i,1);touch(today);return renderMx()}
+  if(ds.rmMx){const m=S.meta.metrics.find(x=>x.id===ds.rmMx);if(t.dataset.sure){S.meta.metrics=S.meta.metrics.filter(x=>x.id!==ds.rmMx);persist('meta');renderMx();return toast('Đã xoá '+m.n)}t.dataset.sure=1;t.textContent='?';return setTimeout(()=>{delete t.dataset.sure;t.textContent='×'},2500)}
   if(ds.rmSt){const s=S.meta.streaks.find(x=>x.id===ds.rmSt);if(t.dataset.sure){S.meta.streaks=S.meta.streaks.filter(x=>x.id!==ds.rmSt);persist('meta');renderStreaks();return toast('Đã xoá chuỗi '+s.n)}t.dataset.sure=1;t.textContent='?';t.setAttribute('aria-label','Bấm lần nữa để xoá');return setTimeout(()=>{delete t.dataset.sure;t.textContent='×'},2500)}
   if(ds.day){selDay=ds.day;return renderCal()}
   if(ds.r){range=+ds.r;return renderSum()}});
 $('#ciSave').onclick=summarize;
 $('#ciText').addEventListener('input',e=>{day(today)[ci].text=e.target.value;touch(today)});
-$('#pmForm').onsubmit=e=>{e.preventDefault();const v=$('#pmIn').value.trim();if(!v)return;day(today).pm.push({t:v,done:false});$('#pmIn').value='';touch(today);renderPM()};
+$('#pmAdd').onclick=addPM;
+$('#mxForm').onsubmit=e=>{e.preventDefault();addMetric($('#mxName').value.trim(),$('#mxUnit').value.trim(),$('#mxKind').value);$('#mxName').value='';$('#mxUnit').value=''};
+document.addEventListener('submit',e=>{const id=e.target.dataset&&e.target.dataset.mxf;if(!id)return;e.preventDefault();const inp=e.target.querySelector('input'),v=parseMoney(inp.value);
+  if(!(v>0))return toast('Nhập số tiền, ví dụ 350k hoặc 1.2tr');inp.value='';addEntry(id,v);toast('Đã cộng '+money(v))});
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.every;if(!id)return;const s=S.meta.streaks.find(x=>x.id===id);s.every=+e.target.value;persist('meta');renderStreaks();renderTodayStreaks();toast(s.n+': '+evLbl(s.every))});
 $('#planForm').onsubmit=e=>{e.preventDefault();const v=$('#planIn').value.trim();if(!v)return;day(selDay).plan.push({t:v,time:$('#planTime').value,done:false});$('#planIn').value='';touch(selDay);renderCal();toast('Đã thêm vào lịch')};
-$('#stForm').onsubmit=e=>{e.preventDefault();addStreak($('#stIn').value.trim());$('#stIn').value=''};
-function addStreak(n){if(!n)return;if(S.meta.streaks.some(s=>s.n.toLowerCase()===n.toLowerCase()))return toast('Chuỗi này đã có');S.meta.streaks.push({id:'s'+Date.now().toString(36),n});persist('meta');renderStreaks();renderTodayStreaks()}
+$('#stForm').onsubmit=e=>{e.preventDefault();addStreak($('#stIn').value.trim(),+$('#stEvery').value);$('#stIn').value=''};
+function addStreak(n,ev=1){if(!n)return;if(S.meta.streaks.some(s=>s.n.toLowerCase()===n.toLowerCase()))return toast('Chuỗi này đã có');S.meta.streaks.push({id:'s'+Date.now().toString(36),n,every:ev});persist('meta');renderStreaks();renderTodayStreaks()}
 document.addEventListener('input',e=>{const a=e.target.dataset&&e.target.dataset.ans;if(a){day(today).ans[a]=e.target.value;touch(today)}});
 $('#journal').addEventListener('input',e=>{day(today).journal=e.target.value;touch(today)});
 $('#memo').addEventListener('input',e=>{day(today).memo=e.target.value;touch(today)});
@@ -376,7 +447,7 @@ show(tab);renderBanner();
 (async()=>{const [db,user]=await Promise.all([useCap('db'),useCap('user')]);let uid=null;try{uid=user&&await user.id()}catch(e){}
   if(db&&uid){const col=db.collection('data/users/'+uid);
     try{const snap=await col.get();if(!snap.empty){const days={};let meta=null;snap.docs.forEach(d=>{const v=JSON.parse(JSON.stringify(d.data()||{}));if(d.id==='meta')meta=v;else if(d.id.startsWith('d-'))days[d.id.slice(2)]=v});
-        for(const k in S.days)if(!days[k]){days[k]=S.days[k];S.col=col;persist('d-'+k)}S.days=days;if(meta)S.meta={streaks:[],...meta};}
+        for(const k in S.days)if(!days[k]){days[k]=S.days[k];S.col=col;persist('d-'+k)}S.days=days;if(meta)S.meta={streaks:[],metrics:[],...meta};}
       else{S.col=col;for(const k in S.days)persist('d-'+k);if(S.meta.streaks.length)persist('meta')}
       S.col=col;saveLocal();show($('#tabs .on').dataset.v)}catch(e){}}
   if(await useCap('sample'))$('#aiBtn').hidden=false})();
