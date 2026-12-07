@@ -149,6 +149,10 @@ Video dài khoảng 41 giây, nghĩa là người xem rời đi sau khoảng 12�
 - **Phụ đề:** `python3 scripts/make_srt.py meta.json <MÃ>.srt` lấy đúng mốc chữ trên màn hình, kèm câu chào cuối. Giao kèm mỗi video và kèm `references/dot_us/HuongDan_PhuDe.md` (tải trên máy tính, tại studio.youtube.com → Subtitles → Upload file → With timing).
 - **Ghép giọng:** `PLAN=plan_us bash scripts/voice_all_to_video.sh US.mp3 cut`, rồi `render`.
   - Đợt US: file giọng 265 giây, khớp 514/522 chữ, `fix_bounds` tự sửa 12 ranh giới, sửa tay 2 chỗ. Chỗ sửa tay là câu chào "See you soon" của tập trước dính sang tập sau, và đuôi chữ "paper" dính sang câu sau.
+  - **LỖI NGƯỜI DÙNG BÁO (US02 "lỗi tiếng"):** đuôi chữ câu trước dính vào đầu câu sau ("-dy" của candy, "-ne" của medicine). `check_lines` không bắt được vì độ khớp vẫn cao.
+    - **Luôn chạy `snap_silence.py`** (đã có trong `voice_all_to_video.sh`). Script dời mọi ranh giới, kể cả giữa 2 tập, vào khoảng lặng dưới −42 dB dài nhất.
+    - Chỗ nào script báo "không thấy khoảng lặng" thì in năng lượng 40 ms rồi đặt tay vào chỗ thấp nhất.
+    - Sau khi xuất, nhận diện lại `voice_<MÃ>/voice_en.wav` để nghe soát toàn bộ. Chữ lặp ở cuối đoạn im lặng là whisper tự bịa, không phải lỗi.
   - **Đổi tên file giọng người dùng gửi thành `US.mp3` trước khi chạy**, vì script lấy tên spec theo tên file.
 
 ## Số liệu đợt lịch 42 tập (người dùng gửi 07/12/2026)

@@ -11,6 +11,7 @@ mkdir -p voice_in; cp "$v" voice_in/$n.mp3
 if [ "$2" != render ]; then
 python3 -I auto_align.py voice_in/$n.mp3 $L $PLAN/spec_$n.json $PLAN/meta voice_in/cfg 2>&1 | grep -v Warning | tail -5
 python3 -I fix_bounds.py voice_in/$n.mp3 $L $PLAN/spec_$n.json $PLAN/meta voice_in/cfg 2>&1 | grep -v Warning | tail -20
+python3 snap_silence.py voice_in/$n.mp3 <(python3 -c "import json;print('\\n'.join(e['name'] for e in json.load(open('$PLAN/spec_$n.json'))['episodes']))") voice_in/cfg
 python3 -I check_lines.py voice_in/$n.mp3 $L $PLAN/spec_$n.json $PLAN/meta voice_in/cfg 2>&1 | grep -v Warning > voice_in/kiemtra_$n.txt
 echo "Bảng kiểm tra: voice_in/kiemtra_$n.txt — câu báo lệch: nghe lại, sửa cuts bằng khoảng lặng gần nhất (xem SKILL.md)."
 [ "$2" = cut ] && exit 0
