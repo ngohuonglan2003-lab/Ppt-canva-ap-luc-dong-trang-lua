@@ -46,7 +46,9 @@ var COT = {}, SO_COT = 0, COT_ANH = [];
 var TIEU_DE = { thoiGian: 'Thời gian', sanPham: 'Sản phẩm', soDoi: 'Số đôi', hoTen: 'Họ tên', sdt: 'SĐT', tinh: 'Tỉnh',
   huyen: 'Quận', xa: 'Phường', diaChi: 'Số nhà', ghiChu: 'Ghi chú', hinhThuc: 'Đã cọc', ckFull: 'CK full', tienGiay: 'Tiền giày',
   ship: 'Ship', tong: 'Tổng', coc: 'Cọc', thuCod: 'Thu COD', duyet: 'Duyệt', maVanDon: 'Mã vận đơn', phiGhtk: 'Phí GHTK',
-  trangThai: 'Trạng thái', heThong: 'Ghi chú hệ thống', maNoiBo: 'Mã nội bộ' };
+  trangThai: 'Trạng thái', heThong: 'Ghi chú hệ thống', maNoiBo: 'Mã nội bộ', anhDon: '📷' };
+// Trang tạo ảnh đơn gửi người đóng (đổi nếu web chuyển sang link khác, vd Netlify)
+var WEB_ANH_DON = 'https://ngohuonglan2003-lab.github.io/Ppt-canva-ap-luc-dong-trang-lua/shop-giay/don.html';
 function layout_() {
   var sh = sheet_(), H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function (h) { return String(h).trim(); });
   SO_COT = H.length; COT = {}; COT_ANH = [];
@@ -123,8 +125,38 @@ function doPost(e) {
     sh.getRange(r, COT.coc).setFormula('=IF(' + (COT.ckFull ? L('ckFull') : 'FALSE') + ';' + L('tong') + ';IF(' + L('hinhThuc') + ';30000*' + L('soDoi') + ';0))');
     sh.getRange(r, COT.thuCod).setFormula('=' + L('tong') + '-' + L('coc'));
     sh.setRowHeight(r, 110);
+    SpreadsheetApp.flush();
+    ganLinkAnhDon_(r);
   } finally { lock.releaseLock(); }
   return e.parameter.back ? trangCamOn_(e.parameter) : ContentService.createTextOutput('ok');
+}
+
+/* ---------------- Link ảnh đơn gửi người đóng ----------------
+ * Cột "📷 Đơn gửi người đóng": bấm vào mở trang vẽ ảnh đơn (ảnh giày, size, tên, SĐT, địa chỉ, COD).
+ * Dữ liệu nằm trong link (sau dấu #), không gửi lên máy chủ nào. Sửa dòng đơn → link tự cập nhật. */
+function ganLinkAnhDon_(row) {
+  if (!COT.anhDon) return;
+  var sh = sheet_(), v = sh.getRange(row, 1, 1, SO_COT).getValues()[0], cell = function (k) { return COT[k] ? v[COT[k] - 1] : ''; };
+  if (!cell('hoTen')) return;
+  var items = [];
+  try { items = JSON.parse(sh.getRange(row, COT.sanPham).getNote() || '[]'); } catch (e) {}
+  if (!items.length) items = String(cell('sanPham')).split('\n').map(function (d) {
+    var m = d.replace(/^\d+\)\s*/, '').match(/^(.+?)\s*\|\s*size\s*([^|]+?)\s*\|\s*SL\s*(\d+)/); return m ? { name: m[1], size: m[2], qty: +m[3] } : null;
+  }).filter(Boolean);
+  var anh = COT_ANH.map(function (c) { var f = sh.getRange(row, c).getFormula(); var m = f.match(/IMAGE\("([^"]+)"/i); return m ? m[1] : ''; });
+  var hinh = cell('ckFull') === true ? 'full' : cell('hinhThuc') === true ? 'coc' : 'tuvan';
+  var ngay = cell('thoiGian') instanceof Date ? Utilities.formatDate(cell('thoiGian'), 'Asia/Ho_Chi_Minh', 'HH:mm dd/MM') : String(cell('thoiGian'));
+  var d = { n: cell('hoTen'), p: String(cell('sdt')).replace(/\D/g, ''), a: [cell('diaChi'), cell('xa'), cell('huyen'), cell('tinh')].filter(String).join(', '),
+    g: cell('ghiChu'), c: +cell('thuCod') || 0, t: +cell('tong') || 0, h: hinh, d: ngay, m: cell('maNoiBo'),
+    i: items.map(function (it) { return [it.name, it.size, +it.qty || 1]; }), im: anh };
+  var url = WEB_ANH_DON + '#' + Utilities.base64EncodeWebSafe(JSON.stringify(d), Utilities.Charset.UTF_8);
+  sh.getRange(row, COT.anhDon).setFormula('=HYPERLINK("' + url + '";"📷 Mở ảnh đơn")');
+}
+/** Chạy 1 lần sau khi dán code: tạo link ảnh đơn cho tất cả đơn đang có */
+function taoLinkTatCa() {
+  layout_();
+  for (var r = 2; r <= sheet_().getLastRow(); r++) ganLinkAnhDon_(r);
+  try { SpreadsheetApp.getActive().toast('Đã tạo link ảnh đơn', 'Xong'); } catch (e) {}
 }
 
 /* Trang "Đặt hàng thành công" hiện cho khách sau khi gửi đơn, có nút quay lại shop */
@@ -172,6 +204,7 @@ function onOpen() {
     .addSeparator()
     .addItem('Gửi các đơn đã Duyệt chưa có mã vận đơn', 'guiDonDaDuyet')
     .addItem('Cập nhật trạng thái giao hàng', 'capNhatTrangThai')
+    .addItem('Tạo lại link ảnh đơn (tất cả)', 'taoLinkTatCa')
     .addToUi();
 }
 
@@ -202,6 +235,8 @@ function khiSuaSheet(e) {
   if (r.getSheet().getName() === 'Cài đặt GHTK' && r.getA1Notation() === 'B5' && r.getValue() === true) { kiemTraKetNoi(); return; }
   if (r.getSheet().getName() !== TEN_TAB || r.getRow() < 2) return;
   layout_();
+  // Sửa thông tin đơn (tên, địa chỉ, COD, tick cọc...) → cập nhật lại link ảnh đơn
+  if (COT.anhDon && r.getColumn() !== COT.anhDon) { for (var rr = r.getRow(); rr <= r.getLastRow(); rr++) ganLinkAnhDon_(rr); }
   if (r.getColumn() !== COT.duyet) return;
   if (r.getValue() === true) guiMotDon_(r.getRow());
 }
