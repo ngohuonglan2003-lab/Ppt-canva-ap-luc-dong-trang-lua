@@ -148,6 +148,7 @@ function ganLinkAnhDon_(row) {
   var ngay = cell('thoiGian') instanceof Date ? Utilities.formatDate(cell('thoiGian'), 'Asia/Ho_Chi_Minh', 'HH:mm dd/MM') : String(cell('thoiGian'));
   var d = { n: cell('hoTen'), p: String(cell('sdt')).replace(/\D/g, ''), a: [cell('diaChi'), cell('xa'), cell('huyen'), cell('tinh')].filter(String).join(', '),
     g: cell('ghiChu'), c: +cell('thuCod') || 0, t: +cell('tong') || 0, h: hinh, d: ngay, m: cell('maNoiBo'),
+    v: String(cell('maVanDon') || '').split('.').pop().replace(/\D/g, '').slice(-6),
     i: items.map(function (it) { return [it.name, it.size, +it.qty || 1]; }), im: anh };
   var url = WEB_ANH_DON + '#' + Utilities.base64EncodeWebSafe(JSON.stringify(d), Utilities.Charset.UTF_8);
   sh.getRange(row, COT.anhDon).setFormula('=HYPERLINK("' + url + '";"📷 Mở ảnh đơn")');
@@ -189,6 +190,32 @@ function trangThaiKhach_(raw, ngayTao) {
   if (/đã lấy|nhập kho|vận chuyển|luân chuyển|xuất kho/.test(n)) return 'Đang vận chuyển';
   return ngay >= 1 ? 'Đang vận chuyển' : 'Đã tạo đơn';
 }
+/* Đọc tab "Đơn GHTK": tự nhận cột theo tiêu đề (mã đơn/vận đơn, điện thoại, tên, ngày tạo, tiền thu hộ, sản phẩm, trạng thái).
+ * Chỉ lấy đơn trong 30 ngày gần nhất. */
+function donGhtkNgoai_(ph) {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Đơn GHTK');
+  if (!sh || sh.getLastRow() < 2) return [];
+  var v = sh.getDataRange().getValues(), hr = 0;
+  for (var k = 0; k < Math.min(v.length, 10); k++) { if (v[k].some(function (h) { return /điện thoại|sđt|sdt|phone/i.test(String(h)); })) { hr = k; break; } }
+  var H = v[hr].map(function (h) { return String(h).toLowerCase(); });
+  var tim = function (re, bo) { for (var i = 0; i < H.length; i++) if (re.test(H[i]) && !(bo && bo.test(H[i]))) return i; return -1; };
+  var cMa = tim(/mã vận đơn|mã đơn hàng|mã đơn ghtk|label|mã đơn/, /shop|đối tác|khách hàng|partner|nội bộ/);
+  var cSdt = tim(/điện thoại.*nhận|sđt.*nhận|sdt.*nhận/); if (cSdt < 0) cSdt = tim(/điện thoại|sđt|sdt|phone/, /lấy|gửi|shop/);
+  var cTen = tim(/tên.*nhận|người nhận|khách/); var cNgay = tim(/ngày tạo|thời gian tạo|ngày|created/);
+  var cCod = tim(/thu hộ|cod|tiền thu/); var cSp = tim(/sản phẩm|hàng hóa|hàng hoá|tên hàng/); var cTt = tim(/trạng thái|status/);
+  if (cMa < 0 || cSdt < 0) return [];
+  var tu = Date.now() - 30 * 864e5, out = [];
+  for (var r = hr + 1; r < v.length; r++) {
+    var row = v[r], label = String(row[cMa] || '').trim();
+    if (!label || String(row[cSdt]).replace(/\D/g, '').slice(-9) !== ph) continue;
+    var t = cNgay >= 0 ? row[cNgay] : '';
+    if (!(t instanceof Date)) { var m = String(t).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); t = m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; }
+    if (t && t.getTime() < tu) continue;
+    out.push({ time: t || '', items: cSp >= 0 ? String(row[cSp] || '') : '', total: '', cod: cCod >= 0 ? row[cCod] : '',
+      label: label, ma: '', raw: cTt >= 0 ? String(row[cTt] || '') : '' });
+  }
+  return out.reverse();
+}
 function ngayTaoVanDon_(heThong, thoiGian) {
   var m = String(heThong || '').match(/Tạo vận đơn lúc (\d{1,2}):(\d{2}) (\d{1,2})\/(\d{1,2})/);
   if (m) { var y = new Date().getFullYear(), d = new Date(y, +m[4] - 1, +m[3], +m[1], +m[2]); if (d > new Date()) d.setFullYear(y - 1); return d; }
@@ -216,6 +243,15 @@ function doGet(e) {
       });
     }
     out.orders.reverse();
+    // Đơn tạo thẳng trên app GHTK (không đặt qua web): tab "Đơn GHTK", dán từ file Excel xuất ở trang GHTK
+    var daCo = {}; out.orders.forEach(function (o) { if (o.label) daCo[o.label] = 1; });
+    donGhtkNgoai_(ph).forEach(function (o) {
+      if (daCo[o.label]) return;
+      var raw = '';
+      if (coToken) { try { var d2 = goiGhtk_('get', '/services/shipment/v2/' + encodeURIComponent(o.label)); if (d2.success && d2.order) raw = d2.order.status_text || ''; } catch (err) {} }
+      o.status = raw || o.raw ? trangThaiKhach_(raw || o.raw, o.time instanceof Date ? o.time : null) : 'Đã tạo đơn';
+      delete o.raw; out.orders.push(o);
+    });
   }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -356,6 +392,7 @@ function guiMotDon_(row) {
       ghi('phiGhtk', d.order.fee || '');
       ghi('trangThai', 'Đã gửi GHTK, chờ lấy hàng');
       ghi('heThong', 'Tạo vận đơn lúc ' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'HH:mm dd/MM'));
+      SpreadsheetApp.flush(); ganLinkAnhDon_(row);   // ảnh đơn có mã vận đơn (6 số cuối)
     } else {
       ghi('heThong', 'Lỗi GHTK: ' + (d.message || JSON.stringify(d)).slice(0, 300));
     }

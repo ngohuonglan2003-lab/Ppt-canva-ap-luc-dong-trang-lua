@@ -45,7 +45,7 @@
   const [kieu, mau] = KIEU[d.h] || KIEU.coc;
   const items = (d.i || []).map(x => ({ name: x[0], size: x[1], qty: +x[2] || 1 }));
   let k = 0; items.forEach(it => { it.img = (d.im || [])[k] || ''; k += it.qty; });
-  const text = `${kieu}\nTên: ${d.n}\nSĐT: ${d.p}\nĐịa chỉ: ${d.a}\n${d.g ? 'Ghi chú: ' + d.g + '\n' : ''}THU COD: ${vnd(d.c)}\n\n` +
+  const text = `${kieu}${d.v ? ' · MÃ ĐƠN ' + d.v : ''}\nTên: ${d.n}\nSĐT: ${d.p}\nĐịa chỉ: ${d.a}\n${d.g ? 'Ghi chú: ' + d.g + '\n' : ''}THU COD: ${vnd(d.c)}\n\n` +
     items.map((it, i) => `${i + 1}) ${it.name} | size ${it.size} | SL ${it.qty}`).join('\n');
   $('#txt').textContent = text;
 
@@ -66,7 +66,9 @@
   // đầu ảnh: loại đơn
   ctx.fillStyle = mau; ctx.fillRect(0, 0, W, 150);
   ctx.fillStyle = '#fff'; ctx.font = `800 62px ${D}`; ctx.fillText(kieu, P, 70);
-  ctx.font = `600 30px ${F}`; ctx.fillText(`${d.d || ''}  ·  ${d.m || ''}`, P, 122);
+  ctx.font = `600 30px ${F}`; ctx.fillText(d.d || '', P, 122);
+  ctx.textAlign = 'right'; ctx.font = `800 40px ${D}`;
+  ctx.fillText(d.v ? 'MÃ ĐƠN ' + d.v : 'CHƯA CÓ MÃ VẬN ĐƠN', W - P, 120); ctx.textAlign = 'left';
   // THU COD thật to
   let y = 150;
   ctx.fillStyle = '#3a1c17'; ctx.fillRect(0, y, W, 170);
