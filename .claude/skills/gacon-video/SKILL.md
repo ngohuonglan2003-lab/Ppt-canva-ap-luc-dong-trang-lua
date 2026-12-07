@@ -136,6 +136,27 @@ Video dài khoảng 41 giây, nghĩa là người xem rời đi sau khoảng 12�
 - Share the Ball yếu hơn có thể vì trùng chủ đề với tập Chia bánh.
 - **Hướng tiếp:** mỗi tập 1 xung đột thật của trẻ 1–3 tuổi giữa Gà Con và bạn. Tiêu đề là câu bé hay nói. Hạn chế tập theo mùa và ru ngủ.
 
+## Số liệu đợt lịch 42 tập (người dùng gửi 07/12/2026)
+- **Lượt xem phân hai cực:** mỗi Short hoặc được đẩy (200–1.300 lượt) hoặc kẹt dưới 15 lượt. Cùng chủ đề vẫn có thể trúng hoặc trượt ("All Mine!" 1,1 N, "That's Mine!" 10).
+- **Nhóm trúng (≥ 900):**
+  - Hot! Don't Touch (1,3 N, 13 like), Me First (slide và swing), No Biting, Let's Share, Gentle Hands, I'm Sorry, All Mine, No Bath, No Brushing.
+  - Tiếng Việt: Nói thật (1 N), Đi bô (900).
+  - **Ba mô-típ thắng:** (1) nguy hiểm, phải "STOP!", (2) bé từ chối việc hằng ngày ("No Bath!", "No Brushing!"), (3) tranh giành với bạn.
+- **Khá (400–800):** Thunder 794, Bonk 464, It's OK to Cry 442, Don't Go Mommy 439, Oops 433, New Baby 398 (mới 5 giờ).
+- **Trượt:** phép lịch sự hoặc kỹ năng mềm (Excuse Me, Too Loud, Magic Words, Wait Nicely, Good Sport, Special Teddy), Christmas, No Bed, Pitter Patter, cùng nhiều bản tiếng Việt chỉ 1–8 lượt.
+- **Người xem:**
+  - Việt Nam 65%, Philippines 10,5%, Mỹ chỉ 1,5%.
+  - Tuổi 25–44 chiếm 84% (ba mẹ), nữ 58%.
+  - Thiết bị: điện thoại 48%, **máy tính 36%, TV 9%** (đáng làm video dài).
+  - 99% thời gian xem đến từ người chưa đăng ký.
+- **Mục tiêu người dùng:** tăng người xem ở Mỹ (doanh thu cao hơn) và đạt 1.000 người đăng ký.
+- **Hướng đi:**
+  - Tách tiếng Việt sang kênh riêng.
+  - Kênh này chỉ tiếng Anh giọng Mỹ, đăng 3 video/ngày vào giờ Mỹ (06:30, 19:30, 21:30 giờ VN).
+  - Làm phần 2 của các tập trúng, theo 3 mô-típ thắng.
+  - Mỗi tuần 1 video dài tổng hợp các tập trúng.
+  - Đặt ngôn ngữ video là English và tải phụ đề SRT tiếng Anh.
+
 ## Bộ màu và chữ (giữ cố định)
 | Thành phần | Màu |
 |---|---|
