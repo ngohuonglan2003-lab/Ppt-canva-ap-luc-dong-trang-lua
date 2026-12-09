@@ -45,7 +45,7 @@
   const KIEU = { full: ['CK FULL · KHÔNG THU TIỀN', '#8b5cf6'], coc: ['ĐƠN ĐÃ CỌC', '#16a34a'], tuvan: ['ĐƠN CHƯA CỌC', '#f59e0b'] };
   const [kieu, mau] = KIEU[d.h] || KIEU.coc;
   const items = (d.i || []).map(x => ({ name: x[0], size: x[1], qty: +x[2] || 1 }));
-  let k = 0; items.forEach(it => { it.img = (d.im || [])[k] || ''; k += it.qty; });
+  let k = 0; items.forEach((it, j) => { it.img = (d.ii || [])[j] || (d.im || [])[k] || ''; k += it.qty; });
   const text = `${kieu}${d.v ? ' · MÃ ĐƠN ' + d.v : ''}\nTên: ${d.n}\nSĐT: ${d.p}\nĐịa chỉ: ${d.a}\n${d.g ? 'Ghi chú: ' + d.g + '\n' : ''}THU COD: ${vnd(d.c)}\n\n` +
     items.map((it, i) => `${i + 1}) ${it.name} | size ${it.size} | SL ${it.qty}`).join('\n');
   $('#txt').textContent = text;

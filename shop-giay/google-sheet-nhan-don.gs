@@ -120,7 +120,7 @@ function doPost(e) {
     dat('maNoiBo', p.ma || ('XG' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyMMddHHmmss') + Math.floor(Math.random() * 90 + 10)));
     sh.appendRow(row);
     var r = sh.getLastRow();
-    sh.getRange(r, COT.sanPham).setNote(JSON.stringify(items.map(function (it) { return { name: it.name, size: it.size, qty: it.qty, price: it.price }; })));
+    sh.getRange(r, COT.sanPham).setNote(JSON.stringify(items.map(function (it) { return { name: it.name, size: it.size, qty: it.qty, price: it.price, img: it.img || '' }; })));
     [COT.duyet, COT.hinhThuc, COT.ckFull, COT.freeShip].forEach(function (col) { if (col) sh.getRange(r, col).insertCheckboxes(); });
     if (p.pay === 'Đã cọc') sh.getRange(r, COT.hinhThuc).setValue(true);
     if (p.pay === 'CK full' && COT.ckFull) sh.getRange(r, COT.ckFull).setValue(true);
@@ -158,9 +158,29 @@ function ganLinkAnhDon_(row) {
   var d = { n: cell('hoTen'), p: String(cell('sdt')).replace(/\D/g, ''), a: [cell('diaChi'), cell('xa'), cell('huyen'), cell('tinh')].filter(String).join(', '),
     g: cell('ghiChu'), c: +cell('thuCod') || 0, t: +cell('tong') || 0, h: hinh, d: ngay, m: cell('maNoiBo'),
     v: String(cell('maVanDon') || '').split('.').pop().replace(/\D/g, '').slice(-6),
-    i: items.map(function (it) { return [it.name, it.size, +it.qty || 1]; }), im: anh };
+    i: items.map(function (it) { return [it.name, it.size, +it.qty || 1]; }) };
+  // Ảnh từng mẫu (không giới hạn số đôi): ảnh lưu trong ghi chú → cột Ảnh theo thứ tự đôi → ảnh chính trong Kho giày
+  var k = 0;
+  d.ii = items.map(function (it) {
+    var u = it.img || anh[k] || anhKho_(it.name); k += (+it.qty || 1); return u || '';
+  });
   var url = WEB_ANH_DON + '?d=' + Utilities.base64EncodeWebSafe(JSON.stringify(d), Utilities.Charset.UTF_8);
   sh.getRange(row, COT.anhDon).setFormula('=HYPERLINK("' + url + '";"📷 Mở ảnh đơn")');
+}
+var ANH_KHO_ = null;
+function anhKho_(ten) {
+  if (!ANH_KHO_) {
+    ANH_KHO_ = {};
+    try {
+      var d = SpreadsheetApp.openById(KHO_GIAY_ID).getSheetByName('Kho giày').getDataRange().getValues(), H = d[0].map(String);
+      var cT = H.indexOf('Tên mẫu'), cA = H.findIndex(function (h) { return h.indexOf('Ảnh chính') === 0; });
+      for (var i = 1; i < d.length; i++) {
+        var u = String(d[i][cA] || ''), m = u.match(/drive\.google\.com\/file\/d\/([-\w]{20,})/);
+        ANH_KHO_[String(d[i][cT]).trim()] = m ? 'https://lh3.googleusercontent.com/d/' + m[1] + '=w600' : u;
+      }
+    } catch (e) {}
+  }
+  return ANH_KHO_[String(ten).trim()] || '';
 }
 /** Chạy 1 lần sau khi dán code: tạo link ảnh đơn cho tất cả đơn đang có */
 function taoLinkTatCa() {
