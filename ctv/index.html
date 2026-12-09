@@ -681,14 +681,14 @@ function qrUrl(amount, info){
 function showDone(j, pay, k, items){
   const full = pay === 'full', info = j.maDon.replace(/-/g, ' '), b = C.bank || {};
   const msg = `Đơn giày của ${k.name}:\n${items.map(i => `- ${i.name} | size ${i.size} x${i.qty}`).join('\n')}\nGiao tới: ${k.street}, ${k.ward}, ${k.province}\n` +
-    (full ? `Chuyển khoản: ${vnd(j.thu)}\nNgân hàng: ${b.bin} - STK ${b.accountNo} - ${b.accountName}\nNội dung: ${info}` : `Nhận hàng trả shipper: ${vnd(j.thu)}`);
+    (full ? `Chuyển khoản: ${vnd(j.thu)}\nNgân hàng: ${b.bankName || b.bin} - STK ${b.accountNo} - ${b.accountName}\nNội dung: ${info}` : `Nhận hàng trả shipper: ${vnd(j.thu)}`);
   openSheet(head('Đã gửi đơn ✅') + `<div class="done">
     <p style="margin:0">Mã đơn</p><div class="code disp" style="font-size:26px">${esc(j.maDon)}</div>
     <div class="sum" style="text-align:left"><div><span>Thu của khách</span><b>${vnd(j.thu)}</b></div><div><span>Giá gốc</span><span>${vnd(j.goc)}</span></div><div><span>Ship</span><span>${vnd(j.ship)}</span></div>
       <div class="big"><span>Lãi dự kiến</span><span class="lai">${vnd(j.lai)}</span></div><div style="font-size:13px;color:var(--ink2)">Lãi được tính khi đơn giao thành công.</div></div>
     ${full ? `<div class="qr"><b>Gửi mã QR này cho khách chuyển khoản</b>
       <img src="${esc(qrUrl(j.thu, info))}" alt="Mã QR chuyển khoản" id="qrImg">
-      <div class="kv"><span>Ngân hàng</span><b>${esc(b.bin)}</b></div>
+      <div class="kv"><span>Ngân hàng</span><b>${esc(b.bankName || b.bin)}</b></div>
       <div class="kv"><span>Số tài khoản</span><b>${esc(b.accountNo)}</b><button class="cp" type="button" data-copy="${esc(b.accountNo)}">Copy</button></div>
       <div class="kv"><span>Chủ TK</span><b>${esc(b.accountName)}</b></div>
       <div class="kv"><span>Số tiền</span><b>${vnd(j.thu)}</b><button class="cp" type="button" data-copy="${j.thu}">Copy</button></div>
