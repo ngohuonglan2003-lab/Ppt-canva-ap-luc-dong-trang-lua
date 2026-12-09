@@ -44,6 +44,7 @@ window.SHOP = {
    tag: nhãn nhỏ (vd "Hot", "Mới", "Sale") · added: ngày lên mẫu
    ========================================================= */
 window.PRODUCTS = [
+  {"id": "mlb-mule-ny-den-logo-trang", "name": "MLB Mule NY đen logo trắng", "brand": "MLB", "price": 130000, "sizes": [35, 36, 37, 38], "imgs": ["img/mlb-mule-ny-den-logo-trang.jpg", "img/mlb-mule-ny-den-logo-trang-2.jpg", "img/mlb-mule-ny-den-logo-trang-3.jpg", "img/mlb-mule-ny-den-logo-trang-4.jpg", "img/mlb-mule-ny-den-logo-trang-5.jpg", "img/mlb-mule-ny-den-logo-trang-6.jpg"], "tag": "Hàng mới về", "desc": "New full box", "added": "2026-12-10"},
   {"id": "mlb-mule-ny-kem-logo-den", "name": "MLB Mule NY kem logo đen viền đỏ", "brand": "MLB", "price": 130000, "sizes": [35, 36, 37, 38, 39, 40], "imgs": ["img/mlb-mule-ny-kem-logo-den.jpg"], "tag": "Hàng mới về", "desc": "New full box", "added": "2026-12-10"},
   {"id": "mlb-mule-ny-denim-xanh", "name": "MLB Mule NY denim xanh monogram", "brand": "MLB", "price": 130000, "sizes": [35, 36, 37, 38, 39, 40], "imgs": ["img/mlb-mule-ny-denim-xanh.jpg"], "tag": "Hàng mới về", "desc": "New full box", "added": "2026-12-10"},
   {"id": "mlb-mule-ny-be-monogram", "name": "MLB Mule NY be monogram xanh navy", "brand": "MLB", "price": 130000, "sizes": [35, 36, 37, 38, 39, 40], "imgs": ["img/mlb-mule-ny-be-monogram.jpg"], "tag": "Hàng mới về", "desc": "New full box", "added": "2026-12-10"},
