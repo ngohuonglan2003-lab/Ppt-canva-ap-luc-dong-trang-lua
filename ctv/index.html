@@ -201,6 +201,8 @@
   .acts{display:flex;gap:8px;margin-top:10px}
   .acts button{flex:1;border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 6px;font-weight:700;font-size:13px;cursor:pointer}
   .cimg{width:100%;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.12);background:#fff;min-height:120px;margin:10px 0}
+  .warnbox{background:var(--bad-soft);border:2px solid #fca5a5;color:#7f1d1d;border-radius:14px;padding:10px 12px;font-size:14px;margin:0 0 14px;line-height:1.5}
+  .ro{background:var(--bg)!important;color:var(--ink2)}
   .warnbar{background:var(--bad-soft);color:var(--bad);font-size:14px;font-weight:600;padding:8px 16px;text-align:center}
 </style>
 </head>
@@ -228,7 +230,11 @@
       <p class="hint" style="text-align:center;margin-top:10px">Máy này sẽ nhớ đăng nhập. Quên mã CTV? <a id="zaloForgot" target="_blank" rel="noopener" style="color:var(--pri);font-weight:700">Nhắn Zalo shop</a>.</p>
     </form>
     <form id="regF" novalidate hidden>
-      <div class="f"><label for="rTen">Họ và tên *</label><input id="rTen" name="ten" autocomplete="name" placeholder="Nguyễn Thị A"></div>
+      <div class="warnbox">⚠️ <b>Điền thật kỹ, thông tin đăng ký rất quan trọng:</b><br>
+        • <b>Họ và tên</b> và <b>loại CTV</b> <u>không sửa được</u> sau khi đăng ký (shop dùng để đối chiếu, trả lãi).<br>
+        • <b>SĐT</b> là tài khoản đăng nhập, đi cùng mã CTV.<br>
+        • Chỉ <b>số Zalo, tên Zalo</b> là sửa được sau.</div>
+      <div class="f"><label for="rTen">Họ và tên (ghi đủ, có dấu) *</label><input id="rTen" name="ten" autocomplete="name" placeholder="Nguyễn Thị A"><small class="hint">Không sửa được sau khi đăng ký</small></div>
       <div class="f"><span class="lbl">Bạn là CTV *</span>
         <div class="radios" id="rLoai">
           <label><input type="radio" name="loai" value="Lâu năm">Lâu năm</label>
@@ -293,7 +299,7 @@
           <li><b>Thu COD</b>: shipper thu đúng số tiền bạn nhập. <b>Khách CK full</b>: khách chuyển vào tài khoản shop, shipper không thu.</li>
         </ul>
       </div>
-      <button class="btn soft" id="editMe" type="button">✏️ Sửa thông tin đăng nhập</button>
+      <button class="btn soft" id="editMe" type="button">✏️ Sửa Zalo / đổi SĐT đăng nhập</button>
       <button class="btn soft" id="sendMe" type="button">📤 Gửi thông tin cho shop</button>
       <a class="btn zalo" id="zaloShop" target="_blank" rel="noopener">💬 Nhắn Zalo shop</a>
       <button class="btn soft" id="logout" type="button">Đăng xuất</button>
@@ -375,6 +381,7 @@ $('#regF').onsubmit = async e => {
   if (!phoneOk(d.sdt)) { err.textContent = 'Số điện thoại cần 10 số, bắt đầu bằng 0'; return f.sdt.focus(); }
   if (!phoneOk(d.zalo)) { err.textContent = 'Số Zalo cần 10 số'; return f.zalo.focus(); }
   if (!d.tenZalo) { err.textContent = 'Nhập tên Zalo nhé'; return f.tenZalo.focus(); }
+  if (!confirm(`KIỂM TRA LẠI TRƯỚC KHI ĐĂNG KÝ\n\nHọ và tên: ${d.ten}\nLoại CTV: ${d.loai}\nSĐT đăng nhập: ${d.sdt}\nSố Zalo: ${d.zalo}\nTên Zalo: ${d.tenZalo}\n\nHọ tên và loại CTV KHÔNG sửa được sau khi đăng ký.\nBấm OK nếu đã đúng hết.`)) return;
   err.textContent = ''; busy($('#rBtn'), true, 'Đang đăng ký…');
   try {
     const j = await api('register', d);
@@ -458,31 +465,57 @@ $('#logout').onclick = logout;
 $('#sendMe').onclick = () => openRegCard(me, false);
 $('#editMe').onclick = () => {
   openSheet(head('Sửa thông tin') + `<form id="edF" novalidate>
-    <div class="f"><label for="eTen">Họ và tên</label><input id="eTen" name="ten" value="${esc(me.ten)}"></div>
-    <div class="f"><span class="lbl">Bạn là CTV</span><div class="radios" id="eLoai">${['Lâu năm', 'Gần đây', 'Newbie'].map(l => `<label class="${me.loai === l ? 'on' : ''}"><input type="radio" name="loai" value="${l}" ${me.loai === l ? 'checked' : ''}>${l}</label>`).join('')}</div></div>
-    <div class="f"><label for="eSdt">SĐT đăng nhập</label><input id="eSdt" name="sdt" type="tel" inputmode="tel" value="${esc(me.sdt)}"><small class="hint">Đổi số thì lần sau đăng nhập bằng số mới. Mã CTV giữ nguyên: <b>${esc(me.ma)}</b></small></div>
+    <div class="f"><label>Mã CTV</label><input class="ro" value="${esc(me.ma)}" disabled></div>
+    <div class="f"><label>Họ và tên</label><input class="ro" value="${esc(me.ten)}" disabled></div>
+    <div class="f"><label>Loại CTV</label><input class="ro" value="${esc(me.loai || '')}" disabled><small class="hint">Họ tên, loại CTV không sửa được. Nếu sai, nhắn Zalo shop.</small></div>
     <div class="f"><label for="eZalo">Số Zalo</label><input id="eZalo" name="zalo" type="tel" inputmode="tel" value="${esc(me.zalo || me.sdt)}"></div>
     <div class="f"><label for="eTenZalo">Tên Zalo</label><input id="eTenZalo" name="tenZalo" value="${esc(me.tenZalo || '')}"></div>
     <div class="err" id="eErr"></div>
-    <button class="btn" id="eBtn">Lưu thay đổi</button></form>`);
-  $('#eLoai').onchange = () => $('#eLoai').querySelectorAll('label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+    <button class="btn" id="eBtn">Lưu số Zalo / tên Zalo</button>
+    <div class="me" style="margin:18px 0 0;box-shadow:none;border:2px solid var(--line)">
+      <b>📱 SĐT đăng nhập: ${esc(me.sdt)}</b>
+      <p class="hint" style="margin:4px 0 10px">Đổi số đăng nhập thì toàn bộ đơn và lãi của mã ${esc(me.ma)} chuyển sang số mới.</p>
+      <button class="btn soft" type="button" id="toPhone">Đổi SĐT đăng nhập</button>
+    </div></form>`);
+  $('#toPhone').onclick = openChangePhone;
   $('#edF').onsubmit = async e => {
     e.preventDefault();
-    const f = e.target, err = $('#eErr');
-    const d = { ten: f.ten.value.trim(), loai: (f.querySelector('[name=loai]:checked') || {}).value || '', sdtMoi: cleanPhone(f.sdt.value), zalo: cleanPhone(f.zalo.value), tenZalo: f.tenZalo.value.trim() };
-    if (d.ten.length < 2) { err.textContent = 'Nhập họ và tên nhé'; return; }
-    if (!d.loai) { err.textContent = 'Chọn loại CTV nhé'; return; }
-    if (!phoneOk(d.sdtMoi)) { err.textContent = 'Số điện thoại cần 10 số, bắt đầu bằng 0'; return; }
+    const f = e.target, err = $('#eErr'), d = { zalo: cleanPhone(f.zalo.value), tenZalo: f.tenZalo.value.trim() };
     if (!phoneOk(d.zalo)) { err.textContent = 'Số Zalo cần 10 số'; return; }
     if (!d.tenZalo) { err.textContent = 'Nhập tên Zalo nhé'; return; }
     err.textContent = ''; busy($('#eBtn'), true, 'Đang lưu…');
-    try {
-      const j = await api('update', Object.assign({ ma: me.ma, sdt: me.sdt }, d));
-      me = Object.assign(me, j.ctv); store.set('auth', me); renderMe(); $('#whoTen').textContent = me.ten;
-      closeSheet(); toast('Đã lưu thông tin');
-    } catch(x){ err.textContent = x.message; busy($('#eBtn'), false); }
+    try { const j = await api('update', Object.assign({ ma: me.ma, sdt: me.sdt }, d)); me = Object.assign(me, j.ctv); store.set('auth', me); renderMe(); closeSheet(); toast('Đã lưu số Zalo / tên Zalo'); }
+    catch(x){ err.textContent = x.message; busy($('#eBtn'), false); }
   };
 };
+/* Đổi SĐT đăng nhập: 3 bước, chuyển toàn bộ dữ liệu theo mã CTV */
+function openChangePhone(){
+  openSheet(head('Đổi SĐT đăng nhập') + `<form id="cpF" novalidate>
+    <div class="info">Đơn hàng và lãi gắn theo <b>mã ${esc(me.ma)}</b>. Đổi số xong, <b>toàn bộ đơn + lãi chuyển sang SĐT mới</b>, số cũ không đăng nhập được nữa.</div>
+    <div class="f"><label for="cOld">Bước 1 · Nhập SĐT đăng nhập hiện tại</label><input id="cOld" type="tel" inputmode="tel" autocomplete="off" placeholder="SĐT cũ"></div>
+    <div class="f"><label for="cNew">Bước 2 · SĐT mới</label><input id="cNew" type="tel" inputmode="tel" autocomplete="off" placeholder="09xx xxx xxx"></div>
+    <div class="f"><label for="cNew2">Bước 3 · Nhập lại SĐT mới</label><input id="cNew2" type="tel" inputmode="tel" autocomplete="off"></div>
+    <div class="err" id="cpErr"></div>
+    <button class="btn" id="cpBtn">Chuyển dữ liệu sang SĐT mới</button></form>`);
+  $('#cpF').onsubmit = async e => {
+    e.preventDefault();
+    const old = cleanPhone($('#cOld').value), nw = cleanPhone($('#cNew').value), nw2 = cleanPhone($('#cNew2').value), err = $('#cpErr');
+    if (old !== me.sdt) { err.textContent = 'SĐT hiện tại chưa đúng'; return; }
+    if (!phoneOk(nw)) { err.textContent = 'SĐT mới cần 10 số, bắt đầu bằng 0'; return; }
+    if (nw !== nw2) { err.textContent = 'Hai lần nhập SĐT mới chưa giống nhau'; return; }
+    if (nw === old) { err.textContent = 'SĐT mới trùng số cũ'; return; }
+    if (!confirm(`Chuyển mã ${me.ma} từ SĐT ${old} sang ${nw}?\nLần sau đăng nhập bằng ${me.ma} + ${nw}.`)) return;
+    err.textContent = ''; busy($('#cpBtn'), true, 'Đang chuyển dữ liệu…');
+    try {
+      const j = await api('changePhone', { ma: me.ma, sdt: old, sdtMoi: nw });
+      me = Object.assign(me, j.ctv); store.set('auth', me); renderMe();
+      openSheet(head('Đã đổi SĐT ✅') + `<div class="sum"><div><span>Mã CTV</span><b>${esc(me.ma)}</b></div><div><span>SĐT đăng nhập mới</span><b>${esc(me.sdt)}</b></div>
+        <div><span>Đơn đã chuyển</span><b>${j.soDon}</b></div><div><span>Lãi chưa nhận</span><b>${vnd(j.laiChua)}</b></div><div><span>Lãi đã nhận</span><b>${vnd(j.laiDa)}</b></div></div>
+        <p class="hint">Lần sau đăng nhập bằng <b>${esc(me.ma)} + ${esc(me.sdt)}</b>.</p><button class="btn" type="button" id="cpOk">Xong</button>`);
+      $('#cpOk').onclick = closeSheet;
+    } catch(x){ err.textContent = x.message; busy($('#cpBtn'), false); }
+  };
+}
 $('#who').onclick = () => showTab('me');
 const zaloShop = C.contact && C.contact.zalo ? 'https://zalo.me/' + C.contact.zalo.replace(/\D/g, '') : '';
 if (zaloShop) { $('#zaloShop').href = zaloShop; $('#zaloForgot').href = zaloShop; } else $('#zaloShop').hidden = true;

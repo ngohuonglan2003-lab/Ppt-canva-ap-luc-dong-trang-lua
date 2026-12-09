@@ -157,6 +157,7 @@ function xuLy_(p) {
     case 'orders': return donCuaToi_(p);
     case 'track': return traCuu_(p);
     case 'update': return suaThongTin_(p);
+    case 'changePhone': return doiSdt_(p);
     case 'ping': return { ok: true, time: gio_() };
     default: return { ok: false, error: 'Thiếu action' };
   }
@@ -292,21 +293,36 @@ function traCuu_(p) {
   });
   return { ok: true, orders: kq.orders };
 }
-/* CTV tự sửa thông tin (họ tên, loại, SĐT đăng nhập, Zalo) */
+/* CTV tự sửa: CHỈ số Zalo và tên Zalo. Họ tên, loại CTV không đổi được (shop sửa tay trong Sheet nếu cần). */
 function suaThongTin_(p) {
-  var c = xacThuc_(p), ten = String(p.ten || '').trim(), loai = String(p.loai || '').trim(), sdtMoi = sdt_(p.sdtMoi || p.sdt), zalo = sdt_(p.zalo), tenZalo = String(p.tenZalo || '').trim();
-  if (ten.length < 2) throw new Error('Nhập họ và tên nhé');
-  if (LOAI_CTV.indexOf(loai) < 0) throw new Error('Chọn loại CTV nhé');
-  if (!/^0\d{9}$/.test(sdtMoi)) throw new Error('Số điện thoại cần 10 số, bắt đầu bằng 0');
+  var c = xacThuc_(p), zalo = sdt_(p.zalo), tenZalo = String(p.tenZalo || '').trim();
   if (!/^0\d{9}$/.test(zalo)) throw new Error('Số Zalo cần 10 số');
   if (!tenZalo) throw new Error('Nhập tên Zalo nhé');
+  var sh = shCtv_(), C = colCtv_();
+  if (C.zalo) sh.getRange(c.row, C.zalo).setValue("'" + zalo);
+  if (C.tenZalo) sh.getRange(c.row, C.tenZalo).setValue(tenZalo);
+  c.zalo = zalo; c.tenZalo = tenZalo;
+  return { ok: true, ctv: congKhai_(c) };
+}
+/* Đổi SĐT đăng nhập: đơn & lãi gắn theo MÃ CTV nên tự chuyển hết sang SĐT mới. Ghi lịch sử vào cột Ghi chú. */
+function doiSdt_(p) {
+  var c = xacThuc_(p), moi = sdt_(p.sdtMoi);
+  if (!/^0\d{9}$/.test(moi)) throw new Error('SĐT mới cần 10 số, bắt đầu bằng 0');
+  if (moi === c.sdt) throw new Error('SĐT mới trùng SĐT cũ');
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    if (sdtMoi !== c.sdt && dsCtv_().some(function (x) { return x.sdt === sdtMoi && x.ma !== c.ma; })) throw new Error('Số điện thoại này đã có CTV khác dùng');
-    var sh = shCtv_(), C = colCtv_(), ghi = function (k, v) { if (C[k]) sh.getRange(c.row, C[k]).setValue(v); };
-    ghi('ten', ten); ghi('loai', loai); ghi('sdt', "'" + sdtMoi); ghi('zalo', "'" + zalo); ghi('tenZalo', tenZalo);
-    if (sdtMoi !== c.sdt && C.ghiChu) sh.getRange(c.row, C.ghiChu).setValue((String(sh.getRange(c.row, C.ghiChu).getValue() || '') + ' | Đổi SĐT ' + c.sdt + ' → ' + sdtMoi + ' lúc ' + gio_()).replace(/^ \| /, ''));
-    return { ok: true, ctv: { ma: c.ma, ten: ten, loai: loai, sdt: sdtMoi, zalo: zalo, tenZalo: tenZalo } };
+    if (dsCtv_().some(function (x) { return x.sdt === moi; })) throw new Error('SĐT mới đã có CTV khác dùng');
+    var sh = shCtv_(), C = colCtv_();
+    sh.getRange(c.row, C.sdt).setValue("'" + moi);
+    if (C.ghiChu) { var gc = String(sh.getRange(c.row, C.ghiChu).getValue() || ''); sh.getRange(c.row, C.ghiChu).setValue((gc ? gc + ' | ' : '') + 'Đổi SĐT ' + c.sdt + ' → ' + moi + ' lúc ' + gio_()); }
+    // đếm đơn + lãi đã chuyển (đơn gắn theo mã CTV, không cần sửa từng đơn)
+    var D = colDon_(), v = shDon_().getDataRange().getValues(), n = 0, chua = 0, da = 0;
+    for (var i = 1; i < v.length; i++) {
+      if (String(v[i][D.maCtv - 1]).trim().toUpperCase() !== c.ma) continue;
+      n++; var l = +v[i][D.laiTinh - 1] || 0; if (v[i][D.daTra - 1] === true) da += l; else chua += l;
+    }
+    c.sdt = moi;
+    return { ok: true, ctv: congKhai_(c), soDon: n, laiChua: chua, laiDa: da };
   } finally { lock.releaseLock(); }
 }
 function donCuaToi_(p, loc) {
