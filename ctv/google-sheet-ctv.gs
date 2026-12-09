@@ -465,7 +465,7 @@ function khiSuaSheet(e) {
   var D = colDon_(), col = r.getColumn();
   for (var row = r.getRow(); row <= r.getLastRow(); row++) {
     var val = sh.getRange(row, col).getValue();
-    if (col === D.duyet && val === true) guiMotDon_(row);
+    if (col === D.duyet && val === true) { sh.getRange(row, D.trangThai).setValue('Đang gửi GHTK…'); guiMotDon_(row); }
     else if (col === D.huy) huyDon_(row, val === true);
     else if (col === D.daTra) sh.getRange(row, D.ngayTra).setValue(val === true ? new Date() : '');
     if (col !== D.anhDon && col !== D.daTra && col !== D.ngayTra) ganLinkAnhDon_(row);
@@ -483,10 +483,16 @@ function huyDon_(row, huy) {
   if (huy) sh.getRange(row, D.trangThai).setValue('Đơn đã huỷ');
 }
 
-function guiDonDaDuyet() {
+function guiDonDaDuyet() { var n = guiDonDaDuyet_(); baoCao_(n ? 'Đã gửi ' + n + ' đơn sang GHTK. Xem cột Mã vận đơn / Ghi chú hệ thống.' : 'Không có đơn nào đã tick Duyệt mà chưa có mã vận đơn.'); }
+/** Gửi GHTK mọi đơn đã tick Duyệt mà chưa có mã vận đơn (chạy cả trong cập nhật mỗi giờ — phòng khi tick trên điện thoại mà trigger không chạy) */
+function guiDonDaDuyet_() {
   var sh = shDon_(), D = colDon_(), v = sh.getDataRange().getValues(), n = 0;
-  for (var i = 1; i < v.length; i++) if (v[i][D.duyet - 1] === true && !v[i][D.maVanDon - 1] && v[i][D.huy - 1] !== true) { guiMotDon_(i + 1); n++; }
-  baoCao_('Đã xử lý ' + n + ' đơn');
+  for (var i = 1; i < v.length; i++) {
+    if (v[i][D.duyet - 1] !== true || v[i][D.maVanDon - 1] || v[i][D.huy - 1] === true) continue;
+    if (/^Lỗi gửi GHTK/.test(String(v[i][D.trangThai - 1] || ''))) continue;   // đã lỗi: sửa thông tin rồi bỏ tick Duyệt, tick lại
+    guiMotDon_(i + 1); n++;
+  }
+  return n;
 }
 
 /* ================= GHTK ================= */
@@ -540,12 +546,13 @@ function guiMotDon_(row) {
       ghi('maVanDon', d.order.label); ghi('phiGhtk', d.order.fee || ''); ghi('trangThai', 'Đã gửi GHTK, chờ lấy hàng');
       ghi('heThong', String(g('heThong') || '') + ' | Tạo vận đơn lúc ' + gio_());
       SpreadsheetApp.flush(); ganLinkAnhDon_(row);
-    } else ghi('heThong', String(g('heThong') || '') + ' | Lỗi GHTK: ' + (d.message || JSON.stringify(d)).slice(0, 300));
-  } catch (err) { ghi('heThong', String(g('heThong') || '') + ' | Lỗi: ' + err.message); }
+    } else { ghi('heThong', String(g('heThong') || '') + ' | Lỗi GHTK: ' + (d.message || JSON.stringify(d)).slice(0, 300)); ghi('trangThai', 'Lỗi gửi GHTK (xem Ghi chú hệ thống)'); }
+  } catch (err) { ghi('heThong', String(g('heThong') || '') + ' | Lỗi GHTK: ' + err.message); ghi('trangThai', 'Lỗi gửi GHTK (xem Ghi chú hệ thống)'); }
 }
 /** Chạy mỗi giờ: hỏi GHTK trạng thái các đơn chưa xong; giao thành công → tick "Giao thành công" */
 function capNhatTrangThai() {
   if (!token_()) return;
+  try { guiDonDaDuyet_(); } catch (e) { Logger.log('Gửi đơn: ' + e.message); }
   var sh = shDon_(), D = colDon_(), v = sh.getDataRange().getValues(), batDau = Date.now();
   for (var i = 1; i < v.length; i++) {
     var label = v[i][D.maVanDon - 1], st = String(v[i][D.trangThai - 1] || '');
