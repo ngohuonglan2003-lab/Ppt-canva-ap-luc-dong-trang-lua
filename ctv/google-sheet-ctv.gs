@@ -155,6 +155,8 @@ function xuLy_(p) {
     case 'login': return { ok: true, ctv: congKhai_(xacThuc_(p)) };
     case 'order': return datDon_(p);
     case 'orders': return donCuaToi_(p);
+    case 'track': return traCuu_(p);
+    case 'update': return suaThongTin_(p);
     case 'ping': return { ok: true, time: gio_() };
     default: return { ok: false, error: 'Thiếu action' };
   }
@@ -276,12 +278,44 @@ function thanhCong_(order, text) {
   if (st) return false;
   return /đã giao|đã đối soát/i.test(text) && !/trả hàng|hoàn|không giao/i.test(text);
 }
-function donCuaToi_(p) {
+/* Tra cứu đơn của chính CTV theo SĐT khách hoặc mã vận đơn (đủ mã hoặc dãy số cuối) */
+function traCuu_(p) {
+  var raw = String(p.q || '').toUpperCase().replace(/\s/g, '');
+  if (raw.length < 6) throw new Error('Nhập SĐT khách hoặc mã vận đơn nhé');
+  var mode = /^(0|84)\d{8,10}$/.test(raw) ? 'phone' : /^\d{6,}$/.test(raw) ? 'suffix' : 'label', ph = sdt_(raw).slice(-9);
+  var kq = donCuaToi_(p, function (sdt, label) {
+    label = String(label || '').toUpperCase();
+    if (mode === 'phone') return sdt_(sdt).slice(-9) === ph;
+    if (!label) return false;
+    if (mode === 'suffix') return label === raw || label.slice(-(raw.length + 1)) === '.' + raw || label.slice(-raw.length) === raw;
+    return label === raw;
+  });
+  return { ok: true, orders: kq.orders };
+}
+/* CTV tự sửa thông tin (họ tên, loại, SĐT đăng nhập, Zalo) */
+function suaThongTin_(p) {
+  var c = xacThuc_(p), ten = String(p.ten || '').trim(), loai = String(p.loai || '').trim(), sdtMoi = sdt_(p.sdtMoi || p.sdt), zalo = sdt_(p.zalo), tenZalo = String(p.tenZalo || '').trim();
+  if (ten.length < 2) throw new Error('Nhập họ và tên nhé');
+  if (LOAI_CTV.indexOf(loai) < 0) throw new Error('Chọn loại CTV nhé');
+  if (!/^0\d{9}$/.test(sdtMoi)) throw new Error('Số điện thoại cần 10 số, bắt đầu bằng 0');
+  if (!/^0\d{9}$/.test(zalo)) throw new Error('Số Zalo cần 10 số');
+  if (!tenZalo) throw new Error('Nhập tên Zalo nhé');
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (sdtMoi !== c.sdt && dsCtv_().some(function (x) { return x.sdt === sdtMoi && x.ma !== c.ma; })) throw new Error('Số điện thoại này đã có CTV khác dùng');
+    var sh = shCtv_(), C = colCtv_(), ghi = function (k, v) { if (C[k]) sh.getRange(c.row, C[k]).setValue(v); };
+    ghi('ten', ten); ghi('loai', loai); ghi('sdt', "'" + sdtMoi); ghi('zalo', "'" + zalo); ghi('tenZalo', tenZalo);
+    if (sdtMoi !== c.sdt && C.ghiChu) sh.getRange(c.row, C.ghiChu).setValue((String(sh.getRange(c.row, C.ghiChu).getValue() || '') + ' | Đổi SĐT ' + c.sdt + ' → ' + sdtMoi + ' lúc ' + gio_()).replace(/^ \| /, ''));
+    return { ok: true, ctv: { ma: c.ma, ten: ten, loai: loai, sdt: sdtMoi, zalo: zalo, tenZalo: tenZalo } };
+  } finally { lock.releaseLock(); }
+}
+function donCuaToi_(p, loc) {
   var c = xacThuc_(p), sh = shDon_(), D = colDon_(), v = sh.getDataRange().getValues(), out = [], sum = { chua: 0, da: 0, cho: 0, soDon: 0, tc: 0 };
   var coToken = !!token_(), hoi = 0, tu = Date.now() - 45 * 864e5;
   for (var i = v.length - 1; i >= 1; i--) {
     var r = v[i], g = function (k) { return D[k] ? r[D[k] - 1] : ''; };
     if (String(g('maCtv')).trim().toUpperCase() !== c.ma) continue;
+    if (loc && !loc(g('sdtKhach'), g('maVanDon'))) continue;
     var label = String(g('maVanDon') || '').trim(), st = String(g('trangThai') || ''), huy = g('huy') === true, tc = g('giaoTC') === true;
     // hỏi trực tiếp GHTK (đơn chưa xong, 45 ngày gần nhất, tối đa 15 đơn/lần)
     if (label && coToken && !huy && !tc && !FINAL_.test(st) && hoi < 15 && (!(g('thoiGian') instanceof Date) || g('thoiGian').getTime() > tu)) {
@@ -305,7 +339,7 @@ function donCuaToi_(p) {
     }
     var items = []; try { items = JSON.parse(sh.getRange(i + 1, D.sanPham).getNote() || '[]'); } catch (x) {}
     out.push({ maDon: String(g('maDon')), time: g('thoiGian'), items: items.length ? items : String(g('sanPham')),
-      khach: String(g('tenKhach')), sdt: sdt_(g('sdtKhach')), diaChi: [g('soNha'), g('phuong'), g('tinh')].filter(String).join(', '),
+      khach: String(g('tenKhach')), sdt: sdt_(g('sdtKhach')), ghiChu: String(g('ghiChu') || ''), diaChi: [g('soNha'), g('phuong'), g('tinh')].filter(String).join(', '),
       pay: String(g('hinhThuc')), thu: +g('thu') || 0, goc: +g('goc') || 0, ship: +g('shipTru') || 0, freeship: g('freeship') === true, lai: lai,
       cod: +g('thuCod') || 0, duyet: g('duyet') === true, label: label, status: huy ? 'Đơn đã huỷ' : (label ? st : (g('duyet') === true ? 'Shop đã duyệt, đang tạo vận đơn' : st || 'Chờ shop duyệt')),
       tc: tc, huy: huy, daTra: daTra, ngayTra: g('ngayTra') });

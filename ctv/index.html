@@ -66,7 +66,7 @@
 
   /* tabs nav */
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
-  nav.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr);padding:0 4px}
+  nav.tabs .wrap{display:grid;grid-template-columns:repeat(5,1fr);padding:0 2px}
   nav.tabs button{border:0;background:none;padding:8px 2px 9px;font-size:12px;font-weight:700;color:var(--ink2);cursor:pointer;position:relative}
   nav.tabs button i{display:block;font-style:normal;font-size:22px;line-height:1.2}
   nav.tabs button.on{color:var(--pri)}
@@ -195,6 +195,12 @@
   .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite}
   .spin.dark{border-color:var(--line);border-top-color:var(--pri)}
   @keyframes sp{to{transform:rotate(360deg)}}
+  .lookup{display:flex;gap:8px;margin:14px 0 8px}
+  .lookup input{flex:1;min-width:0;height:50px;border:2px solid var(--line);border-radius:14px;padding:0 14px;background:#fff}
+  .lookup button{border:0;border-radius:14px;background:var(--pri);color:#fff;font-weight:800;padding:0 18px;cursor:pointer}
+  .acts{display:flex;gap:8px;margin-top:10px}
+  .acts button{flex:1;border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 6px;font-weight:700;font-size:13px;cursor:pointer}
+  .cimg{width:100%;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.12);background:#fff;min-height:120px;margin:10px 0}
   .warnbar{background:var(--bad-soft);color:var(--bad);font-size:14px;font-weight:600;padding:8px 16px;text-align:center}
 </style>
 </head>
@@ -267,6 +273,13 @@
       <div id="olist" style="margin-top:10px"></div>
     </section>
 
+    <!-- Tra đơn -->
+    <section id="tab-track" hidden>
+      <form class="lookup" id="trF"><input id="trQ" type="text" inputmode="text" autocomplete="off" placeholder="SĐT khách hoặc mã vận đơn" aria-label="SĐT khách hoặc mã vận đơn"><button>Tra cứu</button></form>
+      <p class="hint" style="margin:0 0 10px">Nhập <b>SĐT khách</b> để ra mã vận đơn, hoặc nhập <b>mã vận đơn</b> (đủ mã hoặc dãy số cuối). Chỉ tra được đơn do bạn đặt. Bấm <b>Copy gửi khách</b> để gửi tình trạng đơn cho khách.</p>
+      <div id="trR"></div>
+    </section>
+
     <!-- Tài khoản -->
     <section id="tab-me" hidden>
       <div class="me" id="meCard"></div>
@@ -280,6 +293,7 @@
           <li><b>Thu COD</b>: shipper thu đúng số tiền bạn nhập. <b>Khách CK full</b>: khách chuyển vào tài khoản shop, shipper không thu.</li>
         </ul>
       </div>
+      <button class="btn soft" id="editMe" type="button">✏️ Sửa thông tin đăng nhập</button>
       <a class="btn zalo" id="zaloShop" target="_blank" rel="noopener">💬 Nhắn Zalo shop</a>
       <button class="btn soft" id="logout" type="button">Đăng xuất</button>
     </section>
@@ -289,7 +303,8 @@
     <button type="button" data-tab="shop" class="on"><i>🏬</i>Kho hàng</button>
     <button type="button" id="cartBtn"><i>🛒</i>Giỏ đơn<span class="dot" id="cartDot" hidden></span></button>
     <button type="button" data-tab="orders"><i>📦</i>Đơn của tôi</button>
-    <button type="button" data-tab="me"><i>👤</i>Tài khoản</button>
+    <button type="button" data-tab="track"><i>🔎</i>Tra đơn</button>
+    <button type="button" data-tab="me"><i>👤</i>Tôi</button>
   </div></nav>
 </div>
 
@@ -383,6 +398,33 @@ function logout(){
   store.set('auth', null); me = null; location.reload();
 }
 $('#logout').onclick = logout;
+$('#editMe').onclick = () => {
+  openSheet(head('Sửa thông tin') + `<form id="edF" novalidate>
+    <div class="f"><label for="eTen">Họ và tên</label><input id="eTen" name="ten" value="${esc(me.ten)}"></div>
+    <div class="f"><span class="lbl">Bạn là CTV</span><div class="radios" id="eLoai">${['Lâu năm', 'Gần đây', 'Newbie'].map(l => `<label class="${me.loai === l ? 'on' : ''}"><input type="radio" name="loai" value="${l}" ${me.loai === l ? 'checked' : ''}>${l}</label>`).join('')}</div></div>
+    <div class="f"><label for="eSdt">SĐT đăng nhập</label><input id="eSdt" name="sdt" type="tel" inputmode="tel" value="${esc(me.sdt)}"><small class="hint">Đổi số thì lần sau đăng nhập bằng số mới. Mã CTV giữ nguyên: <b>${esc(me.ma)}</b></small></div>
+    <div class="f"><label for="eZalo">Số Zalo</label><input id="eZalo" name="zalo" type="tel" inputmode="tel" value="${esc(me.zalo || me.sdt)}"></div>
+    <div class="f"><label for="eTenZalo">Tên Zalo</label><input id="eTenZalo" name="tenZalo" value="${esc(me.tenZalo || '')}"></div>
+    <div class="err" id="eErr"></div>
+    <button class="btn" id="eBtn">Lưu thay đổi</button></form>`);
+  $('#eLoai').onchange = () => $('#eLoai').querySelectorAll('label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+  $('#edF').onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target, err = $('#eErr');
+    const d = { ten: f.ten.value.trim(), loai: (f.querySelector('[name=loai]:checked') || {}).value || '', sdtMoi: cleanPhone(f.sdt.value), zalo: cleanPhone(f.zalo.value), tenZalo: f.tenZalo.value.trim() };
+    if (d.ten.length < 2) { err.textContent = 'Nhập họ và tên nhé'; return; }
+    if (!d.loai) { err.textContent = 'Chọn loại CTV nhé'; return; }
+    if (!phoneOk(d.sdtMoi)) { err.textContent = 'Số điện thoại cần 10 số, bắt đầu bằng 0'; return; }
+    if (!phoneOk(d.zalo)) { err.textContent = 'Số Zalo cần 10 số'; return; }
+    if (!d.tenZalo) { err.textContent = 'Nhập tên Zalo nhé'; return; }
+    err.textContent = ''; busy($('#eBtn'), true, 'Đang lưu…');
+    try {
+      const j = await api('update', Object.assign({ ma: me.ma, sdt: me.sdt }, d));
+      me = Object.assign(me, j.ctv); store.set('auth', me); renderMe(); $('#whoTen').textContent = me.ten;
+      closeSheet(); toast('Đã lưu thông tin');
+    } catch(x){ err.textContent = x.message; busy($('#eBtn'), false); }
+  };
+};
 $('#who').onclick = () => showTab('me');
 const zaloShop = C.contact && C.contact.zalo ? 'https://zalo.me/' + C.contact.zalo.replace(/\D/g, '') : '';
 if (zaloShop) $('#zaloShop').href = zaloShop; else $('#zaloShop').hidden = true;
@@ -397,10 +439,11 @@ function renderMe(){
 let tab = 'shop';
 function showTab(t){
   tab = t;
-  ['shop', 'orders', 'me'].forEach(x => $('#tab-' + x).hidden = x !== t);
+  ['shop', 'orders', 'track', 'me'].forEach(x => $('#tab-' + x).hidden = x !== t);
   document.querySelectorAll('nav.tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   window.scrollTo(0, 0);
   if (t === 'orders') loadOrders();
+  if (t === 'track') setTimeout(() => $('#trQ').focus(), 50);
 }
 document.querySelectorAll('nav.tabs [data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
@@ -693,22 +736,137 @@ function showDone(j, pay, k, items){
       <div class="kv"><span>Chủ TK</span><b>${esc(b.accountName)}</b></div>
       <div class="kv"><span>Số tiền</span><b>${vnd(j.thu)}</b><button class="cp" type="button" data-copy="${j.thu}">Copy</button></div>
       <div class="kv" style="border:0"><span>Nội dung</span><b>${esc(info)}</b><button class="cp" type="button" data-copy="${esc(info)}">Copy</button></div>
-      <p class="hint">Khách chuyển xong, bạn gửi ảnh chuyển khoản cho shop qua Zalo. Shop kiểm tra tiền rồi mới gửi hàng.</p>
-      <button class="btn soft" type="button" id="shareQr">📤 Gửi ảnh QR cho khách</button></div>`
+      <p class="hint">Mã QR đã có sẵn trong ảnh đơn gửi khách bên dưới. Khách chuyển xong, bạn gửi ảnh chuyển khoản cho shop qua Zalo. Shop kiểm tra tiền rồi mới gửi hàng.</p>
+</div>`
     : `<p style="color:var(--ink2);font-size:14px">Shop kiểm tra rồi gửi GHTK. Shipper sẽ thu của khách <b>${vnd(j.thu)}</b>.</p>`}
+    <div style="text-align:left;margin-top:14px"><b>📷 Ảnh đơn gửi khách</b> <span class="hint" style="display:inline">(không có giá gốc, lãi)</span></div>
+    <img class="cimg" id="cImg" alt="Ảnh đơn gửi khách">
+    <button class="btn acc" type="button" id="shareImg">📤 Lưu / gửi ảnh cho khách</button>
+    <p class="hint">Không gửi được thì giữ tay vào ảnh → Lưu ảnh.</p>
     <button class="btn soft" type="button" id="cpMsg">Copy tin nhắn gửi khách</button>
     <button class="btn" type="button" id="seeOrd">Xem Đơn của tôi</button>
   </div>`);
+  showCustomerImage({ maDon: j.maDon, time: new Date(), khach: k.name, sdt: k.phone, diaChi: [k.street, k.ward, k.province].filter(Boolean).join(', '), ghiChu: k.note,
+    pay: full ? 'CK full' : 'COD', thu: j.thu, items: items.map(i => ({ name: i.name, size: i.size, qty: i.qty, img: (byId(i.id) || {}).imgs ? byId(i.id).imgs[0] : '' })) }, '#cImg', '#shareImg', msg);
   $('#cpMsg').onclick = () => copyText(msg);
   $('#seeOrd').onclick = () => { closeSheet(); showTab('orders'); };
-  if ($('#shareQr')) $('#shareQr').onclick = async () => {
-    try {
-      const blob = await (await fetch(qrUrl(j.thu, info))).blob(), file = new File([blob], `QR-${j.maDon}.png`, { type: blob.type || 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], text: msg });
-    } catch(e){ if (e.name === 'AbortError') return; }
-    copyText(msg); toast('Đã copy nội dung. Giữ tay vào mã QR → Lưu ảnh để gửi khách');
+}
+
+/* ================= ẢNH ĐƠN GỬI KHÁCH (không có giá gốc / lãi) ================= */
+const corsUrl = u => !u ? '' : /lh3\.googleusercontent\.com/.test(u) ? u.replace(/=w\d+$/, '') + '=w500' : u + (u.includes('?') ? '&' : '?') + 'cors=1';
+const loadImg = src => new Promise(res => { if (!src) return res(null); const im = new Image(); im.crossOrigin = 'anonymous';
+  const t = setTimeout(() => res(null), 9000); im.onload = () => { clearTimeout(t); res(im); }; im.onerror = () => { clearTimeout(t); res(null); }; im.src = src; });
+async function drawCustomerImage(o){
+  const full = o.pay === 'CK full' && !o.duyet, paid = o.pay === 'CK full' && o.duyet, b = C.bank || {}, info = String(o.maDon).replace(/-/g, ' ');
+  const items = Array.isArray(o.items) ? o.items : [];
+  try { await document.fonts.ready; } catch(e){}
+  const [imgs, qr] = await Promise.all([Promise.all(items.map(it => loadImg(corsUrl(it.img)))), full ? loadImg(qrUrl(o.thu, info) + '&cors=1') : null]);
+  const W = 1080, P = 50, F = '"Be Vietnam Pro", sans-serif', D = '"Baloo 2", "Be Vietnam Pro", sans-serif';
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  const wrap = (t, w) => { const out = []; let line = ''; String(t).split(' ').forEach(x => { const tt = line ? line + ' ' + x : x; if (ctx.measureText(tt).width > w && line){ out.push(line); line = x; } else line = tt; }); if (line) out.push(line); return out; };
+  ctx.font = `600 36px ${F}`;
+  const addr = wrap('Địa chỉ: ' + o.diaChi, W - P * 2 - 48), note = o.ghiChu ? wrap('Ghi chú: ' + o.ghiChu, W - P * 2 - 48) : [];
+  const infoH = 40 + 58 + 54 + 48 * (addr.length + note.length) + (o.label ? 54 : 0) + 24, ROW = 270;
+  const payH = full ? 170 + (qr ? 520 : 0) + 4 * 52 + 40 : 170;
+  const H = 190 + 24 + infoH + 24 + items.length * (ROW + 20) + payH + 24 + 100;
+  cv.width = W; cv.height = H;
+  const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+  ctx.fillStyle = '#eef7f5'; ctx.fillRect(0, 0, W, H); ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#0f766e'; ctx.fillRect(0, 0, W, 190);
+  ctx.fillStyle = '#fff'; ctx.font = `800 66px ${D}`; ctx.fillText('XÁC NHẬN ĐƠN HÀNG', P, 78);
+  const ngay = o.time ? new Date(o.time).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+  ctx.font = `600 32px ${F}`; ctx.fillText(`Mã đơn ${o.maDon}${ngay ? '  ·  ' + ngay : ''}`, P, 145);
+  let y = 190 + 24;
+  ctx.fillStyle = '#fff'; rr(P, y, W - P * 2, infoH, 28); ctx.fill();
+  let ty = y + 50; ctx.fillStyle = '#0f2a28';
+  ctx.font = `800 48px ${D}`; ctx.fillText(o.khach, P + 24, ty); ty += 58;
+  ctx.font = `700 40px ${F}`; ctx.fillText('SĐT: ' + o.sdt, P + 24, ty); ty += 54;
+  ctx.font = `600 36px ${F}`; addr.forEach(l => { ctx.fillText(l, P + 24, ty); ty += 48; });
+  ctx.fillStyle = '#b45309'; note.forEach(l => { ctx.fillText(l, P + 24, ty); ty += 48; });
+  if (o.label){ ctx.fillStyle = '#0f766e'; ctx.font = `700 34px ${F}`; ctx.fillText('Mã vận đơn: ' + o.label, P + 24, ty); }
+  y += infoH + 24;
+  items.forEach((it, i) => {
+    ctx.fillStyle = '#fff'; rr(P, y, W - P * 2, ROW, 28); ctx.fill();
+    const sz = ROW - 30, ix = P + 15, iy = y + 15;
+    ctx.save(); rr(ix, iy, sz, sz, 22); ctx.clip();
+    const im = imgs[i];
+    if (im){ const r = Math.max(sz / im.width, sz / im.height); ctx.drawImage(im, ix + (sz - im.width * r) / 2, iy + (sz - im.height * r) / 2, im.width * r, im.height * r); }
+    else { ctx.fillStyle = '#d5e7e3'; ctx.fillRect(ix, iy, sz, sz); }
+    ctx.restore();
+    const tx = ix + sz + 28, tw = W - P - 20 - tx;
+    ctx.fillStyle = '#0f2a28'; ctx.font = `800 42px ${D}`;
+    const nl = wrap(it.name, tw).slice(0, 2); nl.forEach((l, j) => ctx.fillText(l, tx, y + 55 + j * 48));
+    const by = y + 55 + nl.length * 48 + 40;
+    ctx.fillStyle = '#0f766e'; rr(tx, by - 36, 250, 72, 36); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = `800 46px ${D}`; ctx.fillText('SIZE ' + it.size, tx + 26, by + 2);
+    ctx.fillStyle = '#0f2a28'; ctx.fillText('× ' + it.qty, tx + 275, by + 2);
+    y += ROW + 20;
+  });
+  ctx.fillStyle = '#0f2a28'; rr(P, y, W - P * 2, payH, 28); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = `700 36px ${F}`; ctx.fillText(full ? 'CHUYỂN KHOẢN TRƯỚC (nhận hàng không trả thêm)' : paid ? 'ĐÃ CHUYỂN KHOẢN · nhận hàng không trả thêm' : 'THANH TOÁN KHI NHẬN HÀNG', P + 30, y + 55);
+  ctx.fillStyle = '#ffd84d'; ctx.font = `800 84px ${D}`; ctx.fillText(vnd(o.thu), P + 30, y + 122);
+  if (full){
+    let qy = y + 170;
+    if (qr){ ctx.fillStyle = '#fff'; rr(W / 2 - 250, qy, 500, 500, 24); ctx.fill(); ctx.drawImage(qr, W / 2 - 235, qy + 15, 470, 470); qy += 520; }
+    ctx.fillStyle = '#fff'; ctx.font = `600 36px ${F}`;
+    [['Ngân hàng', b.bankName || b.bin], ['Số tài khoản', b.accountNo], ['Chủ tài khoản', b.accountName], ['Nội dung', info]].forEach(([k, v]) => {
+      ctx.fillStyle = '#a7c4bf'; ctx.fillText(k, P + 30, qy + 26); ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.font = `800 38px ${F}`; ctx.fillText(v, W - P - 30, qy + 26); ctx.textAlign = 'left'; ctx.font = `600 36px ${F}`; qy += 52;
+    });
+  }
+  y += payH + 24;
+  ctx.fillStyle = '#0f766e'; ctx.font = `800 44px ${D}`; ctx.textAlign = 'center'; ctx.fillText('Cảm ơn bạn đã đặt hàng!', W / 2, y + 40); ctx.textAlign = 'left';
+  return await new Promise(res => cv.toBlob(res, 'image/png'));
+}
+async function showCustomerImage(o, imgSel, btnSel, text){
+  let blob = null;
+  try { blob = await drawCustomerImage(o); } catch(e){}
+  const im = $(imgSel); if (!im) return;
+  if (!blob){ im.replaceWith(Object.assign(document.createElement('p'), { className: 'hint', textContent: 'Máy này chưa tạo được ảnh. Dùng nút Copy tin nhắn nhé.' })); $(btnSel).hidden = true; return; }
+  im.src = URL.createObjectURL(blob);
+  const file = new File([blob], `don-${o.maDon}.png`, { type: 'image/png' });
+  $(btnSel).onclick = async () => {
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: text || '' }); return; } } catch(e){ if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); toast('Đã copy ảnh, dán vào Zalo'); }
+    catch(e){ const a = document.createElement('a'); a.href = im.src; a.download = file.name; a.click(); toast('Đã tải ảnh. Hoặc giữ tay vào ảnh → Lưu ảnh'); }
   };
 }
+/* tin nhắn tình trạng đơn gửi khách */
+function statusMsg(o){
+  return `Đơn hàng của ${o.khach} (${o.sdt})\n${itemsText(o)}\n` +
+    (o.label ? `Mã vận đơn GHTK: ${o.label}\nTrạng thái: ${o.status}\nXem hành trình: ${trackUrl(o.label)}` : `Trạng thái: ${o.huy ? 'Đơn đã huỷ' : 'Shop đang chuẩn bị hàng, chưa có mã vận đơn'}`) +
+    (o.pay === 'CK full' ? '\nĐã chuyển khoản, nhận hàng không trả thêm.' : `\nKhi nhận hàng trả shipper: ${vnd(o.cod || o.thu)}`);
+}
+const OMAP = {};
+document.addEventListener('click', e => {
+  const m = e.target.closest('[data-omsg]'), g = e.target.closest('[data-oimg]');
+  if (m) copyText(statusMsg(OMAP[m.dataset.omsg]));
+  if (g){
+    const o = OMAP[g.dataset.oimg];
+    openSheet(head('Ảnh đơn gửi khách') + `<p class="hint" style="margin:0">Không có giá gốc, lãi. ${o.pay === 'CK full' ? 'Có mã QR chuyển khoản.' : ''}</p><img class="cimg" id="oImg" alt="Ảnh đơn"><button class="btn acc" type="button" id="oShare">📤 Lưu / gửi ảnh cho khách</button><p class="hint">Không gửi được thì giữ tay vào ảnh → Lưu ảnh.</p>`);
+    showCustomerImage(o, '#oImg', '#oShare', statusMsg(o));
+  }
+});
+const acts = o => (OMAP[o.maDon] = o, `<div class="acts"><button type="button" data-omsg="${esc(o.maDon)}">💬 Copy gửi khách</button><button type="button" data-oimg="${esc(o.maDon)}">📷 Ảnh gửi khách</button></div>`);
+
+/* ================= TRA ĐƠN (SĐT khách → mã vận đơn) ================= */
+$('#trF').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('#trQ').value.toUpperCase().replace(/\s/g, '');
+  if (q.length < 6){ $('#trR').innerHTML = '<p class="err">Nhập SĐT khách hoặc mã vận đơn nhé</p>'; return; }
+  $('#trR').innerHTML = '<div class="empty"><span class="spin dark"></span><br>Đang tra cứu, hỏi trạng thái GHTK…</div>';
+  try {
+    const j = await api('track', { ma: me.ma, sdt: me.sdt, q }, true);
+    $('#trR').innerHTML = j.orders.length ? j.orders.map(o => `<div class="ord">
+      <div class="h"><span>${esc(o.maDon)}</span><span>${o.time ? esc(new Date(o.time).toLocaleDateString('vi-VN')) : ''}</span></div>
+      <div class="k">${esc(o.khach)} · ${esc(o.sdt)}</div>
+      <div class="it">${esc(itemsText(o))}</div>
+      ${o.label ? `<div class="vd"><span>Mã vận đơn</span><b>${esc(o.label)}</b><button class="cp" type="button" data-copy="${esc(o.label)}">Copy</button><a href="${esc(trackUrl(o.label))}" target="_blank" rel="noopener">Xem hành trình →</a></div>` : '<div class="stt">Chưa có mã vận đơn (shop chưa gửi GHTK)</div>'}
+      ${journey(o)}
+      <div class="stt">Trạng thái: <b>${esc(o.status || 'Chờ shop duyệt')}</b></div>
+      <div style="font-size:13px;color:var(--ink2);margin-top:6px">${o.pay === 'CK full' ? 'Khách CK full · shipper không thu' : 'Shipper thu của khách: ' + vnd(o.cod)}</div>
+      ${acts(o)}</div>`).join('') : '<div class="empty">Không tìm thấy đơn nào của bạn với số / mã này.</div>';
+  } catch(x){ $('#trR').innerHTML = `<p class="err">${esc(x.message)}</p>`; }
+};
 
 /* ================= ĐƠN CỦA TÔI ================= */
 const trackUrl = l => 'https://i.ghtk.vn/' + encodeURIComponent(l);
@@ -748,6 +906,7 @@ function renderOrders(){
       <div class="stt">Trạng thái: <b>${esc(o.status || 'Chờ shop duyệt')}</b></div>
       <div class="money2"><span>Thu khách<b>${vnd(o.thu)}</b></span><span>Giá gốc<b>${vnd(o.goc)}</b></span><span>Ship<b>${o.freeship ? 'Freeship' : vnd(o.ship || SHIP)}</b></span><span>Lãi<b style="color:${o.lai < 0 ? 'var(--bad)' : 'var(--ok)'}">${vnd(o.lai)}</b></span></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--ink2)"><span>${o.pay === 'CK full' ? 'Khách CK full · COD 0đ' : 'COD · shipper thu ' + vnd(o.cod)}</span>${laiPill(o)}</div>
+      ${acts(o)}
     </div>`).join('') : `<div class="empty">${ORD.orders.length ? 'Không có đơn trong mục này.' : 'Bạn chưa có đơn nào. Vào Kho hàng chọn giày cho khách nhé!'}</div>`);
 }
 $('#ofilter').onclick = e => { if (e.target.closest('#reload')) return loadOrders(true); const b = e.target.closest('[data-f]'); if (b){ ofilter = b.dataset.f; renderOrders(); } };
