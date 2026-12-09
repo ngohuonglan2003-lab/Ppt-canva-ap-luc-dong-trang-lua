@@ -963,7 +963,7 @@ function openOrders(mode){
   openSheet(head(mode==='lookup' ? 'Tra cứu mã vận đơn' : 'Đơn của tôi') +
     `<div class="szwarn" style="background:#eaf2ff;border-color:#0068ff;color:#1e3a8a"><b>Tra cứu trạng thái đơn:</b><br>
      • <b>Khách đặt hàng trên trang web này</b>: nhập <b>số điện thoại</b> bạn đã dùng để đặt hàng. Trạng thái đơn sẽ hiện ra ngay.<br>
-     • <b>Khách mua qua Zalo (nhắn tin trực tiếp với shop)</b>: shop sẽ gửi <b>mã vận đơn</b> cho bạn. Nhập mã đó vào đây để xem trạng thái (chỉ cần nhập dãy số cuối, ví dụ 1341679325).</div>
+     • <b>Khách mua qua Zalo (nhắn tin trực tiếp với shop)</b>: shop sẽ gửi <b>mã vận đơn</b> cho bạn. Nhập mã đó vào đây để xem trạng thái. Nhập <b>10 số cuối</b> (ví dụ 1341679325) hoặc <b>nhập đủ cả mã</b> (ví dụ S100694.BO.MB18-03-G6.1341679325) đều được.</div>
      <form class="lookup" id="lk"><input id="lkp" type="text" autocomplete="off" placeholder="SĐT hoặc mã vận đơn" aria-label="Số điện thoại hoặc mã vận đơn" value="${esc(store.get('cust_v1',{}).phone||'')}"><button>Tra cứu</button></form>
      <div id="lkr">${mode==='lookup' ? '' : ordersHtml(mine)}</div>`, 'orders');
   $('#lk').onsubmit = async e => {
