@@ -303,6 +303,10 @@ function onOpen() {
     .addItem('Cập nhật trạng thái giao hàng', 'capNhatTrangThai')
     .addItem('Tạo lại link ảnh đơn (tất cả)', 'taoLinkTatCa')
     .addToUi();
+  SpreadsheetApp.getUi().createMenu('📷 Ảnh giày')
+    .addItem('1. Tạo thư mục ảnh theo hãng / mẫu trên Drive', 'taoThuMucAnh')
+    .addItem('2. Đưa ảnh chi tiết trong thư mục lên web', 'capNhatAnhChiTiet')
+    .addToUi();
 }
 
 function nhapToken() {
@@ -472,6 +476,7 @@ function capNhatHot() {
 
 function capNhatTrangThai() {
   try { capNhatHot(); } catch (e) { Logger.log('Hot: ' + e.message); }
+  try { capNhatAnhChiTiet(true); } catch (e) { Logger.log('Ảnh: ' + e.message); }
   if (!token_()) return;
   layout_();
   var sh = sheet_(), v = sh.getDataRange().getValues();
@@ -493,4 +498,77 @@ function testDon() {
     items: JSON.stringify([{ name: 'Nike AF1 đen vệt vàng', size: 37, qty: 1, price: 99000,
       img: 'https://raw.githubusercontent.com/ngohuonglan2003-lab/xagiaygiare/claude/optimistic-franklin-7vw7bp/shop-giay/img/nike-af1-vang.jpg' }])
   } });
+}
+
+
+/* ---------------- Ảnh giày trên Google Drive ----------------
+ * Drive / "Ảnh giày theo hãng - Xả Giày Giá Rẻ" / <Hãng> / <Tên mẫu> /
+ *   - "0 - Ảnh chính.jpg": ảnh đang hiện trên web (để bạn nhận ra mẫu)
+ *   - Bạn tải thêm ảnh chi tiết vào đúng thư mục mẫu đó (tên gì cũng được, web xếp theo tên file)
+ * Menu 📷 Ảnh giày → 2 (hoặc tự chạy mỗi giờ): ảnh mới được chia sẻ "ai có link đều xem"
+ * và ghi vào cột "Ảnh chi tiết" của Sheet Kho giày → web tự hiện. */
+var THU_MUC_GOC = 'Ảnh giày theo hãng - Xả Giày Giá Rẻ';
+var COT_THU_MUC = 'Thư mục ảnh (Drive)';
+function khoGiay_() {
+  var kho = SpreadsheetApp.openById(KHO_GIAY_ID).getSheetByName('Kho giày');
+  var H = kho.getRange(1, 1, 1, kho.getLastColumn()).getValues()[0].map(String);
+  var c = function (t) { return H.findIndex(function (h) { return h.indexOf(t) === 0; }); };
+  var cTM = c(COT_THU_MUC);
+  if (cTM < 0) { cTM = H.length; kho.getRange(1, cTM + 1).setValue(COT_THU_MUC).setFontWeight('bold'); }
+  return { kho: kho, ten: c('Tên mẫu'), hang: c('Hãng'), anh: c('Ảnh chính'), ct: c('Ảnh chi tiết'), tm: cTM };
+}
+function thuMucCon_(cha, ten) {
+  var it = cha.getFoldersByName(ten);
+  return it.hasNext() ? it.next() : cha.createFolder(ten);
+}
+function taoThuMucAnh() {
+  var k = khoGiay_(), d = k.kho.getDataRange().getValues(), batDau = Date.now(), lam = 0, con = 0;
+  var it = DriveApp.getFoldersByName(THU_MUC_GOC), goc = it.hasNext() ? it.next() : DriveApp.createFolder(THU_MUC_GOC);
+  var daDung = {};
+  for (var i = 1; i < d.length; i++) {
+    var ten = String(d[i][k.ten] || '').trim(); if (!ten) continue;
+    if (String(d[i][k.tm] || '')) continue;                          // đã có thư mục
+    if (Date.now() - batDau > 4.5 * 60 * 1000) { con++; continue; }  // gần hết 6 phút: để lần sau
+    var hang = String(d[i][k.hang] || 'Khác').trim() || 'Khác';
+    var tenTM = ten.replace(/[\/\\]/g, '-'); if (daDung[hang + '|' + tenTM]) tenTM += ' (' + (i + 1) + ')'; daDung[hang + '|' + tenTM] = 1;
+    var tm = thuMucCon_(thuMucCon_(goc, hang), tenTM);
+    var url = anhThat_(String(d[i][k.anh] || ''));
+    if (url && !tm.getFilesByName('0 - Ảnh chính.jpg').hasNext()) {
+      try { tm.createFile(UrlFetchApp.fetch(url).getBlob().setName('0 - Ảnh chính.jpg')); } catch (e) {}
+    }
+    k.kho.getRange(i + 1, k.tm + 1).setValue(tm.getUrl());
+    lam++;
+  }
+  SpreadsheetApp.getUi().alert('Đã tạo thư mục cho ' + lam + ' mẫu trong Drive → "' + THU_MUC_GOC + '".' +
+    (con ? '\nCòn ' + con + ' mẫu chưa làm (hết giờ chạy) — bấm lại mục 1 một lần nữa.' : '\nXong hết!') +
+    '\n\nTải ảnh chi tiết vào thư mục của từng mẫu, rồi bấm "2. Đưa ảnh chi tiết lên web".');
+}
+function anhThat_(u) {
+  var m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([-\w]{20,})/);
+  return m ? 'https://drive.google.com/uc?export=download&id=' + m[1] : (/^https?:/.test(u) ? u : '');
+}
+function capNhatAnhChiTiet(imLang) {
+  var k = khoGiay_(), d = k.kho.getDataRange().getValues(), doi = 0;
+  for (var i = 1; i < d.length; i++) {
+    var m = String(d[i][k.tm] || '').match(/folders\/([-\w]{20,})/); if (!m) continue;
+    var tm; try { tm = DriveApp.getFolderById(m[1]); } catch (e) { continue; }
+    var files = [], f = tm.getFiles();
+    while (f.hasNext()) { var x = f.next(); if (/^image\//.test(x.getMimeType()) && x.getName().indexOf('0 - Ảnh chính') !== 0) files.push(x); }
+    files.sort(function (a, b) { return a.getName().localeCompare(b.getName(), 'vi', { numeric: true }); });
+    var links = files.map(function (x) {
+      if (x.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) { try { x.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {} }
+      return 'https://drive.google.com/file/d/' + x.getId() + '/view';
+    });
+    // giữ link ảnh chi tiết cũ không phải từ thư mục này (vd ảnh trên GitHub), thêm ảnh trong thư mục
+    // giữ các link cũ (ảnh GitHub, link Drive bạn tự dán); bỏ link của ảnh đã xoá khỏi Drive; thêm ảnh mới trong thư mục
+    var cu = String(d[i][k.ct] || '').split(/[\s,;]+/).filter(function (u) {
+      if (!/^https?:/.test(u) || links.indexOf(u) >= 0) return false;
+      var id = (u.match(/drive\.google\.com\/file\/d\/([-\w]{20,})/) || [])[1];
+      if (!id) return true;
+      try { return !DriveApp.getFileById(id).isTrashed(); } catch (e) { return false; }
+    });
+    var moi = cu.concat(links).join('\n');
+    if (moi !== String(d[i][k.ct] || '').trim()) { k.kho.getRange(i + 1, k.ct + 1).setValue(moi); doi++; }
+  }
+  if (imLang !== true) SpreadsheetApp.getUi().alert(doi ? 'Đã cập nhật ảnh chi tiết cho ' + doi + ' mẫu. Tải lại web là thấy.' : 'Không có ảnh mới nào.');
 }
