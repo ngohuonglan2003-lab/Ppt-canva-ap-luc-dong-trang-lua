@@ -44,6 +44,8 @@ window.SHOP = {
    tag: nhãn nhỏ (vd "Hot", "Mới", "Sale") · added: ngày lên mẫu
    ========================================================= */
 window.PRODUCTS = [
+  {"id": "mlb-mule-ny-den-hoa-tiet", "name": "MLB Mule NY đen họa tiết chữ màu", "brand": "MLB", "price": 130000, "sizes": [36, 37, 38, 39, 40], "imgs": ["img/mlb-mule-ny-den-hoa-tiet.jpg"], "tag": "Hàng mới về", "desc": "New full box", "added": "2026-12-09"},
+  {"id": "adidas-campus-xam-soc-do", "name": "Adidas Campus xám sọc đỏ", "brand": "Adidas", "price": 170000, "sizes": [36, 37, 38, 39, 40, 41, 42, 43, 44], "imgs": ["img/adidas-campus-xam-soc-do.jpg"], "tag": "Hàng mới về", "desc": "New full box", "added": "2026-12-09"},
   {"id": "adidas-adifom-superstar-suc-trang", "name": "Adidas Adifom Superstar sục trắng", "brand": "Adidas", "price": 99000, "sizes": [36, 37, 38, 39, 40, 41, 42, 43], "imgs": ["img/drive/IMG_0393.jpg"], "tag": "", "desc": "New full box", "added": "2026-11-30"},
   {"id": "adidas-adifom-superstar-en", "name": "Adidas Adifom Superstar đen", "brand": "Adidas", "price": 130000, "sizes": [39, 40], "imgs": ["img/drive/IMG_0392.jpg"], "tag": "Sắp hết", "desc": "New full box", "added": "2026-11-30"},
   {"id": "adidas-stan-smith-e-on-got-xanh-la", "name": "Adidas Stan Smith đế độn gót xanh lá", "brand": "Adidas", "price": 130000, "sizes": [36, 37, 38, 39], "imgs": ["img/drive/IMG_0391.jpg"], "tag": "", "desc": "New full box", "added": "2026-11-30"},
