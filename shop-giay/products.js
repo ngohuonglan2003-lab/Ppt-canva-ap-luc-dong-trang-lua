@@ -44,6 +44,9 @@ window.SHOP = {
    tag: nhãn nhỏ (vd "Hot", "Mới", "Sale") · added: ngày lên mẫu
    ========================================================= */
 window.PRODUCTS = [
+  {"id": "mlb-mule-ny-kem-logo-den", "name": "MLB Mule NY kem logo đen viền đỏ", "brand": "MLB", "price": 130000, "sizes": [35, 36, 37, 38, 39, 40], "imgs": ["img/mlb-mule-ny-kem-logo-den.jpg"], "tag": "Hàng mới về", "desc": "New full box", "added": "2026-12-10"},
+  {"id": "mlb-mule-ny-denim-xanh", "name": "MLB Mule NY denim xanh monogram", "brand": "MLB", "price": 130000, "sizes": [35, 36, 37, 38, 39, 40], "imgs": ["img/mlb-mule-ny-denim-xanh.jpg"], "tag": "Hàng mới về", "desc": "New full box", "added": "2026-12-10"},
+  {"id": "mlb-mule-ny-be-monogram", "name": "MLB Mule NY be monogram xanh navy", "brand": "MLB", "price": 130000, "sizes": [35, 36, 37, 38, 39, 40], "imgs": ["img/mlb-mule-ny-be-monogram.jpg"], "tag": "Hàng mới về", "desc": "New full box", "added": "2026-12-10"},
   {"id": "mlb-mule-ny-den-hoa-tiet", "name": "MLB Mule NY đen họa tiết chữ màu", "brand": "MLB", "price": 130000, "sizes": [36, 37, 38, 39, 40], "imgs": ["img/mlb-mule-ny-den-hoa-tiet.jpg"], "tag": "Hàng mới về", "desc": "New full box", "added": "2026-12-09"},
   {"id": "adidas-campus-xam-soc-do", "name": "Adidas Campus xám sọc đỏ", "brand": "Adidas", "price": 170000, "sizes": [36, 37, 38, 39, 40, 41, 42, 43, 44], "imgs": ["img/adidas-campus-xam-soc-do.jpg"], "tag": "Hàng mới về", "desc": "New full box", "added": "2026-12-09"},
   {"id": "adidas-adifom-superstar-suc-trang", "name": "Adidas Adifom Superstar sục trắng", "brand": "Adidas", "price": 99000, "sizes": [36, 37, 38, 39, 40, 41, 42, 43], "imgs": ["img/drive/IMG_0393.jpg"], "tag": "", "desc": "New full box", "added": "2026-11-30"},
