@@ -36,7 +36,8 @@
   const vnd = n => Number(n || 0).toLocaleString('vi-VN') + 'đ';
   let d;
   try {
-    const b64 = location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = new URLSearchParams(location.search).get('d') || location.hash.slice(1);
+    const b64 = decodeURIComponent(raw).replace(/ /g, '+').replace(/-/g, '+').replace(/_/g, '/');
     const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
     d = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
   } catch (e) { document.querySelector('.wrap').innerHTML = '<h1>Link ảnh đơn bị lỗi</h1><p>Mở lại từ cột "📷 Đơn gửi người đóng" trong Google Sheet.</p>'; return; }

@@ -154,7 +154,7 @@ function ganLinkAnhDon_(row) {
     g: cell('ghiChu'), c: +cell('thuCod') || 0, t: +cell('tong') || 0, h: hinh, d: ngay, m: cell('maNoiBo'),
     v: String(cell('maVanDon') || '').split('.').pop().replace(/\D/g, '').slice(-6),
     i: items.map(function (it) { return [it.name, it.size, +it.qty || 1]; }), im: anh };
-  var url = WEB_ANH_DON + '#' + Utilities.base64EncodeWebSafe(JSON.stringify(d), Utilities.Charset.UTF_8);
+  var url = WEB_ANH_DON + '?d=' + Utilities.base64EncodeWebSafe(JSON.stringify(d), Utilities.Charset.UTF_8);
   sh.getRange(row, COT.anhDon).setFormula('=HYPERLINK("' + url + '";"📷 Mở ảnh đơn")');
 }
 /** Chạy 1 lần sau khi dán code: tạo link ảnh đơn cho tất cả đơn đang có */
