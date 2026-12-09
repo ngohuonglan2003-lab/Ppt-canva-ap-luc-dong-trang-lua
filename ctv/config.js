@@ -1,0 +1,23 @@
+/* =========================================================
+   CẤU HÌNH WEB CỘNG TÁC VIÊN (CTV) — sửa thông tin ở đây
+   ========================================================= */
+window.CTV = {
+  name: "Xả Giày Giá Rẻ",
+  // Link Apps Script của Sheet "Đơn CTV - Xả Giày Giá Rẻ" (dạng https://script.google.com/macros/s/.../exec)
+  // Để trống thì web chỉ xem được kho, chưa đăng ký / đặt đơn được.
+  apiUrl: "",
+  // Sheet "Kho giày" (dùng chung với web khách lẻ). Web CTV đọc thêm cột: Giá CTV, Số lượng CTV (size:SL), Hiện web CTV
+  productSheet: "https://docs.google.com/spreadsheets/d/1QqG1nJ4uhhmGLW5oNXd3A4Yu8Z3kk_YIwZZSksHPU_s/gviz/tq?tqx=out:csv&sheet=Kho%20gi%C3%A0y",
+  shipFee: 30000,            // phí ship trừ vào lãi mỗi đơn (shop tick Freeship thì không trừ)
+  bank: {                    // tài khoản shop — khách "chuyển khoản full" chuyển vào đây
+    bin: "BIDV",
+    accountNo: "8849249410",
+    accountName: "NGO HUONG LAN"
+  },
+  contact: {
+    zalo: "0328770101",      // Zalo shop (CTV bấm để hỏi)
+    zaloName: "Ngô Hương Lan"
+  },
+  // Ảnh cũ trong thư mục shop-giay/img (đường dẫn tương đối trong Sheet)
+  imageBase: "https://raw.githubusercontent.com/ngohuonglan2003-lab/xagiaygiare/claude/optimistic-franklin-7vw7bp/shop-giay/"
+};

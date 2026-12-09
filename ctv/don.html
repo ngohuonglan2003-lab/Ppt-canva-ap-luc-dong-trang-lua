@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ảnh đơn CTV</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#eef7f5;--ink:#0f2a28;--ink2:#55706c;--pink:#0f766e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,sans-serif}
+  .wrap{max-width:560px;margin:0 auto;padding:16px}
+  h1{font-size:20px;margin:4px 0 12px}
+  #img{width:100%;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.12);background:#fff;min-height:200px}
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;height:54px;border:0;border-radius:999px;font-size:18px;font-weight:700;margin-top:10px;cursor:pointer;color:#fff;background:#0068ff;text-decoration:none}
+  .btn.soft{background:#fff;color:var(--ink);border:2px solid #d5e7e3}
+  .hint{color:var(--ink2);font-size:14px;text-align:center;margin:8px 0 0}
+  pre{white-space:pre-wrap;background:#fff;border-radius:14px;padding:12px;font-family:inherit;font-size:14px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f2a28;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📷 Ảnh đơn CTV gửi người đóng</h1>
+  <img id="img" alt="Ảnh đơn hàng">
+  <button class="btn" id="share">Gửi ảnh qua Zalo</button>
+  <p class="hint">Hoặc giữ tay vào ảnh → <b>Lưu ảnh</b> / <b>Sao chép</b>, rồi gửi Zalo cho người đóng.</p>
+  <button class="btn soft" id="copy">Copy chữ (tên · SĐT · COD · địa chỉ)</button>
+  <pre id="txt"></pre>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(async function(){
+  const $ = s => document.querySelector(s);
+  const vnd = n => Number(n || 0).toLocaleString('vi-VN') + 'đ';
+  let d;
+  try {
+    const raw = new URLSearchParams(location.search).get('d') || location.hash.slice(1);
+    const b64 = decodeURIComponent(raw).replace(/ /g, '+').replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+    d = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+  } catch (e) { document.querySelector('.wrap').innerHTML = '<h1>Link ảnh đơn bị lỗi</h1><p>Mở lại từ cột "📷 Đơn gửi người đóng" trong Sheet Đơn CTV.</p>'; return; }
+
+  const KIEU = { full: ['CTV · CK FULL', '#8b5cf6'], cod: ['CTV · THU COD', '#0f766e'] };
+  const [kieu0, mau] = KIEU[d.h] || KIEU.cod, kieu = kieu0 + (d.k ? ' · ' + d.k : '');
+  const items = (d.i || []).map(x => ({ name: x[0], size: x[1], qty: +x[2] || 1 }));
+  let k = 0; items.forEach((it, j) => { it.img = (d.ii || [])[j] || (d.im || [])[k] || ''; k += it.qty; });
+  const text = `${kieu}${d.v ? ' · MÃ ĐƠN ' + d.v : ''}\nTên: ${d.n}\nSĐT: ${d.p}\nĐịa chỉ: ${d.a}\n${d.g ? 'Ghi chú: ' + d.g + '\n' : ''}THU COD: ${vnd(d.c)}`;
+  $('#txt').textContent = text;
+
+  const loadImg = src => new Promise(res => { if (!src) return res(null); const im = new Image(); im.crossOrigin = 'anonymous';
+    const t = setTimeout(() => res(null), 8000); im.onload = () => { clearTimeout(t); res(im); }; im.onerror = () => { clearTimeout(t); res(null); }; im.src = src; });
+  const wrap = (ctx, s, w) => { const out = []; let line = ''; String(s).split(' ').forEach(x => { const t = line ? line + ' ' + x : x; if (ctx.measureText(t).width > w && line){ out.push(line); line = x; } else line = t; }); if (line) out.push(line); return out; };
+  try { await document.fonts.ready; } catch (e) {}
+  const imgs = await Promise.all(items.map(it => loadImg(it.img)));
+  const W = 1080, P = 50, F = '"Be Vietnam Pro", sans-serif', D = '"Baloo 2", "Be Vietnam Pro", sans-serif';
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  ctx.font = `600 36px ${F}`;
+  const addr = wrap(ctx, 'Địa chỉ: ' + d.a, W - P * 2 - 40), note = d.g ? wrap(ctx, 'Ghi chú: ' + d.g, W - P * 2 - 40) : [];
+  const ROW = 280, infoH = 60 + 56 * 2 + 48 * (addr.length + note.length) + 30;
+  const H = 150 + 170 + infoH + 30 + items.length * (ROW + 20) + 40;
+  cv.width = W; cv.height = H;
+  ctx.fillStyle = '#eef7f5'; ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = 'middle';
+  // đầu ảnh: loại đơn
+  ctx.fillStyle = mau; ctx.fillRect(0, 0, W, 150);
+  ctx.fillStyle = '#fff'; ctx.font = `800 62px ${D}`; ctx.fillText(kieu, P, 70);
+  ctx.font = `600 30px ${F}`; ctx.fillText(d.d || '', P, 122);
+  ctx.textAlign = 'right'; ctx.font = `800 40px ${D}`;
+  ctx.fillText(d.v ? 'MÃ ĐƠN ' + d.v : 'CHƯA CÓ MÃ VẬN ĐƠN', W - P, 120); ctx.textAlign = 'left';
+  // THU COD thật to
+  let y = 150;
+  ctx.fillStyle = '#0f2a28'; ctx.fillRect(0, y, W, 170);
+  ctx.fillStyle = '#fff'; ctx.font = `700 38px ${F}`; ctx.fillText('THU COD', P, y + 52);
+  ctx.font = `800 96px ${D}`; ctx.fillStyle = d.c > 0 ? '#ffd84d' : '#c4b5fd'; ctx.fillText(vnd(d.c), P, y + 118);
+  y += 170 + 20;
+  // khách
+  const rr = (x, yy, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, yy); ctx.arcTo(x + w, yy, x + w, yy + h, r); ctx.arcTo(x + w, yy + h, x, yy + h, r); ctx.arcTo(x, yy + h, x, yy, r); ctx.arcTo(x, yy, x + w, yy, r); ctx.closePath(); };
+  ctx.fillStyle = '#fff'; rr(P, y, W - P * 2, infoH, 28); ctx.fill();
+  let ty = y + 50; ctx.fillStyle = '#3b1f1a';
+  ctx.font = `800 46px ${D}`; ctx.fillText(d.n, P + 24, ty); ty += 58;
+  ctx.font = `700 42px ${F}`; ctx.fillText('SĐT: ' + d.p, P + 24, ty); ty += 56;
+  ctx.font = `600 36px ${F}`; addr.forEach(l => { ctx.fillText(l, P + 24, ty); ty += 48; });
+  ctx.fillStyle = '#b4232a'; note.forEach(l => { ctx.fillText(l, P + 24, ty); ty += 48; });
+  y += infoH + 20;
+  // từng đôi
+  items.forEach((it, i) => {
+    ctx.fillStyle = '#fff'; rr(P, y, W - P * 2, ROW, 28); ctx.fill();
+    const s = ROW - 30, ix = P + 15, iy = y + 15;
+    ctx.save(); rr(ix, iy, s, s, 22); ctx.clip();
+    const im = imgs[i];
+    if (im){ const r = Math.max(s / im.width, s / im.height); ctx.drawImage(im, ix + (s - im.width * r) / 2, iy + (s - im.height * r) / 2, im.width * r, im.height * r); }
+    else { ctx.fillStyle = '#d5e7e3'; ctx.fillRect(ix, iy, s, s); }
+    ctx.restore();
+    const tx = ix + s + 28, tw = W - P - 20 - tx;
+    ctx.fillStyle = '#3a1c17'; ctx.font = `800 40px ${D}`;
+    const nl = wrap(ctx, `${i + 1}) ${it.name}`, tw).slice(0, 2); nl.forEach((l, j) => ctx.fillText(l, tx, y + 50 + j * 46));
+    const by = y + 50 + nl.length * 46 + 40;
+    ctx.fillStyle = '#0f766e'; rr(tx, by - 36, 250, 72, 36); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = `800 46px ${D}`; ctx.fillText('SIZE ' + it.size, tx + 26, by + 2);
+    ctx.fillStyle = '#3a1c17'; ctx.font = `800 46px ${D}`; ctx.fillText('× ' + it.qty, tx + 275, by + 2);
+    y += ROW + 20;
+  });
+  ctx.strokeStyle = mau; ctx.lineWidth = 20; ctx.strokeRect(10, 10, W - 20, H - 20);
+  const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+  $('#img').src = URL.createObjectURL(blob);
+  const file = new File([blob], `don-ctv-${(d.n || 'khach').replace(/\s+/g, '-')}.png`, { type: 'image/png' });
+  const toast = t => { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; setTimeout(() => el.style.display = 'none', 1800); };
+  $('#share').onclick = async () => {
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); toast('Đã copy ảnh, dán vào Zalo'); }
+    catch (e) { toast('Giữ tay vào ảnh → Lưu ảnh'); }
+  };
+  $('#copy').onclick = () => navigator.clipboard.writeText(text).then(() => toast('Đã copy chữ')).catch(() => toast('Bôi đen chữ bên dưới để copy'));
+})();
+</script>
+</body>
+</html>
