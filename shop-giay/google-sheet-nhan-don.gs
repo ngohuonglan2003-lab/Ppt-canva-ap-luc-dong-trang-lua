@@ -48,7 +48,7 @@ var TIEU_DE = { thoiGian: 'Thời gian', sanPham: 'Sản phẩm', soDoi: 'Số �
   ship: 'Ship', tong: 'Tổng', coc: 'Cọc', thuCod: 'Thu COD', duyet: 'Duyệt', maVanDon: 'Mã vận đơn', phiGhtk: 'Phí GHTK',
   trangThai: 'Trạng thái', heThong: 'Ghi chú hệ thống', maNoiBo: 'Mã nội bộ', anhDon: '📷' };
 // Trang tạo ảnh đơn gửi người đóng (đổi nếu web chuyển sang link khác, vd Netlify)
-var WEB_ANH_DON = 'https://ngohuonglan2003-lab.github.io/Ppt-canva-ap-luc-dong-trang-lua/shop-giay/don.html';
+var WEB_ANH_DON = 'https://ngohuonglan2003-lab.github.io/xagiaygiare/shop-giay/don.html';
 function layout_() {
   var sh = sheet_(), H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function (h) { return String(h).trim(); });
   SO_COT = H.length; COT = {}; COT_ANH = [];
@@ -491,6 +491,6 @@ function testDon() {
     name: 'Khách thử', phone: '0900000000', province: 'Hà Nội', district: '', ward: 'Phường Hoàn Kiếm', street: '1 Tràng Tiền',
     note: '', pay: 'Đã cọc', subtotal: 99000, ship: 30000, total: 129000, deposit: 30000, cod: 99000,
     items: JSON.stringify([{ name: 'Nike AF1 đen vệt vàng', size: 37, qty: 1, price: 99000,
-      img: 'https://raw.githubusercontent.com/ngohuonglan2003-lab/Ppt-canva-ap-luc-dong-trang-lua/claude/optimistic-franklin-7vw7bp/shop-giay/img/nike-af1-vang.jpg' }])
+      img: 'https://raw.githubusercontent.com/ngohuonglan2003-lab/xagiaygiare/claude/optimistic-franklin-7vw7bp/shop-giay/img/nike-af1-vang.jpg' }])
   } });
 }

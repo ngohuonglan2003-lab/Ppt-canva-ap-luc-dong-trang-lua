@@ -33,7 +33,7 @@ window.SHOP = {
   // Ảnh "Khách đã nhận hàng": tab Feedback trong Sheet Kho giày (cột A link ảnh Drive, cột B ghi chú)
   feedbackSheet: "https://docs.google.com/spreadsheets/d/1QqG1nJ4uhhmGLW5oNXd3A4Yu8Z3kk_YIwZZSksHPU_s/gviz/tq?tqx=out:csv&sheet=Feedback",
   feedback: [],
-  imageBase: "https://raw.githubusercontent.com/ngohuonglan2003-lab/Ppt-canva-ap-luc-dong-trang-lua/claude/optimistic-franklin-7vw7bp/shop-giay/"
+  imageBase: "https://raw.githubusercontent.com/ngohuonglan2003-lab/xagiaygiare/claude/optimistic-franklin-7vw7bp/shop-giay/"
 };
 
 /* =========================================================

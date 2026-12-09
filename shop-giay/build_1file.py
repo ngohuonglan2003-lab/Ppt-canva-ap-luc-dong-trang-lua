@@ -24,7 +24,7 @@ def imgs(m):
     files = re.findall(r'"(img/[^"]+\.jpg)"', m.group(1))
     if not files:
         return m.group(0)
-    base = 'https://raw.githubusercontent.com/ngohuonglan2003-lab/Ppt-canva-ap-luc-dong-trang-lua/claude/optimistic-franklin-7vw7bp/shop-giay/'
+    base = 'https://raw.githubusercontent.com/ngohuonglan2003-lab/xagiaygiare/claude/optimistic-franklin-7vw7bp/shop-giay/'
     # ảnh chính nhúng sẵn, ảnh chi tiết tải từ GitHub (giữ file nhẹ)
     return f'file: "{files[0]}", imgs: ["{enc(files[0])}"' + ''.join(f', "{base}{f}"' for f in files[1:]) + ']'
 
