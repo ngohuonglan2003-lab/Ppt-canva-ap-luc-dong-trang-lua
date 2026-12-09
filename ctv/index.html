@@ -225,7 +225,7 @@
       <div class="f"><label for="lSdt">Số điện thoại đã đăng ký</label><input id="lSdt" name="sdt" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx"></div>
       <div class="err" id="lErr"></div>
       <button class="btn" id="lBtn">Đăng nhập</button>
-      <p class="hint" style="text-align:center;margin-top:10px">Máy này sẽ nhớ đăng nhập. Quên mã CTV? Nhắn Zalo shop.</p>
+      <p class="hint" style="text-align:center;margin-top:10px">Máy này sẽ nhớ đăng nhập. Quên mã CTV? <a id="zaloForgot" target="_blank" rel="noopener" style="color:var(--pri);font-weight:700">Nhắn Zalo shop</a>.</p>
     </form>
     <form id="regF" novalidate hidden>
       <div class="f"><label for="rTen">Họ và tên *</label><input id="rTen" name="ten" autocomplete="name" placeholder="Nguyễn Thị A"></div>
@@ -427,7 +427,7 @@ $('#editMe').onclick = () => {
 };
 $('#who').onclick = () => showTab('me');
 const zaloShop = C.contact && C.contact.zalo ? 'https://zalo.me/' + C.contact.zalo.replace(/\D/g, '') : '';
-if (zaloShop) $('#zaloShop').href = zaloShop; else $('#zaloShop').hidden = true;
+if (zaloShop) { $('#zaloShop').href = zaloShop; $('#zaloForgot').href = zaloShop; } else $('#zaloShop').hidden = true;
 function renderMe(){
   $('#meCard').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div class="code disp" style="font-size:28px;margin:0;padding:4px 14px">${esc(me.ma)}</div>
     <div><b style="font-size:18px">${esc(me.ten)}</b><br><span style="color:var(--ink2);font-size:14px">CTV ${esc(me.loai || '')}</span></div></div>
@@ -891,7 +891,7 @@ function laiPill(o){
 function renderOrders(){
   if (!ORD){ $('#stats').innerHTML = ''; $('#olist').innerHTML = `<div class="empty"><span class="spin dark"></span><br>Đang tải đơn và hỏi trạng thái GHTK…</div>`; return; }
   const s = ORD.sum || {};
-  $('#stats').innerHTML = `<div class="stat main"><small>Lãi chưa nhận (đơn đã giao thành công)</small><b class="disp">${vnd(s.chua)}</b><span class="note2">Muốn nhận lãi: nhắn Zalo shop</span></div>
+  $('#stats').innerHTML = `<div class="stat main"><small>Lãi chưa nhận (đơn đã giao thành công)</small><b class="disp">${vnd(s.chua)}</b><span class="note2">Muốn nhận lãi: ${zaloShop ? `<a href="${esc(zaloShop)}" target="_blank" rel="noopener" style="color:#fff;font-weight:800">nhắn Zalo shop →</a>` : 'nhắn Zalo shop'}</span></div>
     <div class="stat"><small>Lãi đang chờ</small><b class="disp" style="color:#b45309">${vnd(s.cho)}</b><span class="note2" style="color:var(--ink2)">đơn đang giao</span></div>
     <div class="stat"><small>Lãi đã nhận</small><b class="disp" style="color:#3730a3">${vnd(s.da)}</b><span class="note2" style="color:var(--ink2)">${s.tc || 0}/${s.soDon || 0} đơn thành công</span></div>`;
   const cnt = k => ORD.orders.filter(o => k === 'all' || kind(o) === k).length;

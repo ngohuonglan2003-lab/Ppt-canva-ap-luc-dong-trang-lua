@@ -16,8 +16,8 @@ window.CTV = {
     accountName: "HOANG HIEU NHAN"
   },
   contact: {
-    zalo: "0328770101",      // Zalo shop (CTV bấm để hỏi)
-    zaloName: "Ngô Hương Lan"
+    zalo: "0963483191",      // Zalo shop (CTV bấm "Nhắn Zalo shop" sẽ nhắn vào số này)
+    zaloName: "Hoàng Hiếu Nhân"
   },
   // Ảnh cũ trong thư mục shop-giay/img (đường dẫn tương đối trong Sheet)
   imageBase: "https://raw.githubusercontent.com/ngohuonglan2003-lab/xagiaygiare/claude/optimistic-franklin-7vw7bp/shop-giay/"
