@@ -869,14 +869,21 @@ function submit(f, t){
     let ok = false; try { ok = await orderArrived(phone, ma); } catch(e){}
     if (ok){ store.set('pending_v1', null); setStatus('ok'); return; }
     if (++k < waits.length) return check();
-    setStatus('retry');
-    body.set('back', location.href.split('#')[0]);
-    setTimeout(() => postNavigate(S.orderEndpoint, body), 1200);
+    // Không chuyển khách sang trang Google (dễ bị lỗi "không thể mở tệp") — nhờ khách gửi đơn qua Zalo
+    const txt = `ĐƠN ĐẶT GIÀY (${ma})\nHọ tên: ${name}\nSĐT: ${phone}\nĐịa chỉ: ${address}\n${lines.join('\n')}\nThanh toán: ${PAY[pay].label} · Thu COD ${vnd(t.total - deposit)}${note ? '\nGhi chú: ' + note : ''}`;
+    setStatus('fail', txt);
   }, waits[k]);
   check();
 }
-function setStatus(st){
+function setStatus(st, txt){
   const el = $('#sendStatus'); if (!el) return;
+  if (st === 'fail'){
+    el.className = 'note'; el.style.background = '#fee2e2'; el.style.color = '#b91c1c';
+    el.innerHTML = `<b>Mạng chậm, đơn chưa tự gửi được tới shop.</b><br>Bấm nút dưới: web sẽ copy đơn của bạn, bạn chỉ cần <b>dán vào Zalo</b> gửi shop là xong.
+      <a class="btn zbtn" id="sendZaloOrder" style="margin-top:8px" href="https://zalo.me/${esc(S.contact.zalo)}" target="_blank" rel="noopener">Copy đơn & mở Zalo shop</a>`;
+    $('#sendZaloOrder').addEventListener('click', () => { copyText(txt); const bk = $('#doneBack'); if (bk) bk.hidden = false; });
+    return;
+  }
   if (st === 'ok'){ el.className = 'note good'; el.innerHTML = '✅ Shop đã nhận đơn của bạn'; }
   else if (st === 'retry'){ el.className = 'note'; el.innerHTML = '⏳ Đang gửi lại đơn, đợi vài giây…'; }
   else { el.className = 'note'; el.innerHTML = '⏳ Đang gửi đơn tới shop…'; }
