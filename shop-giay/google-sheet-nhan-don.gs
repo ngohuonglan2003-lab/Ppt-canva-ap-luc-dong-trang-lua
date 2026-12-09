@@ -45,7 +45,7 @@ var TEN_TAB = 'Đơn hàng';
 var COT = {}, SO_COT = 0, COT_ANH = [];
 var TIEU_DE = { thoiGian: 'Thời gian', sanPham: 'Sản phẩm', soDoi: 'Số đôi', hoTen: 'Họ tên', sdt: 'SĐT', tinh: 'Tỉnh',
   huyen: 'Quận', xa: 'Phường', diaChi: 'Số nhà', ghiChu: 'Ghi chú', hinhThuc: 'Đã cọc', ckFull: 'CK full', tienGiay: 'Tiền giày',
-  ship: 'Ship', tong: 'Tổng', coc: 'Cọc', thuCod: 'Thu COD', duyet: 'Duyệt', maVanDon: 'Mã vận đơn', phiGhtk: 'Phí GHTK',
+  ship: 'Ship', freeShip: 'Freeship', tong: 'Tổng', coc: 'Cọc', thuCod: 'Thu COD', duyet: 'Duyệt', maVanDon: 'Mã vận đơn', phiGhtk: 'Phí GHTK',
   trangThai: 'Trạng thái', heThong: 'Ghi chú hệ thống', maNoiBo: 'Mã nội bộ', anhDon: '📷' };
 // Trang tạo ảnh đơn gửi người đóng (đổi nếu web chuyển sang link khác, vd Netlify)
 var WEB_ANH_DON = 'https://ngohuonglan2003-lab.github.io/xagiaygiare/shop-giay/don.html';
@@ -121,11 +121,16 @@ function doPost(e) {
     sh.appendRow(row);
     var r = sh.getLastRow();
     sh.getRange(r, COT.sanPham).setNote(JSON.stringify(items.map(function (it) { return { name: it.name, size: it.size, qty: it.qty, price: it.price }; })));
-    [COT.duyet, COT.hinhThuc, COT.ckFull].forEach(function (col) { if (col) sh.getRange(r, col).insertCheckboxes(); });
+    [COT.duyet, COT.hinhThuc, COT.ckFull, COT.freeShip].forEach(function (col) { if (col) sh.getRange(r, col).insertCheckboxes(); });
     if (p.pay === 'Đã cọc') sh.getRange(r, COT.hinhThuc).setValue(true);
     if (p.pay === 'CK full' && COT.ckFull) sh.getRange(r, COT.ckFull).setValue(true);
     // Cọc: tick "CK full" → = Tổng (COD 0đ); tick "Đã cọc" → 30K × số đôi; không tick → 0
     var L = function (k) { return chu_(COT[k]) + r; };
+    // Freeship: tick ô "Freeship" → Ship = 0đ, Tổng / Cọc (CK full) / Thu COD tự giảm theo
+    if (COT.freeShip && COT.tienGiay) {
+      sh.getRange(r, COT.ship).setFormula('=IF(' + L('freeShip') + ';0;' + (+p.ship || 0) + ')');
+      sh.getRange(r, COT.tong).setFormula('=' + L('tienGiay') + '+' + L('ship'));
+    }
     sh.getRange(r, COT.coc).setFormula('=IF(' + (COT.ckFull ? L('ckFull') : 'FALSE') + ';' + L('tong') + ';IF(' + L('hinhThuc') + ';30000*' + L('soDoi') + ';0))');
     sh.getRange(r, COT.thuCod).setFormula('=' + L('tong') + '-' + L('coc'));
     sh.setRowHeight(r, 110);
