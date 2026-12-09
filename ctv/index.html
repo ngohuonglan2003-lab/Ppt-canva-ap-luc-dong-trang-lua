@@ -203,6 +203,24 @@
   .cimg{width:100%;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.12);background:#fff;min-height:120px;margin:10px 0}
   .warnbox{background:var(--bad-soft);border:2px solid #fca5a5;color:#7f1d1d;border-radius:14px;padding:10px 12px;font-size:14px;margin:0 0 14px;line-height:1.5}
   .ro{background:var(--bg)!important;color:var(--ink2)}
+  .guide-cta{display:flex;align-items:center;gap:12px;width:100%;border:2px solid var(--acc);background:var(--acc-soft);border-radius:16px;padding:12px 14px;margin:12px 0 4px;cursor:pointer;text-align:left;color:#78350f}
+  .guide-cta b{display:block;font-size:16px}
+  .guide-cta span{font-size:13px}
+  .guide-cta i{font-style:normal;font-size:30px}
+  .guide h3{font-size:17px;margin:16px 0 6px;display:flex;gap:8px;align-items:center}
+  .guide h3 em{font-style:normal;background:var(--pri);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+  .guide ul{margin:0;padding-left:20px;font-size:14.5px;line-height:1.55}
+  .guide li{margin:3px 0}
+  .guide .no{color:var(--bad);font-weight:700}
+  .agree{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:14px;padding:10px 12px;margin:6px 0 10px;font-size:14px;cursor:pointer}
+  .agree input{width:20px;height:20px;accent-color:var(--pri);flex:none;margin-top:1px}
+  .paste{background:#f0fdfa;border:2px dashed #5eead4;border-radius:16px;padding:12px;margin-bottom:14px}
+  .paste textarea{width:100%;min-height:84px;border:2px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:15px;resize:vertical;background:#fff}
+  .paste .row{display:flex;gap:8px;margin-top:8px}
+  .paste .row button{flex:1}
+  .pres{font-size:13px;margin-top:8px;line-height:1.5}
+  .imgs-dl{display:grid;gap:10px}
+  .imgs-dl img{width:100%;border-radius:14px;background:#e3efec}
   .warnbar{background:var(--bad-soft);color:var(--bad);font-size:14px;font-weight:600;padding:8px 16px;text-align:center}
 </style>
 </head>
@@ -218,6 +236,7 @@
     <div class="perks"><span>✓ Giá gốc CTV</span><span>✓ Shop ship hộ</span><span>✓ Theo dõi đơn GHTK</span><span>✓ Xem lãi mọi lúc</span></div>
   </div></div>
   <div class="auth-card">
+    <button type="button" class="guide-cta" id="guideBtn"><i>📖</i><div><b>Người mới? Đọc hướng dẫn trước</b><span>Cách đăng ký đúng, đặt đơn, tính lãi — 2 phút</span></div></button>
     <div class="seg" role="tablist">
       <button type="button" class="on" data-seg="login" role="tab">Đăng nhập</button>
       <button type="button" data-seg="reg" role="tab">Đăng ký CTV mới</button>
@@ -245,6 +264,7 @@
       <div class="f"><label for="rZalo">Số Zalo *</label><input id="rZalo" name="zalo" type="tel" inputmode="tel" placeholder="Giống SĐT thì để trống"></div>
       <div class="f"><label for="rTenZalo">Tên Zalo *</label><input id="rTenZalo" name="tenZalo" placeholder="Tên hiện trên Zalo của bạn"></div>
       <div class="err" id="rErr"></div>
+      <label class="agree"><input type="checkbox" id="rAgree"><span>Tôi <b>đã đọc <a href="#" id="guideLink" style="color:var(--pri)">hướng dẫn</a></b>, và tôi <b>chưa từng đăng ký mã CTV nào</b> (đã có mã thì bấm Đăng nhập).</span></label>
       <button class="btn acc" id="rBtn">Đăng ký &amp; nhận mã CTV</button>
     </form>
   </div>
@@ -301,6 +321,7 @@
       </div>
       <button class="btn soft" id="editMe" type="button">✏️ Sửa Zalo / đổi SĐT đăng nhập</button>
       <button class="btn soft" id="sendMe" type="button">📤 Gửi thông tin cho shop</button>
+      <button class="btn soft" id="guideMe" type="button">📖 Hướng dẫn sử dụng</button>
       <a class="btn zalo" id="zaloShop" target="_blank" rel="noopener">💬 Nhắn Zalo shop</a>
       <button class="btn soft" id="logout" type="button">Đăng xuất</button>
     </section>
@@ -381,6 +402,7 @@ $('#regF').onsubmit = async e => {
   if (!phoneOk(d.sdt)) { err.textContent = 'Số điện thoại cần 10 số, bắt đầu bằng 0'; return f.sdt.focus(); }
   if (!phoneOk(d.zalo)) { err.textContent = 'Số Zalo cần 10 số'; return f.zalo.focus(); }
   if (!d.tenZalo) { err.textContent = 'Nhập tên Zalo nhé'; return f.tenZalo.focus(); }
+  if (!$('#rAgree').checked) { err.textContent = 'Đọc hướng dẫn và tick ô xác nhận trước khi đăng ký nhé'; return; }
   if (!confirm(`KIỂM TRA LẠI TRƯỚC KHI ĐĂNG KÝ\n\nHọ và tên: ${d.ten}\nLoại CTV: ${d.loai}\nSĐT đăng nhập: ${d.sdt}\nSố Zalo: ${d.zalo}\nTên Zalo: ${d.tenZalo}\n\nHọ tên và loại CTV KHÔNG sửa được sau khi đăng ký.\nBấm OK nếu đã đúng hết.`)) return;
   err.textContent = ''; busy($('#rBtn'), true, 'Đang đăng ký…');
   try {
@@ -435,7 +457,7 @@ async function openRegCard(c, first){
     <p class="hint">Cách gửi: bấm <b>Gửi ảnh + tin nhắn cho shop</b> → chọn <b>Zalo</b> → chọn shop. Nếu Zalo chỉ nhận ảnh, bấm <b>Copy tin nhắn</b> rồi dán vào khung chat.</p>
     <pre style="white-space:pre-wrap;background:var(--bg);border-radius:14px;padding:12px;font:500 14px/1.5 'Be Vietnam Pro',sans-serif">${esc(text)}</pre>
     ${first ? '<button class="btn" type="button" id="goShop">Xong, xem kho hàng →</button>' : ''}`);
-  if ($('#goShop')) $('#goShop').onclick = closeSheet;
+  if ($('#goShop')) $('#goShop').onclick = () => { closeSheet(); setTimeout(firstTour, 300); };
   $('#rCopy').onclick = () => copyText(text);
   let blob = null; try { blob = await drawRegCard(c); } catch(e){}
   const im = $('#rImg'); if (!im) return;
@@ -451,11 +473,67 @@ async function openRegCard(c, first){
     if (zaloShop) setTimeout(() => window.open(zaloShop, '_blank'), 1200);
   };
 }
+/* ---------- Hướng dẫn cho người mới ---------- */
+const GUIDE = () => `<div class="guide">
+  <div class="warnbox" style="margin-top:0">⚠️ <b>Mỗi người chỉ đăng ký 1 mã CTV, 1 lần duy nhất.</b> Đã có mã rồi thì bấm <b>Đăng nhập</b>, không đăng ký lại (kể cả khi đổi điện thoại). Quên mã → nhắn Zalo shop.</div>
+  <h3><em>1</em>Đăng ký (làm 1 lần)</h3>
+  <ul>
+    <li>Bấm <b>Đăng ký CTV mới</b>, điền <b>họ tên thật, đủ, có dấu</b> và <b>loại CTV</b> — <span class="no">không sửa được sau này</span>.</li>
+    <li><b>SĐT</b> là tài khoản đăng nhập. Số Zalo, tên Zalo thì sửa được.</li>
+    <li>Nhận <b>mã CTV</b> (vd CTV007) → bấm <b>Gửi ảnh + tin nhắn cho shop</b> qua Zalo để shop xác nhận.</li>
+    <li>Lần sau đăng nhập bằng <b>mã CTV + SĐT</b>. Máy sẽ tự nhớ.</li>
+  </ul>
+  <h3><em>2</em>Chọn giày</h3>
+  <ul>
+    <li>Tab <b>🏬 Kho hàng</b>: giá hiện trên web là <b>giá gốc CTV</b>, mỗi size ghi <b>còn mấy đôi</b>.</li>
+    <li>Bấm vào mẫu → <b>📥 Tải ảnh mẫu</b> để lấy ảnh đăng bán cho khách.</li>
+  </ul>
+  <h3><em>3</em>Đặt đơn cho khách</h3>
+  <ul>
+    <li>Chọn size → <b>Đặt đơn ngay</b> (nhiều đôi cho cùng 1 khách thì <b>Thêm vào giỏ</b>).</li>
+    <li>Copy tin khách nhắn (tên, SĐT, địa chỉ) → <b>dán vào ô "Dán thông tin khách"</b> → web tự điền. Kiểm tra lại tỉnh, phường.</li>
+    <li>Chọn <b>COD</b> (shipper thu tiền) hoặc <b>Khách chuyển khoản full cho shop</b> (web hiện mã QR, khách chuyển xong bạn gửi ảnh CK cho shop qua Zalo).</li>
+    <li>Nhập <b>số tiền thu của khách</b> → web tính lãi dự kiến → <b>Gửi đơn cho shop</b>.</li>
+  </ul>
+  <h3><em>4</em>Theo dõi đơn, báo khách</h3>
+  <ul>
+    <li>Mã <b>CTV00x-…</b> là <b>mã nội bộ</b>, <span class="no">không gửi cho khách</span>.</li>
+    <li>Shop duyệt xong → tab <b>🔎 Tra đơn</b> → nhập SĐT khách → có <b>mã vận đơn GHTK</b> → bấm <b>Copy tình trạng đơn gửi khách</b>.</li>
+    <li>Tab <b>📦 Đơn của tôi</b>: xem mọi đơn, trạng thái giao hàng cập nhật từ GHTK.</li>
+  </ul>
+  <h3><em>5</em>Lãi và nhận lãi</h3>
+  <ul>
+    <li><b>Lãi = Tiền thu của khách − Giá gốc − 30K ship.</b> Shop freeship đơn nào thì đơn đó không trừ 30K.</li>
+    <li>Chỉ đơn <b>giao thành công</b> mới tính lãi. Đơn hoàn / huỷ không có lãi.</li>
+    <li>Muốn nhận lãi: xem <b>Lãi chưa nhận</b> trong Đơn của tôi → nhắn Zalo shop.</li>
+  </ul>
+</div>`;
+function openGuide(){
+  openSheet(head('📖 Hướng dẫn cho người mới') + GUIDE() + `<button class="btn" type="button" id="gOk" style="margin-top:16px">Đã hiểu</button>`);
+  $('#gOk').onclick = () => { store.set('guideRead', true); closeSheet(); };
+}
+$('#guideBtn').onclick = openGuide;
+$('#guideLink').onclick = e => { e.preventDefault(); openGuide(); };
+$('#guideMe').onclick = openGuide;
+document.querySelector('[data-seg=reg]').addEventListener('click', () => { if (!store.get('guideRead', false)) openGuide(); });
+/* lần đầu vào app: 3 bước nhanh */
+function firstTour(){
+  if (store.get('tourDone', false)) return;
+  store.set('tourDone', true);
+  openSheet(head('Bắt đầu bán trong 3 bước') + `<div class="guide">
+    <h3><em>1</em>🏬 Kho hàng: chọn mẫu, xem size còn, tải ảnh mẫu đăng bán</h3>
+    <h3><em>2</em>📝 Đặt đơn: dán thông tin khách, nhập tiền thu khách, gửi shop</h3>
+    <h3><em>3</em>🔎 Tra đơn: shop duyệt xong, nhập SĐT khách lấy mã vận đơn gửi khách</h3>
+    <p class="hint">Xem lại hướng dẫn đầy đủ ở tab 👤 Tôi → 📖 Hướng dẫn sử dụng.</p></div>
+    <button class="btn" type="button" id="tOk">Bắt đầu</button>`);
+  $('#tOk').onclick = closeSheet;
+}
 function login(c){
   me = c; store.set('auth', c);
   document.body.classList.remove('auth'); $('#authView').hidden = true; $('#appView').hidden = false;
   $('#whoMa').textContent = c.ma; $('#whoTen').textContent = c.ten;
   renderMe(); showTab('shop');
+  setTimeout(() => { if (!sheet.classList.contains('show')) firstTour(); }, 400);
 }
 function logout(){
   if (!confirm('Đăng xuất khỏi máy này?')) return;
@@ -650,7 +728,8 @@ function openProduct(p){
       </div>
       <div class="err" id="pErr"></div>
       <button class="btn" type="button" id="addC">Thêm vào giỏ đơn</button>
-      <button class="btn acc" type="button" id="buyNow">Đặt đơn ngay</button>`);
+      <button class="btn acc" type="button" id="buyNow">Đặt đơn ngay</button>
+      ${p.imgs.length ? `<button class="btn soft" type="button" id="dlImg">📥 Tải ảnh mẫu (${p.imgs.length} ảnh) để đăng bán</button>` : ''}`);
     sheet.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { size = b.dataset.s; const m = stockOf(p, size); if (m != null && qty > m) qty = m; draw(); });
     $('#qm').onclick = () => { if (qty > 1){ qty--; draw(); } };
     $('#qp').onclick = () => { const m = size ? stockOf(p, size) : null; if (m != null && qty >= m) return toast(`Size ${size} chỉ còn ${m} đôi`); qty++; draw(); };
@@ -663,8 +742,28 @@ function openProduct(p){
     };
     $('#addC').onclick = () => { if (add()){ closeSheet(); toast('Đã thêm vào giỏ đơn'); } };
     $('#buyNow').onclick = () => { if (add()) openCheckout(); };
+    if ($('#dlImg')) $('#dlImg').onclick = () => downloadImages(p);
   };
   draw();
+}
+
+/* ---------- tải ảnh mẫu để CTV đăng bán ---------- */
+async function downloadImages(p){
+  const btn = $('#dlImg'); busy(btn, true, 'Đang lấy ảnh…');
+  const files = [];
+  await Promise.all(p.imgs.map(async (u, i) => {
+    try { const r = await fetch(u, { mode: 'cors' }); if (!r.ok) return; const b = await r.blob(); files[i] = new File([b], `${p.id}-${i + 1}.jpg`, { type: b.type || 'image/jpeg' }); } catch(e){}
+  }));
+  const ok = files.filter(Boolean);
+  busy(btn, false);
+  if (ok.length && navigator.canShare && navigator.canShare({ files: ok })){
+    try { await navigator.share({ files: ok }); return; } catch(e){ if (e.name === 'AbortError') return; }
+  }
+  // máy không chia sẻ được nhiều ảnh: hiện ảnh to để giữ tay lưu từng ảnh
+  openSheet(head('Ảnh mẫu: ' + esc(p.name)) + `<p class="hint" style="margin:0 0 10px">Giữ tay vào từng ảnh → <b>Lưu ảnh</b> (hoặc Thêm vào Ảnh).</p>
+    <div class="imgs-dl">${p.imgs.map((u, i) => `<img src="${esc(ok.length && files[i] ? URL.createObjectURL(files[i]) : u)}" alt="Ảnh ${i + 1}">`).join('')}</div>
+    <button class="btn" type="button" id="dlBack" style="margin-top:12px">Quay lại mẫu</button>`);
+  $('#dlBack').onclick = () => openProduct(p);
 }
 
 /* ---------- giỏ đơn ---------- */
@@ -703,6 +802,72 @@ function snapWard(prov, v){
   const k = norm(v), k2 = wkey(v);
   return list.find(w => norm(w) === k) || (list.filter(w => wkey(w) === k2).length === 1 ? list.find(w => wkey(w) === k2) : '');
 }
+/* ---------- tách tên / SĐT / địa chỉ từ tin nhắn khách ---------- */
+const OLD_PROV = { "ha giang":"Tuyên Quang","yen bai":"Lào Cai","bac kan":"Thái Nguyên","vinh phuc":"Phú Thọ","hoa binh":"Phú Thọ","bac giang":"Bắc Ninh","thai binh":"Hưng Yên","hai duong":"Hải Phòng","ha nam":"Ninh Bình","nam dinh":"Ninh Bình","quang binh":"Quảng Trị","quang nam":"Đà Nẵng","kon tum":"Quảng Ngãi","binh dinh":"Gia Lai","ninh thuan":"Khánh Hòa","dak nong":"Lâm Đồng","binh thuan":"Lâm Đồng","phu yen":"Đắk Lắk","ba ria vung tau":"TP. Hồ Chí Minh","vung tau":"TP. Hồ Chí Minh","binh duong":"TP. Hồ Chí Minh","binh phuoc":"Đồng Nai","long an":"Tây Ninh","soc trang":"Cần Thơ","hau giang":"Cần Thơ","ben tre":"Vĩnh Long","tra vinh":"Vĩnh Long","tien giang":"Đồng Tháp","bac lieu":"Cà Mau","kien giang":"An Giang","thua thien hue":"Huế","ho chi minh":"TP. Hồ Chí Minh","tp hcm":"TP. Hồ Chí Minh","tphcm":"TP. Hồ Chí Minh","hcm":"TP. Hồ Chí Minh","sai gon":"TP. Hồ Chí Minh","sg":"TP. Hồ Chí Minh","ha noi":"Hà Nội","hn":"Hà Nội","dak lak":"Đắk Lắk","daklak":"Đắk Lắk","khanh hoa":"Khánh Hòa","thanh hoa":"Thanh Hóa" };
+const pkey = v => norm(v).replace(/^(tinh|thanh pho|tp\.?)\s+/, '').replace(/[–\-.,]/g, ' ').replace(/\s+/g, ' ').trim();
+function findProvince(seg){
+  const k = pkey(seg); if (!k) return '';
+  return NEW_PROV.find(p => pkey(p) === k) || OLD_PROV[k] || '';
+}
+function parseCustomer(text){
+  const out = { name: '', phone: '', province: '', ward: '', street: '', oldAddr: false };
+  let t = String(text || '').replace(/\r/g, '');
+  const pm = t.match(/(?:\+?84|0)(?:[\s.\-]?\d){9}\b/);
+  let before = '', after = t;
+  if (pm){ out.phone = cleanPhone(pm[0]); before = t.slice(0, pm.index); after = t.slice(pm.index + pm[0].length); }
+  const LABEL = /^\s*(?:[-•*+]\s*)?(họ\s*(?:và\s*)?tên|tên(?:\s*(?:người\s*nhận|khách))?|người\s*nhận|sđt|sdt|số\s*điện\s*thoại|điện\s*thoại|đt|phone|địa\s*chỉ(?:\s*nhận)?|đ\/?c|dc|add?ress|ghi\s*chú|note|size|sz|mẫu)\s*[:：\-=]?\s*/i;
+  const lines = (before + '\n' + after).split(/\n+/).map(x => x.trim()).filter(Boolean);
+  let addrParts = [];
+  lines.forEach(line => {
+    const m = line.match(LABEL), lab = m ? norm(m[1]) : '', val = m ? line.slice(m[0].length).trim() : line;
+    if (!val) return;
+    if (/^(ho|ten|nguoi nhan)/.test(lab)) { out.name = out.name || val; return; }
+    if (/sdt|dien thoai|^dt|phone/.test(lab)) return;
+    if (/ghi chu|note|size|sz|mau/.test(lab)) return;
+    if (/dia chi|d\/?c|^dc|addr/.test(lab)) { addrParts.push(val); return; }
+    // không có nhãn: dòng ngắn không có số, không phải địa danh → tên; còn lại → địa chỉ
+    const n = norm(val);
+    const looksAddr = /\d|,/.test(n) || /(^|\s)(phuong|xa|thon|xom|ap|to dan pho|duong|ngo|ngach|kiet|hem|quan|huyen|thi tran|tinh|thanh pho|tp)(\s|\.|$)/.test(n) || findProvince(val);
+    if (!out.name && !looksAddr && val.split(/\s+/).length <= 6) out.name = val;
+    else addrParts.push(val);
+  });
+  out.name = out.name.replace(/[,.;:\-]+$/, '').trim();
+  let addr = addrParts.join(', ').replace(/\s*,\s*,+/g, ',').replace(/^[,\s]+|[,\s]+$/g, '');
+  if (!addr) return out;
+  // tỉnh: thử từng đoạn (từ cuối lên), rồi thử tìm trong cả chuỗi
+  let segs = addr.split(/\s*[,;]\s*/).map(x => x.replace(/^[-–\s]+|[-–\s]+$/g, '').trim()).filter(Boolean);
+  for (let i = segs.length - 1; i >= 0; i--){ const pv = findProvince(segs[i]); if (pv){ out.province = pv; segs.splice(i, 1); break; } }
+  if (!out.province){
+    const na = ' ' + norm(addr).replace(/[,.]/g, ' ') + ' ';
+    const keys = NEW_PROV.map(p => [pkey(p), p]).concat(Object.entries(OLD_PROV)).sort((a, b) => b[0].length - a[0].length);
+    const hit = keys.find(([k]) => k.length > 3 && na.includes(' ' + k + ' '));
+    if (hit){
+      out.province = hit[1];
+      const nk = hit[0].split(' ').length;
+      for (let i = segs.length - 1; i >= 0; i--){
+        const w = segs[i].split(/\s+/);
+        if (w.length >= nk && pkey(w.slice(-nk).join(' ')) === hit[0]){
+          let rest = w.slice(0, -nk); while (rest.length && /^(tinh|thanh|pho|tp\.?)$/.test(norm(rest[rest.length - 1]))) rest.pop();
+          if (rest.length) segs[i] = rest.join(' '); else segs.splice(i, 1);
+          break;
+        }
+      }
+    }
+  }
+  // phường/xã mới trong tỉnh đã tìm được
+  if (out.province && ADDR.byProv[out.province]){
+    const list = ADDR.byProv[out.province];
+    for (let i = segs.length - 1; i >= 0 && !out.ward; i--){
+      const sk = norm(segs[i]).replace(/^(p|x|tt)(?:\.\s*|\s+)/, (m, a) => a === 'p' ? 'phuong ' : a === 'x' ? 'xa ' : 'thi tran ');
+      const w = list.find(w => norm(w) === sk) || (list.filter(w => wkey(w) === wkey(sk)).length === 1 ? list.find(w => wkey(w) === wkey(sk)) : '');
+      if (w){ out.ward = w; segs.splice(i, 1); }
+    }
+  }
+  if (segs.some(x => /^(quan|huyen|thi xa|q\.?\s*\d|tx\.?)\b/.test(norm(x)))) out.oldAddr = !out.ward;
+  out.street = segs.join(', ');
+  return out;
+}
+window.__ctvParse = (t) => addrP.then(() => parseCustomer(t));   // dùng để kiểm thử
 function setupAddress(f){
   const fill = () => { const list = ADDR.byProv[f.province.value] || []; $('#wardList').innerHTML = list.map(w => `<option value="${esc(w)}">`).join(''); f.ward.placeholder = f.province.value ? `Gõ tên phường/xã (${list.length} lựa chọn)` : 'Chọn tỉnh trước'; };
   addrP.then(fill);
@@ -737,6 +902,10 @@ function openCheckout(){
   openSheet(head('Thông tin khách') + `<form id="co" novalidate>
     <div class="sum" style="margin-top:0">${cart.map(i => { const p = byId(i.id); return `<div><span>${esc(p.name)} · size ${esc(i.size)} × ${i.qty}</span><span>${vnd(p.price * i.qty)}</span></div>`; }).join('')}
       <div class="big"><span>Giá gốc (${nDoi} đôi)</span><span>${vnd(goc)}</span></div></div>
+    <div class="paste"><label for="pasteT" class="lbl" style="margin-bottom:6px">⚡ Dán thông tin khách (tự điền)</label>
+      <textarea id="pasteT" placeholder="Copy tin khách nhắn rồi dán vào đây, vd:&#10;Nguyễn Văn A 0912345678&#10;12 Lê Lợi, Phường Hoàn Kiếm, Hà Nội"></textarea>
+      <div class="row"><button type="button" class="btn soft" id="pasteBtn" style="min-height:44px;font-size:15px">📋 Dán từ bộ nhớ</button><button type="button" class="btn" id="parseBtn" style="min-height:44px;font-size:15px">Tự điền ↓</button></div>
+      <div class="pres" id="pRes"></div></div>
     <div class="f"><label for="kn">Tên khách *</label><input id="kn" name="kname" autocomplete="off" value="${esc(d.name || '')}"></div>
     <div class="f"><label for="kp">SĐT khách *</label><input id="kp" name="kphone" type="tel" inputmode="tel" autocomplete="off" value="${esc(d.phone || '')}" placeholder="09xx xxx xxx"></div>
     <div class="f"><label for="kpv">Tỉnh / Thành phố *</label><select id="kpv" name="province"><option value="">— Chọn tỉnh/thành —</option>${NEW_PROV.map(x => `<option ${x === d.province ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
@@ -773,6 +942,20 @@ function openCheckout(){
   f.addEventListener('input', calc); f.addEventListener('change', e => { if (e.target.name === 'pay') sheet.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.querySelector('input').checked)); calc(); });
   f.thu.addEventListener('blur', () => { const v = parsePrice(f.thu.value); if (v) f.thu.value = v.toLocaleString('vi-VN'); });
   calc(); setupAddress(f);
+  const fillFrom = txt => {
+    const r = parseCustomer(txt), got = [];
+    if (r.name){ f.kname.value = r.name; got.push('tên'); }
+    if (r.phone){ f.kphone.value = r.phone; got.push('SĐT'); }
+    if (r.province){ f.province.value = r.province; f.province.dispatchEvent(new Event('change')); got.push('tỉnh'); }
+    if (r.ward){ f.ward.value = r.ward; f.ward.dispatchEvent(new Event('change')); got.push('phường/xã'); }
+    if (r.street){ f.street.value = r.street; got.push('số nhà'); }
+    const miss = [['tên', !r.name], ['SĐT', !r.phone], ['tỉnh', !r.province], ['phường/xã', !r.ward], ['số nhà, đường', !r.street]].filter(x => x[1]).map(x => x[0]);
+    $('#pRes').innerHTML = (got.length ? `<span style="color:var(--ok)">✓ Đã điền: ${got.join(', ')}.</span> ` : '') +
+      (miss.length ? `<span style="color:#b45309">Bạn tự chọn/điền thêm: <b>${miss.join(', ')}</b>${r.oldAddr ? ' (địa chỉ cũ có quận/huyện → bấm nút đổi địa chỉ cũ bên dưới)' : ''}.</span>` : '<b>Kiểm tra lại cho đúng nhé.</b>');
+  };
+  $('#parseBtn').onclick = () => { const t = $('#pasteT').value.trim(); if (!t) return toast('Dán thông tin khách vào ô trước nhé'); addrP.then(() => fillFrom(t)); };
+  $('#pasteBtn').onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t){ $('#pasteT').value = t; addrP.then(() => fillFrom(t)); } else toast('Bộ nhớ trống'); } catch(e){ toast('Giữ tay vào ô → Dán'); $('#pasteT').focus(); } };
+  $('#pasteT').addEventListener('paste', () => setTimeout(() => addrP.then(() => fillFrom($('#pasteT').value)), 50));
   $('#backCart').onclick = openCart;
   f.onsubmit = e => { e.preventDefault(); submitOrder(f, goc); };
 }

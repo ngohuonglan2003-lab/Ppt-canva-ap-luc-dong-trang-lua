@@ -32,6 +32,7 @@ var CAN_NANG_MOI_DOI_KG = 1.0;
 var GHTK_HOST = 'https://services.giaohangtietkiem.vn';
 var WEB_ANH_DON = 'https://ngohuonglan2003-lab.github.io/xagiaygiare/ctv/don.html';
 var LOAI_CTV = ['Lâu năm', 'Gần đây', 'Newbie'];
+var EMAIL_BAO_DON = 'ngohuonglan2003@gmail.com';   // có đơn CTV mới / CTV mới đăng ký → gửi email vào đây (để '' là tắt)
 // ===========================
 
 var TAB_DON = 'Đơn CTV', TAB_CTV = 'CTV', TAB_CD = 'Cài đặt GHTK';
@@ -204,6 +205,8 @@ function dangKy_(p) {
     if (C.soDon && D.maCtv && D.huy) sh.getRange(r, C.soDon).setFormula('=COUNTIFS(' + ref('maCtv') + ';' + A + ';' + ref('huy') + ';FALSE)');
     if (C.laiChua && D.laiTinh) sh.getRange(r, C.laiChua).setFormula('=SUMIFS(' + ref('laiTinh') + ';' + ref('maCtv') + ';' + A + ';' + ref('daTra') + ';FALSE)');
     if (C.laiDa && D.laiTinh) sh.getRange(r, C.laiDa).setFormula('=SUMIFS(' + ref('laiTinh') + ';' + ref('maCtv') + ';' + A + ';' + ref('daTra') + ';TRUE)');
+    guiEmail_('🙋 CTV mới đăng ký: ' + ma + ' · ' + ten, [['Mã CTV', ma], ['Họ và tên', ten], ['Loại CTV', loai], ['SĐT', sdt], ['Số Zalo', zalo], ['Tên Zalo', tenZalo],
+      ['Nếu đăng ký sai / trùng', 'Tick "Khoá" ở dòng CTV đó trong tab CTV']]);
     return { ok: true, ctv: { ma: ma, ten: ten, loai: loai, sdt: sdt, zalo: zalo, tenZalo: tenZalo } };
   } finally { lock.releaseLock(); }
 }
@@ -267,6 +270,13 @@ function datDon_(p) {
     sh.setRowHeight(r, 90);
     SpreadsheetApp.flush();
     ganLinkAnhDon_(r);
+    guiEmail_('🛒 Đơn CTV mới ' + maDon + ' · ' + c.ma + ' ' + c.ten + ' · ' + (full ? 'CK full' : 'COD'), [
+      ['Mã đơn nội bộ', maDon], ['CTV', c.ma + ' · ' + c.ten + ' · ' + c.sdt],
+      ['Giày', items.map(function (it) { return it.name + ' | size ' + it.size + ' × ' + it.qty; }).join('\n')],
+      ['Khách', ten + ' · ' + sdt], ['Địa chỉ', [soNha, phuong, tinh].join(', ')], ['Ghi chú', String(k.note || '')],
+      ['Hình thức', full ? 'Khách CK full cho shop (kiểm tra tiền rồi mới Duyệt)' : 'COD — shipper thu ' + thu.toLocaleString('vi-VN') + 'đ'],
+      ['Thu của khách', thu.toLocaleString('vi-VN') + 'đ'], ['Giá gốc', goc.toLocaleString('vi-VN') + 'đ'], ['Lãi dự kiến CTV', (thu - goc - PHI_SHIP).toLocaleString('vi-VN') + 'đ'],
+      ['Việc cần làm', 'Mở Sheet → kiểm tra → tick "Duyệt" để gửi GHTK']]);
     return { ok: true, maDon: maDon, goc: goc, thu: thu, ship: PHI_SHIP, lai: thu - goc - PHI_SHIP, cod: full ? 0 : thu };
   } finally { lock.releaseLock(); }
 }
@@ -383,6 +393,23 @@ function taoLinkTatCa() {
   baoCao_('Đã tạo lại link ảnh đơn cho tất cả đơn.');
 }
 
+/* ================= BÁO EMAIL ================= */
+function h_(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function guiEmail_(tieuDe, dong) {
+  if (!EMAIL_BAO_DON) return;
+  try {
+    var bang = dong.map(function (d) { return '<tr><td style="padding:6px 10px;color:#55706c;white-space:nowrap;vertical-align:top">' + h_(d[0]) + '</td><td style="padding:6px 10px;font-weight:600;white-space:pre-line">' + h_(d[1]) + '</td></tr>'; }).join('');
+    var html = '<div style="font-family:Arial,sans-serif;max-width:560px"><h2 style="color:#0f766e;margin:0 0 10px">' + h_(tieuDe) + '</h2>' +
+      '<table style="border-collapse:collapse;background:#f0fdfa;border-radius:10px;width:100%">' + bang + '</table>' +
+      '<p><a href="' + ss_().getUrl() + '" style="display:inline-block;background:#0f766e;color:#fff;padding:10px 18px;border-radius:20px;text-decoration:none;font-weight:700">Mở Sheet Đơn CTV</a></p></div>';
+    MailApp.sendEmail({ to: EMAIL_BAO_DON, subject: tieuDe, htmlBody: html, body: dong.map(function (d) { return d[0] + ': ' + d[1]; }).join('\n') + '\n\n' + ss_().getUrl() });
+  } catch (e) { Logger.log('Email: ' + e.message); }
+}
+function thuEmail() {
+  guiEmail_('✅ Thử email báo đơn CTV', [['Nội dung', 'Nếu bạn nhận được email này thì báo đơn đã chạy.'], ['Lúc', gio_()]]);
+  baoCao_('Đã gửi email thử tới ' + EMAIL_BAO_DON + '. Kiểm tra hộp thư (cả mục Quảng cáo / Spam).');
+}
+
 /* ================= MENU ================= */
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('🤝 CTV')
@@ -395,6 +422,7 @@ function onOpen() {
     .addItem('Cập nhật trạng thái giao hàng ngay', 'capNhatTrangThai')
     .addItem('Tạo lại link ảnh đơn (tất cả)', 'taoLinkTatCa')
     .addItem('Thêm 1 đơn thử (không gửi GHTK)', 'testDon')
+    .addItem('Gửi email thử (báo đơn qua Gmail)', 'thuEmail')
     .addToUi();
 }
 
