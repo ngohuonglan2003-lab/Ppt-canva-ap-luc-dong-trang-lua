@@ -539,7 +539,7 @@ function taoThuMucAnh() {
     k.kho.getRange(i + 1, k.tm + 1).setValue(tm.getUrl());
     lam++;
   }
-  SpreadsheetApp.getUi().alert('Đã tạo thư mục cho ' + lam + ' mẫu trong Drive → "' + THU_MUC_GOC + '".' +
+  baoCao_('Đã tạo thư mục cho ' + lam + ' mẫu trong Drive → "' + THU_MUC_GOC + '".' +
     (con ? '\nCòn ' + con + ' mẫu chưa làm (hết giờ chạy) — bấm lại mục 1 một lần nữa.' : '\nXong hết!') +
     '\n\nTải ảnh chi tiết vào thư mục của từng mẫu, rồi bấm "2. Đưa ảnh chi tiết lên web".');
 }
@@ -570,5 +570,9 @@ function capNhatAnhChiTiet(imLang) {
     var moi = cu.concat(links).join('\n');
     if (moi !== String(d[i][k.ct] || '').trim()) { k.kho.getRange(i + 1, k.ct + 1).setValue(moi); doi++; }
   }
-  if (imLang !== true) SpreadsheetApp.getUi().alert(doi ? 'Đã cập nhật ảnh chi tiết cho ' + doi + ' mẫu. Tải lại web là thấy.' : 'Không có ảnh mới nào.');
+  if (imLang !== true) baoCao_(doi ? 'Đã cập nhật ảnh chi tiết cho ' + doi + ' mẫu. Tải lại web là thấy.' : 'Không có ảnh mới nào.');
+}
+
+function baoCao_(msg) {  // hiện hộp thoại nếu bấm từ menu Sheet; nếu bấm ▶ Chạy trong Apps Script thì ghi vào Nhật ký thực thi
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); }
 }
