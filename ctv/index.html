@@ -294,6 +294,7 @@
         </ul>
       </div>
       <button class="btn soft" id="editMe" type="button">✏️ Sửa thông tin đăng nhập</button>
+      <button class="btn soft" id="sendMe" type="button">📤 Gửi thông tin cho shop</button>
       <a class="btn zalo" id="zaloShop" target="_blank" rel="noopener">💬 Nhắn Zalo shop</a>
       <button class="btn soft" id="logout" type="button">Đăng xuất</button>
     </section>
@@ -378,15 +379,71 @@ $('#regF').onsubmit = async e => {
   try {
     const j = await api('register', d);
     login(j.ctv);
-    openSheet(`<div class="done"><div class="ico">🎉</div><h2 class="disp" style="margin:6px 0 0">Chào mừng ${esc(j.ctv.ten)}!</h2>
-      <p style="margin:6px 0 0">Mã CTV của bạn là</p><div class="code disp">${esc(j.ctv.ma)}</div>
-      <p style="margin:0 0 14px;color:var(--ink2);font-size:14px">Chụp màn hình lưu lại nhé. Lần sau đăng nhập bằng <b>mã CTV + SĐT ${esc(j.ctv.sdt)}</b>.</p>
-      <button class="btn soft" data-copy="${esc(j.ctv.ma)}" type="button">Copy mã CTV</button>
-      <button class="btn" type="button" id="goShop">Xem kho hàng →</button></div>`);
-    $('#goShop').onclick = closeSheet;
+    store.set('regDate', new Date().toISOString());
+    openRegCard(j.ctv, true);
   } catch(x){ err.textContent = x.message; }
   busy($('#rBtn'), false);
 };
+/* ---------- Thông tin đăng ký: ảnh + tin nhắn gửi shop ---------- */
+function regText(c){
+  const ngay = new Date(store.get('regDate', null) || Date.now()).toLocaleDateString('vi-VN');
+  return `ĐĂNG KÝ CTV MỚI\nMã CTV: ${c.ma}\nHọ và tên: ${c.ten}\nLoại CTV: ${c.loai || ''}\nSĐT: ${c.sdt}\nSố Zalo: ${c.zalo || c.sdt}\nTên Zalo: ${c.tenZalo || ''}\nNgày đăng ký: ${ngay}`;
+}
+async function drawRegCard(c){
+  try { await document.fonts.ready; } catch(e){}
+  const W = 1080, H = 1080, P = 60, F = '"Be Vietnam Pro", sans-serif', D = '"Baloo 2", "Be Vietnam Pro", sans-serif';
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d'); cv.width = W; cv.height = H;
+  const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#0f766e'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#fff'; ctx.font = `800 60px ${D}`; ctx.fillText('ĐĂNG KÝ CTV MỚI', P, 95);
+  ctx.font = `600 32px ${F}`; ctx.fillStyle = '#ccfbf1'; ctx.fillText('Xả Giày Giá Rẻ · Kênh cộng tác viên', P, 155);
+  ctx.fillStyle = '#fef3c7'; rr(P, 210, W - P * 2, 190, 32); ctx.fill();
+  ctx.fillStyle = '#92400e'; ctx.font = `700 34px ${F}`; ctx.fillText('MÃ CTV', P + 40, 260);
+  ctx.font = `800 120px ${D}`; ctx.fillText(c.ma, P + 40, 340);
+  ctx.fillStyle = '#fff'; rr(P, 430, W - P * 2, 590, 32); ctx.fill();
+  const rows = [['Họ và tên', c.ten], ['Loại CTV', c.loai || ''], ['SĐT', c.sdt], ['Số Zalo', c.zalo || c.sdt], ['Tên Zalo', c.tenZalo || ''],
+    ['Ngày đăng ký', new Date(store.get('regDate', null) || Date.now()).toLocaleDateString('vi-VN')]];
+  rows.forEach(([k, v], i) => {
+    const y = 500 + i * 90;
+    ctx.fillStyle = '#55706c'; ctx.font = `600 34px ${F}`; ctx.fillText(k, P + 40, y);
+    ctx.fillStyle = '#0f2a28'; ctx.font = `800 42px ${F}`; ctx.textAlign = 'right';
+    let t = String(v); while (ctx.measureText(t).width > 560 && t.length > 3) t = t.slice(0, -2);
+    ctx.fillText(t === String(v) ? t : t + '…', W - P - 40, y); ctx.textAlign = 'left';
+    if (i < rows.length - 1){ ctx.fillStyle = '#d5e7e3'; ctx.fillRect(P + 40, y + 45, W - P * 2 - 80, 2); }
+  });
+  return await new Promise(res => cv.toBlob(res, 'image/png'));
+}
+async function openRegCard(c, first){
+  const text = regText(c);
+  openSheet((first ? `<div class="done"><div class="ico">🎉</div><h2 class="disp" style="margin:6px 0 0">Chào mừng ${esc(c.ten)}!</h2>
+      <p style="margin:6px 0 0">Mã CTV của bạn là</p><div class="code disp">${esc(c.ma)}</div>
+      <p style="margin:0 0 6px;color:var(--ink2);font-size:14px">Lần sau đăng nhập bằng <b>mã CTV + SĐT ${esc(c.sdt)}</b>.</p></div>
+      <div class="info" style="font-size:15px"><b>Bước cuối:</b> gửi ảnh + tin nhắn thông tin bên dưới cho shop qua Zalo để shop xác nhận nhé.</div>`
+    : head('Gửi thông tin cho shop')) +
+    `<img class="cimg" id="rImg" alt="Ảnh thông tin CTV">
+    <button class="btn acc" type="button" id="rShare">📤 Gửi ảnh + tin nhắn cho shop</button>
+    <button class="btn soft" type="button" id="rCopy">Copy tin nhắn</button>
+    ${zaloShop ? `<a class="btn zalo" href="${esc(zaloShop)}" target="_blank" rel="noopener">💬 Mở Zalo shop</a>` : ''}
+    <p class="hint">Cách gửi: bấm <b>Gửi ảnh + tin nhắn cho shop</b> → chọn <b>Zalo</b> → chọn shop. Nếu Zalo chỉ nhận ảnh, bấm <b>Copy tin nhắn</b> rồi dán vào khung chat.</p>
+    <pre style="white-space:pre-wrap;background:var(--bg);border-radius:14px;padding:12px;font:500 14px/1.5 'Be Vietnam Pro',sans-serif">${esc(text)}</pre>
+    ${first ? '<button class="btn" type="button" id="goShop">Xong, xem kho hàng →</button>' : ''}`);
+  if ($('#goShop')) $('#goShop').onclick = closeSheet;
+  $('#rCopy').onclick = () => copyText(text);
+  let blob = null; try { blob = await drawRegCard(c); } catch(e){}
+  const im = $('#rImg'); if (!im) return;
+  if (blob) im.src = URL.createObjectURL(blob); else im.hidden = true;
+  $('#rShare').onclick = async () => {
+    try { navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {}); } catch(e){}
+    if (blob){
+      const file = new File([blob], `dang-ky-${c.ma}.png`, { type: 'image/png' });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; } } catch(e){ if (e.name === 'AbortError') return; }
+      const a = document.createElement('a'); a.href = im.src; a.download = file.name; a.click();
+    }
+    copyText(text); toast('Đã lưu ảnh + copy tin nhắn. Mở Zalo shop rồi gửi nhé');
+    if (zaloShop) setTimeout(() => window.open(zaloShop, '_blank'), 1200);
+  };
+}
 function login(c){
   me = c; store.set('auth', c);
   document.body.classList.remove('auth'); $('#authView').hidden = true; $('#appView').hidden = false;
@@ -398,6 +455,7 @@ function logout(){
   store.set('auth', null); me = null; location.reload();
 }
 $('#logout').onclick = logout;
+$('#sendMe').onclick = () => openRegCard(me, false);
 $('#editMe').onclick = () => {
   openSheet(head('Sửa thông tin') + `<form id="edF" novalidate>
     <div class="f"><label for="eTen">Họ và tên</label><input id="eTen" name="ten" value="${esc(me.ten)}"></div>
