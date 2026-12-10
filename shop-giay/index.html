@@ -1026,15 +1026,16 @@ function journeyHtml(st){
   else { cur = 3; steps[3] = st; }   // đến kho, đang giao, delay giao... hiện đúng nội dung GHTK
   return `<ol class="jr">${steps.map((t, k) => `<li class="${k < cur ? 'done' : k === cur ? 'now' : ''}${k === cur && /delay|không giao/i.test(t) ? ' warn' : ''}"><i></i><span>${esc(t)}</span></li>`).join('')}</ol>`;
 }
-function ordersHtml(arr){
+function ordersHtml(arr, code){
   return arr.length ? arr.map(o => {
     const st = o.status || 'Chờ shop xác nhận';
-    return `<div class="ordcard"><div class="h"><span>Đặt ${esc(new Date(o.time).toLocaleDateString('vi-VN'))}</span></div>
+    return `<div class="ordcard"><div class="h"><span>${o.time && !isNaN(new Date(o.time)) ? 'Đặt ' + esc(new Date(o.time).toLocaleDateString('vi-VN')) : 'Đơn giao hàng'}</span></div>
     ${o.label ? `<div class="label"><span>Mã vận đơn</span><b>${esc(o.label)}</b><button type="button" class="cp" data-copy="${esc(o.label)}">Copy</button></div>`
       : `<div class="label" style="background:var(--bg)"><span>Mã đơn</span><b>${esc(o.ma || '—')}</b></div>`}
     ${journeyHtml(st)}
     <p>${esc(o.items||'')}${o.cod !== '' && o.cod != null ? '\nTrả shipper khi nhận: ' + vnd(o.cod) : ''}</p>
-  </div>`; }).join('') : `<p style="color:var(--ink2)">Chưa tìm thấy đơn nào với số này. Kiểm tra lại số điện thoại lúc đặt hàng, hoặc nhắn Zalo shop.</p>`;
+  </div>`; }).join('') : (code ? `<p style="color:var(--ink2)">Chưa tìm thấy đơn với mã vận đơn này. Bạn kiểm tra lại mã shop gửi (copy nguyên mã cho chắc), hoặc nhắn Zalo shop.</p>`
+          : `<p style="color:var(--ink2)">Chưa tìm thấy đơn nào với số này. Kiểm tra lại số điện thoại lúc đặt hàng, hoặc nhắn Zalo shop.</p>`);
 }
 function openOrders(mode){
   const mine = store.get('orders_v1', []);
@@ -1054,7 +1055,7 @@ function openOrders(mode){
     $('#lkr').innerHTML = `<p style="color:var(--ink2)">Đang tra cứu…</p>`;
     try{
       const r = await fetch(S.orderEndpoint + '?' + (isPhone ? 'phone=' + raw : 'q=' + encodeURIComponent(raw))); const data = await r.json();
-      $('#lkr').innerHTML = ordersHtml(data.orders || []);
+      $('#lkr').innerHTML = ordersHtml(data.orders || [], !isPhone);
     }catch(err){ $('#lkr').innerHTML = `<div class="note" style="background:#fee2e2;color:#b91c1c"><b>Chưa lấy được trạng thái từ shop.</b><br>Bạn thử lại sau ít phút, hoặc nhắn Zalo shop kèm số điện thoại để được kiểm tra.</div>` + (local.length ? `<p style="color:var(--ink2);font-size:14px;margin:10px 0 4px">Đơn đặt trên máy này (chưa có trạng thái từ shop):</p>` + ordersHtml(local) : ''); }
   };
 }

@@ -345,6 +345,20 @@ function doGet(e) {
     o.status = trangThaiKhach_(st, o.time instanceof Date ? o.time : null);
     delete o.raw; delete o.sdt; out.orders.push(o);
   });
+  // Không có trong Sheet (đơn tạo trên app GHTK): hỏi thẳng GHTK bằng mã khách nhập, tìm thấy thì lưu vào tab "Đơn GHTK"
+  if (!out.orders.length && mode !== 'phone' && coToken) {
+    try {
+      var g = goiGhtk_('get', '/services/shipment/v2/' + encodeURIComponent(raw));
+      if (g.success && g.order) {
+        var o = g.order, lb = String(o.label_id || o.label || raw);
+        var tao = o.created ? new Date(String(o.created).replace(' ', 'T')) : null;
+        out.orders.push({ time: tao || '', items: o.products ? o.products.map(function (x) { return (x.full_name || x.name || 'Giày') + ' | SL ' + (x.quantity || 1); }).join('\n') : '',
+          total: '', cod: o.pick_money != null ? +o.pick_money : '', label: lb, ma: '',
+          status: trangThaiKhach_(o.status_text || '', tao) });
+        try { ghiDonWebhook_({ label_id: lb, pick_money: o.pick_money }); } catch (x) {}
+      }
+    } catch (err) {}
+  }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
