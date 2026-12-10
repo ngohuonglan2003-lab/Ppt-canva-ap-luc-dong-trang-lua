@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#0f766e">
 <title>Kênh CTV · Xả Giày Giá Rẻ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://wsrv.nl" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -710,11 +711,21 @@ function render(){
     .sort((a, b) => (!a.imgs.length - !b.imgs.length) || (b.added || '').localeCompare(a.added || ''));
   $('#count').textContent = P.length ? `${L.length} mẫu${st.size ? ' có size ' + st.size : ''}` : '';
   $('#grid').innerHTML = L.length ? L.map(p => `<article class="card" data-id="${esc(p.id)}">
-      <div class="ph">${p.imgs[0] ? `<img src="${esc(p.imgs[0])}" alt="${esc(p.name)}" loading="lazy">` : ''}${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ''}${p.onlyCtv ? '<span class="tag only">Chỉ CTV</span>' : ''}${p.imgs.length > 1 ? `<span class="nphoto">📷 ${p.imgs.length} ảnh</span>` : ''}</div>
+      <div class="ph">${p.imgs[0] ? im(p.imgs[0], 400, `alt="${esc(p.name)}" loading="lazy"`) : ''}${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ''}${p.onlyCtv ? '<span class="tag only">Chỉ CTV</span>' : ''}${p.imgs.length > 1 ? `<span class="nphoto">📷 ${p.imgs.length} ảnh</span>` : ''}</div>
       <div class="bd"><h3>${esc(p.name)}</h3><div class="price disp"><small>Giá gốc CTV</small>${vnd(p.price)}</div><div class="sz">${szHtml(p, 6)}</div></div></article>`).join('')
     : `<div class="empty" style="grid-column:1/-1">${P.length ? 'Không có mẫu phù hợp. Thử bỏ bớt bộ lọc nhé.' : '<span class="spin dark"></span><br>Đang tải kho hàng…'}</div>`;
 }
 $('#grid').onclick = e => { const c = e.target.closest('.card'); if (c) openProduct(byId(c.dataset.id)); };
+
+/* ---------- ảnh nhẹ: thu nhỏ + nén WebP qua CDN ảnh (wsrv.nl), lỗi thì tự dùng ảnh gốc ---------- */
+function thumb(u, w){
+  if (!u) return '';
+  if (/lh3\.googleusercontent\.com/.test(u)) return u.replace(/=w\d+$/, '') + '=w' + w;          // ảnh Drive: Google tự thu nhỏ
+  if (!/^https?:\/\//.test(u)) return u;
+  return `https://wsrv.nl/?url=${encodeURIComponent(u.replace(/^https?:\/\//, ''))}&w=${w}&q=72&output=webp&we`;
+}
+const im = (u, w, attrs) => `<img src="${esc(thumb(u, w))}" data-orig="${esc(u)}" decoding="async" ${attrs || ''}>`;
+document.addEventListener('error', e => { const t = e.target; if (t.tagName === 'IMG' && t.dataset.orig && t.src !== t.dataset.orig){ t.src = t.dataset.orig; } }, true);
 
 /* ---------- sheet ---------- */
 const sheet = $('#sheet'), ov = $('#ov');
@@ -731,9 +742,9 @@ function openProduct(p){
   const draw = () => {
     const max = size ? stockOf(p, size) : null;
     const n = p.imgs.length;
-    openSheet(head(esc(p.name)) + `<div class="gal"><div class="slides" id="slides">${(n ? p.imgs : ['']).map((u, i) => `<img src="${esc(u)}" alt="${esc(p.name)} ảnh ${i + 1}" ${i ? 'loading="lazy"' : ''}>`).join('')}</div>
+    openSheet(head(esc(p.name)) + `<div class="gal"><div class="slides" id="slides">${(n ? p.imgs : ['']).map((u, i) => im(u, 900, `alt="${esc(p.name)} ảnh ${i + 1}" ${i ? 'loading="lazy"' : ''}`)).join('')}</div>
       ${n > 1 ? `<button type="button" class="gnav l" data-g="-1" aria-label="Ảnh trước">‹</button><button type="button" class="gnav r" data-g="1" aria-label="Ảnh sau">›</button><span class="gcount" id="gcount">${gi + 1}/${n}</span>` : ''}</div>
-      ${n > 1 ? `<div class="thumbs" id="thumbs">${p.imgs.map((u, i) => `<button type="button" class="${i === gi ? 'on' : ''}" data-t="${i}" aria-label="Ảnh ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+      ${n > 1 ? `<div class="thumbs" id="thumbs">${p.imgs.map((u, i) => `<button type="button" class="${i === gi ? 'on' : ''}" data-t="${i}" aria-label="Ảnh ${i + 1}">${im(u, 150, 'alt="" loading="lazy"')}</button>`).join('')}</div>` : ''}
       <div style="display:flex;align-items:flex-end;justify-content:space-between;margin:12px 0 4px">
         <div class="price disp" style="font-size:28px"><small>Giá gốc CTV</small>${vnd(p.price)}</div>
         ${p.giaLe && p.giaLe !== p.price ? `<div style="font-size:13px;color:var(--ink2);text-align:right">Giá lẻ web khách<br><b>${vnd(p.giaLe)}</b></div>` : ''}
@@ -804,7 +815,7 @@ function syncCart(){
 const gocTotal = () => cart.reduce((s, i) => s + (byId(i.id) || {}).price * i.qty, 0) || 0;
 function openCart(){
   if (!cart.length){ openSheet(head('Giỏ đơn') + `<p class="empty">Giỏ đơn đang trống.<br>Chọn giày trong Kho hàng nhé.</p><button class="btn" type="button" id="goK">Xem kho hàng</button>`); $('#goK').onclick = () => { closeSheet(); showTab('shop'); }; return; }
-  openSheet(head('Giỏ đơn') + cart.map((i, k) => { const p = byId(i.id); return `<div class="line"><img src="${esc(p.imgs[0] || '')}" alt="">
+  openSheet(head('Giỏ đơn') + cart.map((i, k) => { const p = byId(i.id); return `<div class="line">${im(p.imgs[0] || '', 150, 'alt=""')}
       <div class="t"><b>${esc(p.name)}</b>Size ${esc(i.size)} · ${vnd(p.price)}${stockOf(p, i.size) != null ? ` · còn ${stockOf(p, i.size)}` : ''}</div>
       <div class="stepper"><button type="button" data-k="${k}" data-v="-1">−</button><span>${i.qty}</span><button type="button" data-k="${k}" data-v="1">+</button></div></div>`; }).join('')
     + `<div class="sum"><div class="big"><span>Tổng giá gốc</span><span>${vnd(gocTotal())}</span></div></div>
