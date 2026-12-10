@@ -32,7 +32,7 @@ var CAN_NANG_MOI_DOI_KG = 1.0;
 var GHTK_HOST = 'https://services.giaohangtietkiem.vn';
 var WEB_ANH_DON = 'https://ngohuonglan2003-lab.github.io/xagiaygiare/ctv/don.html';
 var LOAI_CTV = ['Lâu năm', 'Gần đây', 'Newbie'];
-var EMAIL_BAO_DON = 'ngohuonglan2003@gmail.com';   // có đơn CTV mới / CTV mới đăng ký → gửi email vào đây (để '' là tắt)
+var EMAIL_BAO_DON = 'ngohuonglan2003@gmail.com, hieunhan22961239@gmail.com';   // có đơn CTV mới / CTV mới đăng ký → gửi email vào các địa chỉ này (cách nhau dấu phẩy; để '' là tắt)
 // ===========================
 
 var TAB_DON = 'Đơn CTV', TAB_CTV = 'CTV', TAB_CD = 'Cài đặt GHTK';
