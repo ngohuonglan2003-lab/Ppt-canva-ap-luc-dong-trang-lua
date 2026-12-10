@@ -42,8 +42,8 @@ var H_DON = ['Thời gian', 'Mã đơn', 'Mã CTV', 'Tên CTV', 'Ảnh', 'Sản 
 var K_DON = ['thoiGian', 'maDon', 'maCtv', 'tenCtv', 'anh', 'sanPham', 'soDoi', 'tenKhach', 'sdtKhach', 'tinh', 'phuong', 'soNha',
   'ghiChu', 'hinhThuc', 'thu', 'goc', 'freeship', 'shipTru', 'laiDuKien', 'thuCod', 'duyet', 'maVanDon',
   'phiGhtk', 'trangThai', 'giaoTC', 'laiTinh', 'daTra', 'ngayTra', 'huy', 'heThong', 'anhDon'];
-var H_CTV = ['Mã CTV', 'Họ và tên', 'Loại CTV', 'SĐT', 'Số Zalo', 'Tên Zalo', 'Ngày đăng ký', 'Số đơn', 'Lãi chưa nhận', 'Lãi đã nhận', 'Khoá', 'Ghi chú'];
-var K_CTV = ['ma', 'ten', 'loai', 'sdt', 'zalo', 'tenZalo', 'ngay', 'soDon', 'laiChua', 'laiDa', 'khoa', 'ghiChu'];
+var H_CTV = ['Mã CTV', 'Họ và tên', 'Loại CTV', 'SĐT', 'Số Zalo', 'Tên Zalo', 'Ngày đăng ký', 'Số đơn', 'Lãi chưa nhận', 'Lãi đã nhận', 'Khoá', 'Ghi chú', 'Trả hết lãi (tick)'];
+var K_CTV = ['ma', 'ten', 'loai', 'sdt', 'zalo', 'tenZalo', 'ngay', 'soDon', 'laiChua', 'laiDa', 'khoa', 'ghiChu', 'traHet'];
 
 /* ---------- Tìm cột theo tiêu đề (đổi chỗ cột không hỏng) ---------- */
 function cot_(sh, heads, keys) {
@@ -202,6 +202,7 @@ function dangKy_(p) {
     sh.appendRow(row);
     var r = sh.getLastRow(), A = chu_(C.ma) + r, ref = function (k) { return "'" + TAB_DON + "'!" + chu_(D[k]) + ':' + chu_(D[k]); };
     if (C.khoa) sh.getRange(r, C.khoa).insertCheckboxes();
+    if (C.traHet) sh.getRange(r, C.traHet).insertCheckboxes();
     if (C.soDon && D.maCtv && D.huy) sh.getRange(r, C.soDon).setFormula('=COUNTIFS(' + ref('maCtv') + ';' + A + ';' + ref('huy') + ';FALSE)');
     if (C.laiChua && D.laiTinh) sh.getRange(r, C.laiChua).setFormula('=SUMIFS(' + ref('laiTinh') + ';' + ref('maCtv') + ';' + A + ';' + ref('daTra') + ';FALSE)');
     if (C.laiDa && D.laiTinh) sh.getRange(r, C.laiDa).setFormula('=SUMIFS(' + ref('laiTinh') + ';' + ref('maCtv') + ';' + A + ';' + ref('daTra') + ';TRUE)');
@@ -393,6 +394,42 @@ function taoLinkTatCa() {
   baoCao_('Đã tạo lại link ảnh đơn cho tất cả đơn.');
 }
 
+/* ================= CHỐT TRẢ LÃI (tick 1 lần cho cả CTV) =================
+ * Tab CTV, cột "Trả hết lãi (tick)": tick → mọi đơn GIAO THÀNH CÔNG, chưa trả lãi của CTV đó được tick "Đã trả lãi" + ghi ngày.
+ * Muốn bỏ đơn nào ra (chưa trả đơn đó) → vào tab Đơn CTV bỏ tick "Đã trả lãi" ở đơn đó (ngày trả tự xoá). */
+function traHetLai_(ma) {
+  var sh = shDon_(), D = colDon_(), v = sh.getDataRange().getValues(), n = 0, tong = 0, nay = new Date();
+  for (var i = 1; i < v.length; i++) {
+    var r = v[i];
+    if (String(r[D.maCtv - 1]).trim().toUpperCase() !== ma || r[D.giaoTC - 1] !== true || r[D.huy - 1] === true || r[D.daTra - 1] === true) continue;
+    sh.getRange(i + 1, D.daTra).setValue(true); sh.getRange(i + 1, D.ngayTra).setValue(nay);
+    n++; tong += +r[D.laiTinh - 1] || 0;
+  }
+  return { n: n, tong: tong };
+}
+function chotTraLaiDong_(row) {
+  var sh = shCtv_(), C = colCtv_(), ma = String(sh.getRange(row, C.ma).getValue()).trim().toUpperCase();
+  sh.getRange(row, C.traHet).setValue(false);
+  if (!ma) return;
+  var kq = traHetLai_(ma), msg = kq.n ? 'Trả lãi ' + kq.tong.toLocaleString('vi-VN') + 'đ (' + kq.n + ' đơn) ngày ' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy') : '';
+  if (msg && C.ghiChu) { var gc = String(sh.getRange(row, C.ghiChu).getValue() || ''); sh.getRange(row, C.ghiChu).setValue((gc ? gc + ' | ' : '') + msg); }
+  try { ss_().toast(kq.n ? ma + ': ' + msg + '. Đơn nào chưa trả thì bỏ tick "Đã trả lãi" ở đơn đó.' : ma + ' không có đơn thành công nào chưa trả lãi.', '💰 Chốt trả lãi', 8); } catch (e) {}
+  return kq;
+}
+function chotTraLai() {
+  var ui = SpreadsheetApp.getUi(), r = ui.prompt('💰 Chốt trả lãi', 'Nhập mã CTV (vd CTV005):', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  var ma = r.getResponseText().trim().toUpperCase(); if (/^\d+$/.test(ma)) ma = 'CTV' + ('00' + ma).slice(-3);
+  var c = dsCtv_().filter(function (x) { return x.ma === ma; })[0];
+  if (!c) { ui.alert('Không có mã ' + ma); return; }
+  // xem trước
+  var D = colDon_(), v = shDon_().getDataRange().getValues(), n = 0, tong = 0;
+  for (var i = 1; i < v.length; i++) if (String(v[i][D.maCtv - 1]).trim().toUpperCase() === ma && v[i][D.giaoTC - 1] === true && v[i][D.huy - 1] !== true && v[i][D.daTra - 1] !== true) { n++; tong += +v[i][D.laiTinh - 1] || 0; }
+  if (!n) { ui.alert(ma + ' · ' + c.ten + ' không có đơn thành công nào chưa trả lãi.'); return; }
+  if (ui.alert('Chốt trả lãi ' + ma + ' · ' + c.ten, n + ' đơn giao thành công chưa trả lãi, tổng ' + tong.toLocaleString('vi-VN') + 'đ.\nTick "Đã trả lãi" cho tất cả?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  chotTraLaiDong_(c.row);
+}
+
 /* ================= BÁO EMAIL ================= */
 function h_(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function guiEmail_(tieuDe, dong) {
@@ -423,6 +460,8 @@ function onOpen() {
     .addItem('Tạo lại link ảnh đơn (tất cả)', 'taoLinkTatCa')
     .addItem('Thêm 1 đơn thử (không gửi GHTK)', 'testDon')
     .addItem('Gửi email thử (báo đơn qua Gmail)', 'thuEmail')
+    .addSeparator()
+    .addItem('💰 Chốt trả lãi cho 1 CTV', 'chotTraLai')
     .addToUi();
 }
 
@@ -489,6 +528,11 @@ function batTuDong() {
 function khiSuaSheet(e) {
   var r = e.range, sh = r.getSheet();
   if (sh.getName() === TAB_CD && r.getA1Notation() === 'B5' && r.getValue() === true) { kiemTraKetNoi(); return; }
+  if (sh.getName() === TAB_CTV && r.getRow() >= 2) {
+    var CC = colCtv_();
+    if (CC.traHet && r.getColumn() === CC.traHet && r.getValue() === true) chotTraLaiDong_(r.getRow());
+    return;
+  }
   if (sh.getName() !== TAB_DON || r.getRow() < 2) return;
   var D = colDon_(), col = r.getColumn();
   for (var row = r.getRow(); row <= r.getLastRow(); row++) {
