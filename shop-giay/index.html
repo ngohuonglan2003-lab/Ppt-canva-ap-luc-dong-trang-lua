@@ -255,10 +255,11 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sel2{appearance:none;-webkit-appearance:none;border:2px solid var(--line);border-radius:18px;padding:13px 40px 13px 16px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233b1f1a' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center;width:100%;font-size:16px;color:var(--ink)}
 .sel2:disabled{opacity:.5}
-.oldbtn{border:0;background:none;color:var(--pink);font-weight:700;text-align:left;padding:0;margin:-4px 0 12px;font-size:14px;text-decoration:underline}
-.oldbox{background:var(--bg);border-radius:18px;padding:14px;margin-bottom:12px}
-.oldbox .pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.oldbox .pick button{border:2px solid var(--pink);background:#fff;color:var(--pink);border-radius:999px;padding:8px 14px;font-weight:700}
+.paste{background:#fff4f8;border:2px dashed var(--pink-2);border-radius:18px;padding:12px;margin-bottom:14px}
+.paste textarea{width:100%;min-height:84px;border:2px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:16px;resize:vertical;background:#fff}
+.paste .row{display:flex;gap:8px;margin-top:8px}
+.paste .row button{flex:1;min-height:44px;font-size:15px;margin:0}
+.pres{font-size:14px;margin-top:8px;line-height:1.5}
 .f small.hint{color:var(--ink2);font-weight:500;font-size:13px}
 .label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;background:var(--mint);border-radius:14px;padding:10px 12px}
 .label b{font-size:17px;letter-spacing:.02em;color:var(--espresso)}
@@ -708,17 +709,14 @@ $('#openCart').onclick = openCart; $('#barGo').onclick = openCart;
 function openCheckout(){
   const t = totals(), c = store.get('cust_v1', {name:'',phone:'',address:'',note:''});
   openSheet(head('Thông tin nhận hàng') + `<form id="co" novalidate>
+    <div class="paste"><label for="pasteT" class="lbl" style="display:block;margin-bottom:6px">⚡ Dán thông tin nhận hàng (web tự điền)</label>
+      <textarea id="pasteT" placeholder="Copy tên, SĐT, địa chỉ rồi dán vào đây, vd:&#10;Nguyễn Văn A 0912345678&#10;12 Lê Lợi, Phường Hoàn Kiếm, Hà Nội"></textarea>
+      <div class="row"><button type="button" class="btn soft" id="pasteBtn">📋 Dán từ bộ nhớ</button><button type="button" class="btn" id="parseBtn">Tự điền ↓</button></div>
+      <div class="pres" id="pRes"></div></div>
     <div class="f"><label for="cn">Họ và tên *</label><input id="cn" name="hoten" autocomplete="name" value="${esc(c.name)}" placeholder="Nguyễn Văn A"></div>
     <div class="f"><label for="cp">Số điện thoại *</label><input id="cp" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(c.phone)}" placeholder="09xx xxx xxx"></div>
     <div class="f"><label for="cpv">Tỉnh / Thành phố *</label><select id="cpv" name="province" class="sel2" autocomplete="address-level1"><option value="">— Chọn tỉnh/thành —</option>${NEW_PROV.map(x=>`<option ${x===c.province?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
     <div class="f"><label for="cwd">Phường / Xã *</label><input id="cwd" name="ward" list="wardList" autocomplete="off" value="${esc(c.ward||'')}" placeholder="Chọn tỉnh trước, rồi gõ tên phường/xã"><datalist id="wardList"></datalist><small class="hint" id="wdHint">Tên phường/xã mới (sau 1/7/2025)</small><input type="hidden" name="district" value=""></div>
-    <button type="button" class="oldbtn" id="oldBtn">Chỉ nhớ địa chỉ cũ (có quận/huyện)? Bấm để đổi sang địa chỉ mới</button>
-    <div class="oldbox" id="oldBox" hidden>
-      <div class="f"><label for="oP">Tỉnh/thành cũ</label><select id="oP" class="sel2"><option value="">Đang tải…</option></select></div>
-      <div class="f"><label for="oD">Quận/huyện cũ</label><select id="oD" class="sel2" disabled><option value="">— Chọn tỉnh cũ trước —</option></select></div>
-      <div class="f"><label for="oW">Phường/xã cũ</label><select id="oW" class="sel2" disabled><option value="">— Chọn quận/huyện trước —</option></select></div>
-      <div id="oRes"></div>
-    </div>
     <div class="f"><label for="ca">Số nhà, tên đường, thôn/xóm *</label><input id="ca" name="street" autocomplete="address-line1" value="${esc(c.street||'')}" placeholder="vd 12 Lê Lợi"></div>
     <div class="f"><label for="cno">Ghi chú</label><input id="cno" name="note" value="${esc(c.note)}" placeholder="Gọi trước khi giao, đổi size nếu không vừa..."></div>
     <div class="lbl" style="margin:4px 0 8px">Cách thanh toán</div>
@@ -737,6 +735,20 @@ function openCheckout(){
   f.addEventListener('change', e => { if (e.target.name==='pay') sheet.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.querySelector('input').checked)); });
   $('#back').onclick = openCart;
   setupAddress(f);
+  const fillFrom = txt => {
+    const r = parseCustomer(txt), got = [];
+    if (r.name){ f.hoten.value = r.name; got.push('tên'); }
+    if (r.phone){ f.phone.value = r.phone; got.push('SĐT'); }
+    if (r.province){ f.province.value = r.province; f.province.dispatchEvent(new Event('change')); got.push('tỉnh'); }
+    if (r.ward){ f.ward.value = r.ward; f.ward.dispatchEvent(new Event('change')); got.push('phường/xã'); }
+    if (r.street){ f.street.value = r.street; got.push('số nhà'); }
+    const miss = [['tên', !r.name], ['SĐT', !r.phone], ['tỉnh', !r.province], ['phường/xã', !r.ward], ['số nhà, đường', !r.street]].filter(x => x[1]).map(x => x[0]);
+    $('#pRes').innerHTML = (got.length ? `<span style="color:#16a34a">✓ Đã điền: ${got.join(', ')}.</span> ` : '') +
+      (miss.length ? `<span style="color:#b45309">Bạn chọn/điền thêm: <b>${miss.join(', ')}</b>${r.oldAddr ? ' (địa chỉ cũ có quận/huyện: chọn tỉnh và phường/xã mới bên dưới)' : ''}.</span>` : '<b>Kiểm tra lại cho đúng nhé.</b>');
+  };
+  $('#parseBtn').onclick = () => { const v = $('#pasteT').value.trim(); if (!v) return toast('Dán thông tin vào ô trước nhé'); addrNewP.then(() => fillFrom(v)); };
+  $('#pasteBtn').onclick = async () => { try { const v = await navigator.clipboard.readText(); if (v){ $('#pasteT').value = v; addrNewP.then(() => fillFrom(v)); } else toast('Bộ nhớ trống'); } catch(e){ toast('Giữ tay vào ô → Dán'); $('#pasteT').focus(); } };
+  $('#pasteT').addEventListener('paste', () => setTimeout(() => addrNewP.then(() => fillFrom($('#pasteT').value)), 50));
   f.onsubmit = e => { e.preventDefault(); submit(f, t); };
 }
 
@@ -766,7 +778,7 @@ function fixProvince(v){
   return { value: v.trim(), bad: true };
 }
 /* ---------- Danh mục địa chỉ hành chính mới (34 tỉnh, 3.321 phường/xã) ---------- */
-const ADDR = { ready:false, byProv:{}, newName:{} , old:null };
+const ADDR = { ready:false, byProv:{}, newName:{} };
 function loadJSON(name, inline){ return inline ? Promise.resolve(inline) : fetch('data/' + name, {cache:'force-cache'}).then(r => r.json()); }
 const addrNewP = loadJSON('addr-new.json', window.ADDR_NEW).then(list => {
   list.forEach(p => { ADDR.byProv[p.n] = p.w.map(w => w[1]); p.w.forEach(w => ADDR.newName[w[0]] = [p.n, w[1]]); });
@@ -778,6 +790,72 @@ function snapWard(prov, v){
   const k = norm(v).trim(), k2 = wkey(v);
   return list.find(w => norm(w) === k) || (list.filter(w => wkey(w) === k2).length === 1 ? list.find(w => wkey(w) === k2) : '');
 }
+/* ---------- tách tên / SĐT / địa chỉ từ tin nhắn khách ---------- */
+const OLD_PROV2 = { "ha giang":"Tuyên Quang","yen bai":"Lào Cai","bac kan":"Thái Nguyên","vinh phuc":"Phú Thọ","hoa binh":"Phú Thọ","bac giang":"Bắc Ninh","thai binh":"Hưng Yên","hai duong":"Hải Phòng","ha nam":"Ninh Bình","nam dinh":"Ninh Bình","quang binh":"Quảng Trị","quang nam":"Đà Nẵng","kon tum":"Quảng Ngãi","binh dinh":"Gia Lai","ninh thuan":"Khánh Hòa","dak nong":"Lâm Đồng","binh thuan":"Lâm Đồng","phu yen":"Đắk Lắk","ba ria vung tau":"TP. Hồ Chí Minh","vung tau":"TP. Hồ Chí Minh","binh duong":"TP. Hồ Chí Minh","binh phuoc":"Đồng Nai","long an":"Tây Ninh","soc trang":"Cần Thơ","hau giang":"Cần Thơ","ben tre":"Vĩnh Long","tra vinh":"Vĩnh Long","tien giang":"Đồng Tháp","bac lieu":"Cà Mau","kien giang":"An Giang","thua thien hue":"Huế","ho chi minh":"TP. Hồ Chí Minh","tp hcm":"TP. Hồ Chí Minh","tphcm":"TP. Hồ Chí Minh","hcm":"TP. Hồ Chí Minh","sai gon":"TP. Hồ Chí Minh","sg":"TP. Hồ Chí Minh","ha noi":"Hà Nội","hn":"Hà Nội","dak lak":"Đắk Lắk","daklak":"Đắk Lắk","khanh hoa":"Khánh Hòa","thanh hoa":"Thanh Hóa" };
+const pkey2 = v => norm(v).replace(/^(tinh|thanh pho|tp\.?)\s+/, '').replace(/[–\-.,]/g, ' ').replace(/\s+/g, ' ').trim();
+function findProvince(seg){
+  const k = pkey2(seg); if (!k) return '';
+  return NEW_PROV.find(p => pkey2(p) === k) || OLD_PROV2[k] || '';
+}
+function parseCustomer(text){
+  const out = { name: '', phone: '', province: '', ward: '', street: '', oldAddr: false };
+  let t = String(text || '').replace(/\r/g, '');
+  const pm = t.match(/(?:\+?84|0)(?:[\s.\-]?\d){9}\b/);
+  let before = '', after = t;
+  if (pm){ out.phone = cleanPhone(pm[0]); before = t.slice(0, pm.index); after = t.slice(pm.index + pm[0].length); }
+  const LABEL = /^\s*(?:[-•*+]\s*)?(họ\s*(?:và\s*)?tên|tên(?:\s*(?:người\s*nhận|khách))?|người\s*nhận|sđt|sdt|số\s*điện\s*thoại|điện\s*thoại|đt|phone|địa\s*chỉ(?:\s*nhận)?|đ\/?c|dc|add?ress|ghi\s*chú|note|size|sz|mẫu)\s*[:：\-=]?\s*/i;
+  const lines = (before + '\n' + after).split(/\n+/).map(x => x.trim()).filter(Boolean);
+  let addrParts = [];
+  lines.forEach(line => {
+    const m = line.match(LABEL), lab = m ? norm(m[1]) : '', val = m ? line.slice(m[0].length).trim() : line;
+    if (!val) return;
+    if (/^(ho|ten|nguoi nhan)/.test(lab)) { out.name = out.name || val; return; }
+    if (/sdt|dien thoai|^dt|phone/.test(lab)) return;
+    if (/ghi chu|note|size|sz|mau/.test(lab)) return;
+    if (/dia chi|d\/?c|^dc|addr/.test(lab)) { addrParts.push(val); return; }
+    // không có nhãn: dòng ngắn không có số, không phải địa danh → tên; còn lại → địa chỉ
+    const n = norm(val);
+    const looksAddr = /\d|,/.test(n) || /(^|\s)(phuong|xa|thon|xom|ap|to dan pho|duong|ngo|ngach|kiet|hem|quan|huyen|thi tran|tinh|thanh pho|tp)(\s|\.|$)/.test(n) || findProvince(val);
+    if (!out.name && !looksAddr && val.split(/\s+/).length <= 6) out.name = val;
+    else addrParts.push(val);
+  });
+  out.name = out.name.replace(/[,.;:\-]+$/, '').trim();
+  let addr = addrParts.join(', ').replace(/\s*,\s*,+/g, ',').replace(/^[,\s]+|[,\s]+$/g, '');
+  if (!addr) return out;
+  // tỉnh: thử từng đoạn (từ cuối lên), rồi thử tìm trong cả chuỗi
+  let segs = addr.split(/\s*[,;]\s*/).map(x => x.replace(/^[-–\s]+|[-–\s]+$/g, '').trim()).filter(Boolean);
+  for (let i = segs.length - 1; i >= 0; i--){ const pv = findProvince(segs[i]); if (pv){ out.province = pv; segs.splice(i, 1); break; } }
+  if (!out.province){
+    const na = ' ' + norm(addr).replace(/[,.]/g, ' ') + ' ';
+    const keys = NEW_PROV.map(p => [pkey2(p), p]).concat(Object.entries(OLD_PROV2)).sort((a, b) => b[0].length - a[0].length);
+    const hit = keys.find(([k]) => k.length > 3 && na.includes(' ' + k + ' '));
+    if (hit){
+      out.province = hit[1];
+      const nk = hit[0].split(' ').length;
+      for (let i = segs.length - 1; i >= 0; i--){
+        const w = segs[i].split(/\s+/);
+        if (w.length >= nk && pkey2(w.slice(-nk).join(' ')) === hit[0]){
+          let rest = w.slice(0, -nk); while (rest.length && /^(tinh|thanh|pho|tp\.?)$/.test(norm(rest[rest.length - 1]))) rest.pop();
+          if (rest.length) segs[i] = rest.join(' '); else segs.splice(i, 1);
+          break;
+        }
+      }
+    }
+  }
+  // phường/xã mới trong tỉnh đã tìm được
+  if (out.province && ADDR.byProv[out.province]){
+    const list = ADDR.byProv[out.province];
+    for (let i = segs.length - 1; i >= 0 && !out.ward; i--){
+      const sk = norm(segs[i]).replace(/^(p|x|tt)(?:\.\s*|\s+)/, (m, a) => a === 'p' ? 'phuong ' : a === 'x' ? 'xa ' : 'thi tran ');
+      const w = list.find(w => norm(w) === sk) || (list.filter(w => wkey(w) === wkey(sk)).length === 1 ? list.find(w => wkey(w) === wkey(sk)) : '');
+      if (w){ out.ward = w; segs.splice(i, 1); }
+    }
+  }
+  if (segs.some(x => /^(quan|huyen|thi xa|q\.?\s*\d|tx\.?)\b/.test(norm(x)))) out.oldAddr = !out.ward;
+  out.street = segs.join(', ');
+  return out;
+}
+const cleanPhone = v => { let d = String(v || '').replace(/\D/g, ''); if (d.startsWith('84') && d.length === 11) d = '0' + d.slice(2); return d; };
 function setupAddress(f){
   const fill = () => {
     const list = ADDR.byProv[f.province.value] || [];
@@ -791,36 +869,6 @@ function setupAddress(f){
     if (w){ f.ward.value = w; $('#wdHint').textContent = '✓ ' + w + ', ' + f.province.value; $('#cerr').textContent = ''; }
     else if (f.ward.value) $('#wdHint').textContent = 'Không thấy phường/xã này trong ' + (f.province.value || 'tỉnh đã chọn') + '. Chọn trong gợi ý nhé';
   });
-  $('#oldBtn').onclick = () => {
-    const box = $('#oldBox'); box.hidden = !box.hidden; if (box.hidden) return;
-    const ready = ADDR.old ? Promise.resolve(ADDR.old) : loadJSON('addr-old.json', window.ADDR_OLD).then(d => (ADDR.old = d));
-    ready.then(d => {
-      $('#oP').innerHTML = '<option value="">— Chọn tỉnh/thành cũ —</option>' + d.p.map(([c,n]) => `<option value="${c}">${esc(n)}</option>`).join('');
-    }).catch(() => { $('#oP').innerHTML = '<option value="">Không tải được danh sách</option>'; });
-  };
-  $('#oP').onchange = () => {
-    const ds = ADDR.old.d[$('#oP').value] || [];
-    $('#oD').innerHTML = '<option value="">— Chọn quận/huyện cũ —</option>' + ds.map(([c,n]) => `<option value="${c}">${esc(n)}</option>`).join('');
-    $('#oD').disabled = !ds.length; $('#oW').innerHTML = '<option value="">— Chọn quận/huyện trước —</option>'; $('#oW').disabled = true; $('#oRes').innerHTML = '';
-  };
-  $('#oD').onchange = () => {
-    const ws = ADDR.old.w[$('#oD').value] || [];
-    $('#oW').innerHTML = '<option value="">— Chọn phường/xã cũ —</option>' + ws.map((w,i) => `<option value="${i}">${esc(w[0])}</option>`).join('');
-    $('#oW').disabled = !ws.length; $('#oRes').innerHTML = '';
-  };
-  $('#oW').onchange = () => {
-    const w = (ADDR.old.w[$('#oD').value] || [])[$('#oW').value]; if (!w) return;
-    const opts = w.slice(1).map(c => ADDR.newName[c]).filter(Boolean);
-    $('#oRes').innerHTML = `<p style="margin:6px 0 0;font-size:14px">Địa chỉ mới${opts.length>1?' (phường cũ được chia, chọn nơi gần nhà bạn)':''}:</p><div class="pick">` +
-      opts.map((o,i) => `<button type="button" data-o="${i}">${esc(o[1])}, ${esc(o[0])}</button>`).join('') + '</div>';
-    $('#oRes').querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
-      const [pv, wd] = opts[+b.dataset.o];
-      f.province.value = pv; fill(); f.ward.value = wd; $('#wdHint').textContent = '✓ ' + wd + ', ' + pv;
-      const oldTxt = `${w[0]}, ${$('#oD').selectedOptions[0].text}`;
-      if (!/\(cũ:/.test(f.street.value)) f.street.value = (f.street.value ? f.street.value + ' ' : '') + `(cũ: ${oldTxt})`;
-      $('#oldBox').hidden = true; $('#cerr').textContent = ''; toast('Đã điền địa chỉ mới');
-    });
-  };
 }
 /* ---------- Đặt hàng: lưu đơn vào Sheet TRƯỚC, rồi mới hiện QR chuyển khoản ---------- */
 const PAY = {
@@ -848,7 +896,7 @@ function submit(f, t){
   if (!/^(0|\+84)\d{9}$/.test(phone)){ err.textContent = 'Số điện thoại cần 10 số, bắt đầu bằng 0'; return f.phone.focus(); }
   if (province.length < 2){ err.textContent = 'Bạn chọn tỉnh/thành phố nhé'; return f.province.focus(); }
   if (ward.length < 2){ err.textContent = 'Bạn chọn phường/xã nhé'; return f.ward.focus(); }
-  if (ADDR.ready && !snapWard(province, ward)){ err.textContent = `"${ward}" không có trong danh sách phường/xã của ${province}. Chọn trong gợi ý, hoặc bấm "Chỉ nhớ địa chỉ cũ" để đổi`; return f.ward.focus(); }
+  if (ADDR.ready && !snapWard(province, ward)){ err.textContent = `"${ward}" không có trong danh sách phường/xã của ${province}. Chọn trong gợi ý`; return f.ward.focus(); }
   f.ward.value = ward;
   if (street.length < 2){ err.textContent = 'Bạn nhập số nhà, tên đường nhé'; return f.street.focus(); }
   err.textContent = '';
