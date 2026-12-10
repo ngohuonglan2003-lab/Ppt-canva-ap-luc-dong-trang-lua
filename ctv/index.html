@@ -246,7 +246,8 @@
       <div class="f"><label for="lSdt">Số điện thoại đã đăng ký</label><input id="lSdt" name="sdt" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx"></div>
       <div class="err" id="lErr"></div>
       <button class="btn" id="lBtn">Đăng nhập</button>
-      <p class="hint" style="text-align:center;margin-top:10px">Máy này sẽ nhớ đăng nhập. Quên mã CTV? <a id="zaloForgot" target="_blank" rel="noopener" style="color:var(--pri);font-weight:700">Nhắn Zalo shop</a>.</p>
+      <div id="authContact"></div>
+      <p class="hint" style="text-align:center;margin-top:10px">Máy này sẽ nhớ đăng nhập.</p>
     </form>
     <form id="regF" novalidate hidden>
       <div class="warnbox">⚠️ <b>Điền thật kỹ, thông tin đăng ký rất quan trọng:</b><br>
@@ -322,7 +323,7 @@
       <button class="btn soft" id="editMe" type="button">✏️ Sửa Zalo / đổi SĐT đăng nhập</button>
       <button class="btn soft" id="sendMe" type="button">📤 Gửi thông tin cho shop</button>
       <button class="btn soft" id="guideMe" type="button">📖 Hướng dẫn sử dụng</button>
-      <a class="btn zalo" id="zaloShop" target="_blank" rel="noopener">💬 Nhắn Zalo shop</a>
+      <div class="me" id="contactBox" style="margin:0 0 10px"></div>
       <button class="btn soft" id="logout" type="button">Đăng xuất</button>
     </section>
   </main>
@@ -453,7 +454,7 @@ async function openRegCard(c, first){
     `<img class="cimg" id="rImg" alt="Ảnh thông tin CTV">
     <button class="btn acc" type="button" id="rShare">📤 Gửi ảnh + tin nhắn cho shop</button>
     <button class="btn soft" type="button" id="rCopy">Copy tin nhắn</button>
-    ${zaloShop ? `<a class="btn zalo" href="${esc(zaloShop)}" target="_blank" rel="noopener">💬 Mở Zalo shop</a>` : ''}
+    ${contactHtml('Gửi cho shop qua Zalo (1 trong 2 số):')}
     <p class="hint">Cách gửi: bấm <b>Gửi ảnh + tin nhắn cho shop</b> → chọn <b>Zalo</b> → chọn shop. Nếu Zalo chỉ nhận ảnh, bấm <b>Copy tin nhắn</b> rồi dán vào khung chat.</p>
     <pre style="white-space:pre-wrap;background:var(--bg);border-radius:14px;padding:12px;font:500 14px/1.5 'Be Vietnam Pro',sans-serif">${esc(text)}</pre>
     ${first ? '<button class="btn" type="button" id="goShop">Xong, xem kho hàng →</button>' : ''}`);
@@ -596,7 +597,13 @@ function openChangePhone(){
 }
 $('#who').onclick = () => showTab('me');
 const zaloShop = C.contact && C.contact.zalo ? 'https://zalo.me/' + C.contact.zalo.replace(/\D/g, '') : '';
-if (zaloShop) { $('#zaloShop').href = zaloShop; $('#zaloForgot').href = zaloShop; } else $('#zaloShop').hidden = true;
+const PHONES = ((C.contact && C.contact.phones) || [C.contact && C.contact.zalo]).filter(Boolean).map(p => String(p).replace(/\D/g, ''));
+const fmtPhone = p => p.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');
+function contactHtml(title){
+  return `<div style="margin:10px 0"><div class="lbl">${esc(title || '📞 Liên hệ shop')}</div>${PHONES.map(p => `<div class="kv"><b style="font-size:17px">${fmtPhone(p)}</b><span style="display:flex;gap:6px"><a class="cp" style="background:#dbeafe;color:#1d4ed8;text-decoration:none" href="https://zalo.me/${p}" target="_blank" rel="noopener">💬 Zalo</a><a class="cp" style="text-decoration:none" href="tel:${p}">📞 Gọi</a></span></div>`).join('')}</div>`;
+}
+$('#contactBox').innerHTML = contactHtml();
+$('#authContact').innerHTML = contactHtml('📞 Liên hệ shop (quên mã, cần hỏi)');
 function renderMe(){
   $('#meCard').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div class="code disp" style="font-size:28px;margin:0;padding:4px 14px">${esc(me.ma)}</div>
     <div><b style="font-size:18px">${esc(me.ten)}</b><br><span style="color:var(--ink2);font-size:14px">CTV ${esc(me.loai || '')}</span></div></div>
