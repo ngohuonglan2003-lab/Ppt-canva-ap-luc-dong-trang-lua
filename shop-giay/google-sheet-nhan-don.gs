@@ -136,8 +136,39 @@ function doPost(e) {
     sh.setRowHeight(r, 110);
     SpreadsheetApp.flush();
     ganLinkAnhDon_(r);
+    try { baoDonMoiQuaMail_(p, moTa, soDoi, r); } catch (x) { Logger.log('mail: ' + x.message); }
   } finally { lock.releaseLock(); }
   return e.parameter.back ? trangCamOn_(e.parameter) : ContentService.createTextOutput('ok');
+}
+
+/* ---------------- Báo đơn mới qua Gmail ----------------
+ * Mỗi đơn mới từ web → gửi 1 email tới EMAIL_BAO_DON (để trống '' nếu không muốn nhận). */
+var EMAIL_BAO_DON = 'ngohuonglan2003@gmail.com';
+function baoDonMoiQuaMail_(p, moTa, soDoi, r) {
+  if (!EMAIL_BAO_DON) return;
+  var vnd = function (n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; };
+  var h = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var cod = +p.total - (+p.deposit || 0);
+  var dc = [p.street || p.address, p.ward, p.district, p.province].filter(String).join(', ');
+  var link = SpreadsheetApp.getActiveSpreadsheet().getUrl() + '#gid=' + sheet_().getSheetId() + '&range=A' + r;
+  var html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#222">'
+    + '<h2 style="margin:0 0 8px;color:#f2457a">🛍️ Đơn mới: ' + h(p.name) + ' · ' + soDoi + ' đôi</h2>'
+    + '<p style="margin:0"><b>Hình thức:</b> ' + h(p.pay) + '</p>'
+    + '<p style="margin:0"><b>SĐT:</b> ' + h(p.phone) + '</p>'
+    + '<p style="margin:0"><b>Địa chỉ:</b> ' + h(dc) + '</p>'
+    + (p.note ? '<p style="margin:0"><b>Ghi chú:</b> ' + h(p.note) + '</p>' : '')
+    + '<pre style="background:#fff4f8;padding:10px;border-radius:8px;font-family:Arial,sans-serif;white-space:pre-wrap">' + h(moTa) + '</pre>'
+    + '<p style="margin:0">Tiền giày ' + vnd(p.subtotal) + ' + ship ' + vnd(p.ship) + ' = <b>' + vnd(p.total) + '</b></p>'
+    + '<p style="margin:0">Cọc/chuyển khoản: <b>' + vnd(p.deposit) + '</b> · Thu COD: <b>' + vnd(cod) + '</b></p>'
+    + '<p style="margin:14px 0 0"><a href="' + link + '" style="background:#f2457a;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:bold">Mở Sheet đơn hàng</a></p>'
+    + '<p style="color:#888;font-size:13px">Nhớ kiểm tra tiền cọc rồi tick "Duyệt" để gửi đơn sang GHTK.</p></div>';
+  MailApp.sendEmail({ to: EMAIL_BAO_DON, subject: '🛍️ Đơn mới ' + soDoi + ' đôi · ' + p.name + ' · ' + p.pay, htmlBody: html, name: 'Xả Giày Giá Rẻ' });
+}
+/** Chạy thử gửi mail (chọn hàm này → ▶ Chạy, lần đầu bấm Cho phép) */
+function thuGuiMail() {
+  baoDonMoiQuaMail_({ name: 'Khách thử', phone: '0900000000', street: '1 Tràng Tiền', ward: 'Phường Hoàn Kiếm', province: 'Hà Nội',
+    pay: 'Đã cọc', subtotal: 130000, ship: 30000, total: 160000, deposit: 30000 }, '1) Mẫu thử | size 40 | SL 1', 1, 2);
+  baoCao_('Đã gửi mail thử tới ' + EMAIL_BAO_DON + '. Mở Gmail kiểm tra (có thể nằm trong mục Quảng cáo / Spam).');
 }
 
 /* ---------------- Link ảnh đơn gửi người đóng ----------------
@@ -327,6 +358,7 @@ function onOpen() {
     .addItem('Gửi các đơn đã Duyệt chưa có mã vận đơn', 'guiDonDaDuyet')
     .addItem('Cập nhật trạng thái giao hàng', 'capNhatTrangThai')
     .addItem('Tạo lại link ảnh đơn (tất cả)', 'taoLinkTatCa')
+    .addItem('Gửi thử email báo đơn mới', 'thuGuiMail')
     .addToUi();
   SpreadsheetApp.getUi().createMenu('📷 Ảnh giày')
     .addItem('1. Tạo thư mục ảnh theo hãng / mẫu trên Drive', 'taoThuMucAnh')
