@@ -454,7 +454,7 @@ async function openRegCard(c, first){
     `<img class="cimg" id="rImg" alt="Ảnh thông tin CTV">
     <button class="btn acc" type="button" id="rShare">📤 Gửi ảnh + tin nhắn cho shop</button>
     <button class="btn soft" type="button" id="rCopy">Copy tin nhắn</button>
-    ${contactHtml('Gửi cho shop qua Zalo (1 trong 2 số):')}
+    ${contactHtml('Gửi cho shop qua Zalo (chọn 1):')}
     <p class="hint">Cách gửi: bấm <b>Gửi ảnh + tin nhắn cho shop</b> → chọn <b>Zalo</b> → chọn shop. Nếu Zalo chỉ nhận ảnh, bấm <b>Copy tin nhắn</b> rồi dán vào khung chat.</p>
     <pre style="white-space:pre-wrap;background:var(--bg);border-radius:14px;padding:12px;font:500 14px/1.5 'Be Vietnam Pro',sans-serif">${esc(text)}</pre>
     ${first ? '<button class="btn" type="button" id="goShop">Xong, xem kho hàng →</button>' : ''}`);
@@ -597,13 +597,12 @@ function openChangePhone(){
 }
 $('#who').onclick = () => showTab('me');
 const zaloShop = C.contact && C.contact.zalo ? 'https://zalo.me/' + C.contact.zalo.replace(/\D/g, '') : '';
-const PHONES = ((C.contact && C.contact.phones) || [C.contact && C.contact.zalo]).filter(Boolean).map(p => String(p).replace(/\D/g, ''));
-const fmtPhone = p => p.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');
+const ZALOS = ((C.contact && C.contact.zalos) || [{ name: 'shop', zalo: C.contact && C.contact.zalo }]).filter(x => x && x.zalo).map(x => ({ name: x.name, url: 'https://zalo.me/' + String(x.zalo).replace(/\D/g, '') }));
 function contactHtml(title){
-  return `<div style="margin:10px 0"><div class="lbl">${esc(title || '📞 Liên hệ shop')}</div>${PHONES.map(p => `<div class="kv"><b style="font-size:17px">${fmtPhone(p)}</b><span style="display:flex;gap:6px"><a class="cp" style="background:#dbeafe;color:#1d4ed8;text-decoration:none" href="https://zalo.me/${p}" target="_blank" rel="noopener">💬 Zalo</a><a class="cp" style="text-decoration:none" href="tel:${p}">📞 Gọi</a></span></div>`).join('')}</div>`;
+  return `<div style="margin:10px 0"><div class="lbl">${esc(title || '💬 Nhắn Zalo shop')}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${ZALOS.map(z => `<a class="btn zalo" style="min-height:48px;font-size:16px;margin-top:0" href="${esc(z.url)}" target="_blank" rel="noopener">💬 Zalo ${esc(z.name)}</a>`).join('')}</div></div>`;
 }
 $('#contactBox').innerHTML = contactHtml();
-$('#authContact').innerHTML = contactHtml('📞 Liên hệ shop (quên mã, cần hỏi)');
+$('#authContact').innerHTML = contactHtml('💬 Quên mã, cần hỏi? Nhắn Zalo shop');
 function renderMe(){
   $('#meCard').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div class="code disp" style="font-size:28px;margin:0;padding:4px 14px">${esc(me.ma)}</div>
     <div><b style="font-size:18px">${esc(me.ten)}</b><br><span style="color:var(--ink2);font-size:14px">CTV ${esc(me.loai || '')}</span></div></div>
