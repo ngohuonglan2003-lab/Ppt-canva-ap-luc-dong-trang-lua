@@ -980,7 +980,8 @@ function openCheckout(){
     const thu = parsePrice(f.thu.value), lai = thu - goc - SHIP, full = f.pay.value === 'full';
     $('#calc').innerHTML = `<div><span>Thu của khách</span><b>${thu ? vnd(thu) : '—'}</b></div>
       <div><span>− Giá gốc${uuDai ? ' (đã trừ ưu đãi)' : ''}</span><span>${vnd(goc)}</span></div><div><span>− Ship</span><span>${vnd(SHIP)}</span></div>
-      <div class="big"><span>Lãi dự kiến</span><span class="${lai < 0 ? 'neg' : 'lai'}">${thu ? vnd(lai) : '—'}</span></div>
+      <div class="big"><span>Lãi dự kiến</span><span class="${lai < 0 ? 'neg' : 'lai'}">${thu ? (lai < 0 ? 'Chưa đủ' : vnd(lai)) : '—'}</span></div>
+      <div style="font-size:13px;font-weight:700;color:${thu && lai < 0 ? 'var(--bad)' : 'var(--ink2)'}">${thu && lai < 0 ? '⚠️ Thu khách phải từ ' + vnd(goc + SHIP) + ' trở lên (giá gốc + 30K ship), thiếu ' + vnd(-lai) : 'Thu khách tối thiểu: ' + vnd(goc + SHIP) + ' (giá gốc + 30K ship)'}</div>
       <div style="font-size:13px;color:var(--ink2)">${full ? 'Khách chuyển khoản ' + (thu ? vnd(thu) : '') + ' cho shop · shipper thu 0đ' : 'Shipper thu của khách: ' + (thu ? vnd(thu) : '—')}</div>`;
   };
   f.addEventListener('input', calc); f.addEventListener('change', e => { if (e.target.name === 'pay') sheet.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.querySelector('input').checked)); calc(); });
@@ -1017,7 +1018,7 @@ async function submitOrder(f, goc){
   if (k.street.length < 2){ err.textContent = 'Nhập số nhà, tên đường nhé'; return f.street.focus(); }
   if (!thu){ err.textContent = 'Nhập số tiền thu của khách nhé'; return f.thu.focus(); }
   if (thu < 10000){ err.textContent = 'Số tiền ghi đủ, vd 250000 hoặc 250k'; return f.thu.focus(); }
-  if (thu - goc - SHIP < 0 && !confirm(`Lãi dự kiến âm (${vnd(thu - goc - SHIP)}). Vẫn gửi đơn?`)) return;
+  if (thu < goc + SHIP){ err.textContent = `Tiền thu khách phải từ ${vnd(goc + SHIP)} trở lên (giá gốc ${vnd(goc)} + 30K ship) để lãi không bị âm`; return f.thu.focus(); }
   err.textContent = '';
   const btn = $('#coBtn'); busy(btn, true, 'Đang gửi đơn…');
   const uid = store.get('uid', null) || (Date.now().toString(36) + Math.random().toString(36).slice(2, 7));

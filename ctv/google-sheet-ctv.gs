@@ -249,6 +249,7 @@ function datDon_(p) {
     });
     // Ưu đãi riêng CTV (cột "Giảm giá gốc/đôi" tab CTV): trừ vào tổng giá gốc lúc thanh toán
     var uuDai = Math.min(goc, (c.giam || 0) * soDoi); goc -= uuDai;
+    if (thu < goc + PHI_SHIP) throw new Error('Tiền thu khách phải từ ' + (goc + PHI_SHIP).toLocaleString('vi-VN') + 'đ trở lên (giá gốc + 30K ship) để lãi không bị âm.');
     var loi = capNhatSL_(items, -1);
     if (loi) throw new Error('Hết hàng:\n' + loi + '\nTải lại trang để xem số lượng mới nhé.');
 
@@ -267,7 +268,7 @@ function datDon_(p) {
     sh.getRange(r, D.sanPham).setNote(JSON.stringify(items));
     ['freeship', 'duyet', 'giaoTC', 'daTra', 'huy'].forEach(function (key) { if (D[key]) sh.getRange(r, D[key]).insertCheckboxes(); });
     sh.getRange(r, D.shipTru).setFormula('=IF(' + L('freeship') + ';0;' + PHI_SHIP + ')');
-    sh.getRange(r, D.laiDuKien).setFormula('=' + L('thu') + '-' + L('goc') + '-' + L('shipTru'));
+    sh.getRange(r, D.laiDuKien).setFormula('=MAX(0;' + L('thu') + '-' + L('goc') + '-' + L('shipTru') + ')');   // lãi không bao giờ âm
     sh.getRange(r, D.thuCod).setFormula('=IF(' + L('hinhThuc') + '="CK full";0;' + L('thu') + ')');
     sh.getRange(r, D.laiTinh).setFormula('=IF(AND(' + L('giaoTC') + ';NOT(' + L('huy') + '));' + L('laiDuKien') + ';0)');
     sh.setRowHeight(r, 90);
