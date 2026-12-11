@@ -42,8 +42,8 @@ var H_DON = ['Thời gian', 'Mã đơn', 'Mã CTV', 'Tên CTV', 'Ảnh', 'Sản 
 var K_DON = ['thoiGian', 'maDon', 'maCtv', 'tenCtv', 'anh', 'sanPham', 'soDoi', 'tenKhach', 'sdtKhach', 'tinh', 'phuong', 'soNha',
   'ghiChu', 'hinhThuc', 'thu', 'goc', 'freeship', 'shipTru', 'laiDuKien', 'thuCod', 'duyet', 'maVanDon',
   'phiGhtk', 'trangThai', 'giaoTC', 'laiTinh', 'daTra', 'ngayTra', 'huy', 'heThong', 'anhDon'];
-var H_CTV = ['Mã CTV', 'Họ và tên', 'Loại CTV', 'SĐT', 'Số Zalo', 'Tên Zalo', 'Ngày đăng ký', 'Số đơn', 'Lãi chưa nhận', 'Lãi đã nhận', 'Khoá', 'Ghi chú', 'Trả hết lãi (tick)'];
-var K_CTV = ['ma', 'ten', 'loai', 'sdt', 'zalo', 'tenZalo', 'ngay', 'soDon', 'laiChua', 'laiDa', 'khoa', 'ghiChu', 'traHet'];
+var H_CTV = ['Mã CTV', 'Họ và tên', 'Loại CTV', 'SĐT', 'Số Zalo', 'Tên Zalo', 'Ngày đăng ký', 'Số đơn', 'Lãi chưa nhận', 'Lãi đã nhận', 'Khoá', 'Ghi chú', 'Trả hết lãi (tick)', 'Giảm giá gốc/đôi'];
+var K_CTV = ['ma', 'ten', 'loai', 'sdt', 'zalo', 'tenZalo', 'ngay', 'soDon', 'laiChua', 'laiDa', 'khoa', 'ghiChu', 'traHet', 'giam'];
 
 /* ---------- Tìm cột theo tiêu đề (đổi chỗ cột không hỏng) ---------- */
 function cot_(sh, heads, keys) {
@@ -170,11 +170,11 @@ function dsCtv_() {
   for (var i = 1; i < v.length; i++) {
     if (!v[i][C.ma - 1]) continue;
     var o = { row: i + 1 }; K_CTV.forEach(function (k) { if (C[k]) o[k] = v[i][C[k] - 1]; });
-    o.ma = String(o.ma).trim().toUpperCase(); o.sdt = sdt_(o.sdt); out.push(o);
+    o.ma = String(o.ma).trim().toUpperCase(); o.sdt = sdt_(o.sdt); o.giam = Math.max(0, giaSo_(o.giam || 0)); out.push(o);
   }
   return out;
 }
-function congKhai_(c) { return { ma: c.ma, ten: c.ten, loai: c.loai, sdt: c.sdt, zalo: sdt_(c.zalo), tenZalo: c.tenZalo }; }
+function congKhai_(c) { return { ma: c.ma, ten: c.ten, loai: c.loai, sdt: c.sdt, zalo: sdt_(c.zalo), tenZalo: c.tenZalo, giam: c.giam || 0 }; }
 function xacThuc_(p) {
   var ma = String(p.ma || '').trim().toUpperCase(), sdt = sdt_(p.sdt);
   if (/^\d+$/.test(ma)) ma = 'CTV' + ('00' + ma).slice(-3);
@@ -242,6 +242,7 @@ function datDon_(p) {
       }
       if (r < 0) throw new Error((it.name || it.id) + ' không còn trong kho. Tải lại trang nhé.');
       var row = kh.v[r], gia = giaSo_(kh.giaCtv >= 0 && row[kh.giaCtv] !== '' ? row[kh.giaCtv] : row[kh.gia]);
+      gia = Math.max(0, gia - (c.giam || 0));   // CTV được giảm giá gốc mỗi đôi (cột "Giảm giá gốc/đôi" tab CTV)
       var sl = kh.sl >= 0 ? slMap_(row[kh.sl]) : null;
       if (!sl && sizes_(row[kh.size]).indexOf(+it.size) < 0) throw new Error(row[kh.ten] + ' không có size ' + it.size);
       goc += gia * qty; soDoi += qty;
