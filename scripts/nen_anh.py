@@ -2,12 +2,12 @@
 """Nén ảnh giày trước khi đưa lên web (Xả Giày Giá Rẻ).
 
 - Xoay đúng chiều theo EXIF rồi XOÁ EXIF (bỏ cả vị trí GPS của điện thoại).
-- Thu nhỏ cạnh dài nhất về tối đa 1000px (đủ nét trên điện thoại).
-- Lưu JPEG progressive chất lượng 78 (nhẹ, vẫn nét). Ảnh PNG/HEIC/WebP đổi sang .jpg.
+- Thu nhỏ cạnh dài nhất về tối đa 800px (đủ nét trên điện thoại).
+- Lưu JPEG progressive chất lượng 72 (nhẹ, vẫn nét). Ảnh PNG/HEIC/WebP đổi sang .jpg.
 - Nếu bản nén không nhẹ hơn bản cũ thì giữ nguyên bản cũ.
 
 Cách dùng:
-    python3 scripts/nen_anh.py <ảnh hoặc thư mục> [...]  [--max 1000] [--q 78] [--out THƯ_MỤC]
+    python3 scripts/nen_anh.py <ảnh hoặc thư mục> [...]  [--max 800] [--q 72] [--out THƯ_MỤC]
 Không có --out thì ghi đè tại chỗ (file .png/.heic/.webp được thay bằng .jpg cùng tên).
 """
 import argparse
@@ -60,8 +60,8 @@ def nen(path, max_px, q, out_dir):
 def main():
     ap = argparse.ArgumentParser(description='Nén ảnh giày cho web')
     ap.add_argument('paths', nargs='+')
-    ap.add_argument('--max', type=int, default=1000, help='cạnh dài tối đa (px), mặc định 1000')
-    ap.add_argument('--q', type=int, default=78, help='chất lượng JPEG, mặc định 78')
+    ap.add_argument('--max', type=int, default=800, help='cạnh dài tối đa (px), mặc định 800')
+    ap.add_argument('--q', type=int, default=72, help='chất lượng JPEG, mặc định 72')
     ap.add_argument('--out', help='ghi ra thư mục khác thay vì ghi đè')
     a = ap.parse_args()
 

@@ -4,9 +4,10 @@ Chủ shop không rành kỹ thuật: luôn trả lời **tiếng Việt**, ng�
 
 ## Quy tắc cố định của chủ shop
 - **Ảnh chủ shop gửi để đưa lên web (ảnh giày, ảnh chi tiết, feedback…): LUÔN nén trước khi commit.**
-  Chạy `python3 scripts/nen_anh.py <file hoặc thư mục>` (mặc định: cạnh dài ≤ 1000px, JPEG q78 progressive,
+  Chạy `python3 scripts/nen_anh.py <file hoặc thư mục>` (mặc định: cạnh dài ≤ 800px, JPEG q72 progressive,
   xoay đúng chiều, xoá EXIF/GPS; PNG/HEIC/WebP đổi sang .jpg). Báo lại chủ shop dung lượng trước → sau.
   Ảnh chụp màn hình gửi để hỏi/báo lỗi thì không cần nén, không commit.
+  Chỉ nén file .jpg (`shop-giay/img/*.jpg`), KHÔNG chạy lên cả thư mục có ảnh PNG như mã QR `zalo-nhom-qr.png` (script đổi PNG sang JPG sẽ làm hỏng QR).
 - Liên hệ shop trên web CTV: chỉ nút **Zalo Nhân** / **Zalo Lan**, không hiện số điện thoại, không nút gọi.
 
 ## Cấu trúc
