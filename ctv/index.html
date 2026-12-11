@@ -544,7 +544,7 @@ function login(c){
   me = c; store.set('auth', c);
   document.body.classList.remove('auth'); $('#authView').hidden = true; $('#appView').hidden = false;
   $('#whoMa').textContent = c.ma; $('#whoTen').textContent = c.ten;
-  renderMe(); showTab('shop');
+  renderMe(); showTab('shop'); render();
   setTimeout(() => { if (!sheet.classList.contains('show')) firstTour(); }, 400);
 }
 function logout(){
@@ -618,7 +618,7 @@ function renderMe(){
   $('#meCard').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div class="code disp" style="font-size:28px;margin:0;padding:4px 14px">${esc(me.ma)}</div>
     <div><b style="font-size:18px">${esc(me.ten)}</b><br><span style="color:var(--ink2);font-size:14px">CTV ${esc(me.loai || '')}</span></div></div>
     <div class="kv" style="margin-top:12px"><span>SĐT đăng nhập</span><b>${esc(me.sdt)}</b></div>
-    <div class="kv"><span>Zalo</span><b>${esc(me.zalo || '')} · ${esc(me.tenZalo || '')}</b></div>`;
+    <div class="kv"><span>Zalo</span><b>${esc(me.zalo || '')} · ${esc(me.tenZalo || '')}</b></div>${giam() ? `<div class="kv"><span>Ưu đãi của bạn</span><b style="color:var(--ok)">Giảm ${vnd(giam())} giá gốc mỗi đôi</b></div>` : ''}`;
 }
 
 /* ================= TAB ================= */
@@ -685,6 +685,9 @@ function fromSheet(csv){
 let P = [], cart = store.get('cart', []);
 const st = { brand: '', size: '', q: '' };
 const byId = id => P.find(p => p.id === id);
+const giam = () => Math.max(0, +(me && me.giam) || 0);                 // CTV được shop giảm giá gốc mỗi đôi
+const gia = p => Math.max(0, ((p && p.price) || 0) - giam());
+const giaLbl = () => giam() ? `Giá gốc của bạn <span style="color:var(--ok)">(−${vnd(giam())}/đôi)</span>` : 'Giá gốc CTV';
 const stockOf = (p, size) => { const x = p && p.sizes.find(z => z.s === String(size)); return x ? x.n : 0; };   // null = không đếm
 function applyCatalog(list){
   P = list || [];
@@ -712,7 +715,7 @@ function render(){
   $('#count').textContent = P.length ? `${L.length} mẫu${st.size ? ' có size ' + st.size : ''}` : '';
   $('#grid').innerHTML = L.length ? L.map(p => `<article class="card" data-id="${esc(p.id)}">
       <div class="ph">${p.imgs[0] ? im(p.imgs[0], 400, `alt="${esc(p.name)}" loading="lazy"`) : ''}${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ''}${p.onlyCtv ? '<span class="tag only">Chỉ CTV</span>' : ''}${p.imgs.length > 1 ? `<span class="nphoto">📷 ${p.imgs.length} ảnh</span>` : ''}</div>
-      <div class="bd"><h3>${esc(p.name)}</h3><div class="price disp"><small>Giá gốc CTV</small>${vnd(p.price)}</div><div class="sz">${szHtml(p, 6)}</div></div></article>`).join('')
+      <div class="bd"><h3>${esc(p.name)}</h3><div class="price disp"><small>${giaLbl()}</small>${vnd(gia(p))}</div><div class="sz">${szHtml(p, 6)}</div></div></article>`).join('')
     : `<div class="empty" style="grid-column:1/-1">${P.length ? 'Không có mẫu phù hợp. Thử bỏ bớt bộ lọc nhé.' : '<span class="spin dark"></span><br>Đang tải kho hàng…'}</div>`;
 }
 $('#grid').onclick = e => { const c = e.target.closest('.card'); if (c) openProduct(byId(c.dataset.id)); };
@@ -746,8 +749,8 @@ function openProduct(p){
       ${n > 1 ? `<button type="button" class="gnav l" data-g="-1" aria-label="Ảnh trước">‹</button><button type="button" class="gnav r" data-g="1" aria-label="Ảnh sau">›</button><span class="gcount" id="gcount">${gi + 1}/${n}</span>` : ''}</div>
       ${n > 1 ? `<div class="thumbs" id="thumbs">${p.imgs.map((u, i) => `<button type="button" class="${i === gi ? 'on' : ''}" data-t="${i}" aria-label="Ảnh ${i + 1}">${im(u, 150, 'alt="" loading="lazy"')}</button>`).join('')}</div>` : ''}
       <div style="display:flex;align-items:flex-end;justify-content:space-between;margin:12px 0 4px">
-        <div class="price disp" style="font-size:28px"><small>Giá gốc CTV</small>${vnd(p.price)}</div>
-        ${p.giaLe && p.giaLe !== p.price ? `<div style="font-size:13px;color:var(--ink2);text-align:right">Giá lẻ web khách<br><b>${vnd(p.giaLe)}</b></div>` : ''}
+        <div class="price disp" style="font-size:28px"><small>${giaLbl()}</small>${vnd(gia(p))}${giam() ? `<s style="font-size:15px;color:var(--ink2);margin-left:8px">${vnd(p.price)}</s>` : ''}</div>
+        ${p.giaLe && p.giaLe !== gia(p) ? `<div style="font-size:13px;color:var(--ink2);text-align:right">Giá lẻ web khách<br><b>${vnd(p.giaLe)}</b></div>` : ''}
       </div>
       ${p.desc ? `<p style="margin:4px 0;color:var(--ink2);font-size:14px">${esc(p.desc)}</p>` : ''}
       <div class="lbl" style="margin-top:10px">Chọn size</div>
@@ -812,11 +815,11 @@ function syncCart(){
   const n = cart.reduce((s, i) => s + i.qty, 0);
   $('#cartDot').hidden = !n; $('#cartDot').textContent = n;
 }
-const gocTotal = () => cart.reduce((s, i) => s + (byId(i.id) || {}).price * i.qty, 0) || 0;
+const gocTotal = () => cart.reduce((s, i) => s + gia(byId(i.id)) * i.qty, 0) || 0;
 function openCart(){
   if (!cart.length){ openSheet(head('Giỏ đơn') + `<p class="empty">Giỏ đơn đang trống.<br>Chọn giày trong Kho hàng nhé.</p><button class="btn" type="button" id="goK">Xem kho hàng</button>`); $('#goK').onclick = () => { closeSheet(); showTab('shop'); }; return; }
   openSheet(head('Giỏ đơn') + cart.map((i, k) => { const p = byId(i.id); return `<div class="line">${im(p.imgs[0] || '', 150, 'alt=""')}
-      <div class="t"><b>${esc(p.name)}</b>Size ${esc(i.size)} · ${vnd(p.price)}${stockOf(p, i.size) != null ? ` · còn ${stockOf(p, i.size)}` : ''}</div>
+      <div class="t"><b>${esc(p.name)}</b>Size ${esc(i.size)} · ${vnd(gia(p))}${stockOf(p, i.size) != null ? ` · còn ${stockOf(p, i.size)}` : ''}</div>
       <div class="stepper"><button type="button" data-k="${k}" data-v="-1">−</button><span>${i.qty}</span><button type="button" data-k="${k}" data-v="1">+</button></div></div>`; }).join('')
     + `<div class="sum"><div class="big"><span>Tổng giá gốc</span><span>${vnd(gocTotal())}</span></div></div>
       <p class="hint" style="margin-top:-4px">1 đơn = 1 khách. Giỏ này sẽ gửi cho cùng 1 địa chỉ.</p>
@@ -940,7 +943,7 @@ function openCheckout(){
   const goc = gocTotal(), d = store.get('draft', {});
   const nDoi = cart.reduce((s, i) => s + i.qty, 0);
   openSheet(head('Thông tin khách') + `<form id="co" novalidate>
-    <div class="sum" style="margin-top:0">${cart.map(i => { const p = byId(i.id); return `<div><span>${esc(p.name)} · size ${esc(i.size)} × ${i.qty}</span><span>${vnd(p.price * i.qty)}</span></div>`; }).join('')}
+    <div class="sum" style="margin-top:0">${cart.map(i => { const p = byId(i.id); return `<div><span>${esc(p.name)} · size ${esc(i.size)} × ${i.qty}</span><span>${vnd(gia(p) * i.qty)}</span></div>`; }).join('')}
       <div class="big"><span>Giá gốc (${nDoi} đôi)</span><span>${vnd(goc)}</span></div></div>
     <div class="paste"><label for="pasteT" class="lbl" style="margin-bottom:6px">⚡ Dán thông tin khách (tự điền)</label>
       <textarea id="pasteT" placeholder="Copy tin khách nhắn rồi dán vào đây, vd:&#10;Nguyễn Văn A 0912345678&#10;12 Lê Lợi, Phường Hoàn Kiếm, Hà Nội"></textarea>
@@ -1161,7 +1164,7 @@ applyCatalog(store.get('catalog', []));
 loadCatalog();
 if (me && me.ma){
   login(me);
-  if (C.apiUrl) api('login', { ma: me.ma, sdt: me.sdt }).then(j => { me = Object.assign(me, j.ctv); store.set('auth', me); renderMe(); $('#whoTen').textContent = me.ten; })
+  if (C.apiUrl) api('login', { ma: me.ma, sdt: me.sdt }).then(j => { me = Object.assign(me, j.ctv); store.set('auth', me); renderMe(); render(); $('#whoTen').textContent = me.ten; })
     .catch(x => { if (/Sai mã|khoá/i.test(x.message)){ alert(x.message); store.set('auth', null); location.reload(); } });
 }
 })();
