@@ -618,7 +618,7 @@ function renderMe(){
   $('#meCard').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div class="code disp" style="font-size:28px;margin:0;padding:4px 14px">${esc(me.ma)}</div>
     <div><b style="font-size:18px">${esc(me.ten)}</b><br><span style="color:var(--ink2);font-size:14px">CTV ${esc(me.loai || '')}</span></div></div>
     <div class="kv" style="margin-top:12px"><span>SĐT đăng nhập</span><b>${esc(me.sdt)}</b></div>
-    <div class="kv"><span>Zalo</span><b>${esc(me.zalo || '')} · ${esc(me.tenZalo || '')}</b></div>${giam() ? `<div class="kv"><span>Ưu đãi của bạn</span><b style="color:var(--ok)">Giảm ${vnd(giam())} giá gốc mỗi đôi</b></div>` : ''}`;
+    <div class="kv"><span>Zalo</span><b>${esc(me.zalo || '')} · ${esc(me.tenZalo || '')}</b></div>`;
 }
 
 /* ================= TAB ================= */
@@ -686,8 +686,8 @@ let P = [], cart = store.get('cart', []);
 const st = { brand: '', size: '', q: '' };
 const byId = id => P.find(p => p.id === id);
 const giam = () => Math.max(0, +(me && me.giam) || 0);                 // CTV được shop giảm giá gốc mỗi đôi
-const gia = p => Math.max(0, ((p && p.price) || 0) - giam());
-const giaLbl = () => giam() ? `Giá gốc của bạn <span style="color:var(--ok)">(−${vnd(giam())}/đôi)</span>` : 'Giá gốc CTV';
+const gia = p => (p && p.price) || 0;                                 // web hiện giá gốc bình thường; ưu đãi chỉ trừ lúc thanh toán
+const giaLbl = () => 'Giá gốc CTV';
 const stockOf = (p, size) => { const x = p && p.sizes.find(z => z.s === String(size)); return x ? x.n : 0; };   // null = không đếm
 function applyCatalog(list){
   P = list || [];
@@ -749,7 +749,7 @@ function openProduct(p){
       ${n > 1 ? `<button type="button" class="gnav l" data-g="-1" aria-label="Ảnh trước">‹</button><button type="button" class="gnav r" data-g="1" aria-label="Ảnh sau">›</button><span class="gcount" id="gcount">${gi + 1}/${n}</span>` : ''}</div>
       ${n > 1 ? `<div class="thumbs" id="thumbs">${p.imgs.map((u, i) => `<button type="button" class="${i === gi ? 'on' : ''}" data-t="${i}" aria-label="Ảnh ${i + 1}">${im(u, 150, 'alt="" loading="lazy"')}</button>`).join('')}</div>` : ''}
       <div style="display:flex;align-items:flex-end;justify-content:space-between;margin:12px 0 4px">
-        <div class="price disp" style="font-size:28px"><small>${giaLbl()}</small>${vnd(gia(p))}${giam() ? `<s style="font-size:15px;color:var(--ink2);margin-left:8px">${vnd(p.price)}</s>` : ''}</div>
+        <div class="price disp" style="font-size:28px"><small>${giaLbl()}</small>${vnd(gia(p))}</div>
         ${p.giaLe && p.giaLe !== gia(p) ? `<div style="font-size:13px;color:var(--ink2);text-align:right">Giá lẻ web khách<br><b>${vnd(p.giaLe)}</b></div>` : ''}
       </div>
       ${p.desc ? `<p style="margin:4px 0;color:var(--ink2);font-size:14px">${esc(p.desc)}</p>` : ''}
@@ -940,11 +940,12 @@ function setupAddress(f){
 /* ---------- đặt đơn ---------- */
 function openCheckout(){
   if (!cart.length) return openCart();
-  const goc = gocTotal(), d = store.get('draft', {});
-  const nDoi = cart.reduce((s, i) => s + i.qty, 0);
+  const nDoi = cart.reduce((s, i) => s + i.qty, 0), goc0 = gocTotal(), uuDai = Math.min(goc0, giam() * nDoi), goc = goc0 - uuDai, d = store.get('draft', {});
   openSheet(head('Thông tin khách') + `<form id="co" novalidate>
     <div class="sum" style="margin-top:0">${cart.map(i => { const p = byId(i.id); return `<div><span>${esc(p.name)} · size ${esc(i.size)} × ${i.qty}</span><span>${vnd(gia(p) * i.qty)}</span></div>`; }).join('')}
-      <div class="big"><span>Giá gốc (${nDoi} đôi)</span><span>${vnd(goc)}</span></div></div>
+      ${uuDai ? `<div style="border-top:1px dashed #a7c4bf;margin-top:6px;padding-top:6px"><span>Cộng (${nDoi} đôi)</span><span>${vnd(goc0)}</span></div>
+      <div style="color:var(--ok);font-weight:700"><span>🎁 Ưu đãi CTV lâu năm (−${vnd(giam())} × ${nDoi} đôi)</span><span>−${vnd(uuDai)}</span></div>` : ''}
+      <div class="big"><span>Giá gốc${uuDai ? ' sau ưu đãi' : ` (${nDoi} đôi)`}</span><span>${vnd(goc)}</span></div></div>
     <div class="paste"><label for="pasteT" class="lbl" style="margin-bottom:6px">⚡ Dán thông tin khách (tự điền)</label>
       <textarea id="pasteT" placeholder="Copy tin khách nhắn rồi dán vào đây, vd:&#10;Nguyễn Văn A 0912345678&#10;12 Lê Lợi, Phường Hoàn Kiếm, Hà Nội"></textarea>
       <div class="row"><button type="button" class="btn soft" id="pasteBtn" style="min-height:44px;font-size:15px">📋 Dán từ bộ nhớ</button><button type="button" class="btn" id="parseBtn" style="min-height:44px;font-size:15px">Tự điền ↓</button></div>
@@ -978,7 +979,7 @@ function openCheckout(){
   const calc = () => {
     const thu = parsePrice(f.thu.value), lai = thu - goc - SHIP, full = f.pay.value === 'full';
     $('#calc').innerHTML = `<div><span>Thu của khách</span><b>${thu ? vnd(thu) : '—'}</b></div>
-      <div><span>− Giá gốc</span><span>${vnd(goc)}</span></div><div><span>− Ship</span><span>${vnd(SHIP)}</span></div>
+      <div><span>− Giá gốc${uuDai ? ' (đã trừ ưu đãi)' : ''}</span><span>${vnd(goc)}</span></div><div><span>− Ship</span><span>${vnd(SHIP)}</span></div>
       <div class="big"><span>Lãi dự kiến</span><span class="${lai < 0 ? 'neg' : 'lai'}">${thu ? vnd(lai) : '—'}</span></div>
       <div style="font-size:13px;color:var(--ink2)">${full ? 'Khách chuyển khoản ' + (thu ? vnd(thu) : '') + ' cho shop · shipper thu 0đ' : 'Shipper thu của khách: ' + (thu ? vnd(thu) : '—')}</div>`;
   };
@@ -1045,7 +1046,7 @@ function showDone(j, pay, k, items){
   openSheet(head('Đã gửi đơn ✅') + `<div class="done">
     <p style="margin:0">Mã đơn nội bộ <small style="color:var(--ink2)">(để shop & bạn đối chiếu)</small></p><div class="code disp" style="font-size:26px">${esc(j.maDon)}</div>
     <div class="info" style="text-align:left">⚠️ Đây <b>chưa phải mã vận đơn</b>, không gửi mã này cho khách. Shop duyệt đơn xong, vào <b>🔎 Tra đơn</b> → nhập SĐT khách để lấy <b>mã vận đơn GHTK</b> gửi khách.</div>
-    <div class="sum" style="text-align:left"><div><span>Thu của khách</span><b>${vnd(j.thu)}</b></div><div><span>Giá gốc</span><span>${vnd(j.goc)}</span></div><div><span>Ship</span><span>${vnd(j.ship)}</span></div>
+    <div class="sum" style="text-align:left"><div><span>Thu của khách</span><b>${vnd(j.thu)}</b></div>${j.uuDai ? `<div style="color:var(--ok);font-weight:700"><span>🎁 Ưu đãi CTV lâu năm</span><span>−${vnd(j.uuDai)}</span></div>` : ''}<div><span>Giá gốc${j.uuDai ? ' sau ưu đãi' : ''}</span><span>${vnd(j.goc)}</span></div><div><span>Ship</span><span>${vnd(j.ship)}</span></div>
       <div class="big"><span>Lãi dự kiến</span><span class="lai">${vnd(j.lai)}</span></div><div style="font-size:13px;color:var(--ink2)">Lãi được tính khi đơn giao thành công.</div></div>
     ${full ? `<div class="qr"><b>Gửi mã QR này cho khách chuyển khoản</b>
       <img src="${esc(qrUrl(j.thu, info))}" alt="Mã QR chuyển khoản" id="qrImg">

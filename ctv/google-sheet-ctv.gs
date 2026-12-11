@@ -242,12 +242,13 @@ function datDon_(p) {
       }
       if (r < 0) throw new Error((it.name || it.id) + ' không còn trong kho. Tải lại trang nhé.');
       var row = kh.v[r], gia = giaSo_(kh.giaCtv >= 0 && row[kh.giaCtv] !== '' ? row[kh.giaCtv] : row[kh.gia]);
-      gia = Math.max(0, gia - (c.giam || 0));   // CTV được giảm giá gốc mỗi đôi (cột "Giảm giá gốc/đôi" tab CTV)
       var sl = kh.sl >= 0 ? slMap_(row[kh.sl]) : null;
       if (!sl && sizes_(row[kh.size]).indexOf(+it.size) < 0) throw new Error(row[kh.ten] + ' không có size ' + it.size);
       goc += gia * qty; soDoi += qty;
       return { id: kh.ma >= 0 ? String(row[kh.ma]).trim() : '', name: String(row[kh.ten]).trim(), size: String(it.size), qty: qty, price: gia, img: anhUrl_(row[kh.anh]) };
     });
+    // Ưu đãi riêng CTV (cột "Giảm giá gốc/đôi" tab CTV): trừ vào tổng giá gốc lúc thanh toán
+    var uuDai = Math.min(goc, (c.giam || 0) * soDoi); goc -= uuDai;
     var loi = capNhatSL_(items, -1);
     if (loi) throw new Error('Hết hàng:\n' + loi + '\nTải lại trang để xem số lượng mới nhé.');
 
@@ -259,7 +260,7 @@ function datDon_(p) {
     dat('sanPham', items.map(function (it, n) { return (n + 1) + ') ' + it.name + ' | size ' + it.size + ' | SL ' + it.qty; }).join('\n'));
     dat('soDoi', soDoi); dat('tenKhach', ten); dat('sdtKhach', "'" + sdt); dat('tinh', tinh); dat('phuong', phuong); dat('soNha', soNha);
     dat('ghiChu', String(k.note || '').trim()); dat('hinhThuc', full ? 'CK full' : 'COD'); dat('thu', thu); dat('goc', goc);
-    dat('trangThai', full ? 'Chờ shop kiểm tra tiền CK' : 'Chờ shop duyệt'); dat('heThong', 'uid:' + (p.uid || maDon));
+    dat('trangThai', full ? 'Chờ shop kiểm tra tiền CK' : 'Chờ shop duyệt'); dat('heThong', 'uid:' + (p.uid || maDon) + (uuDai ? ' | Ưu đãi CTV −' + uuDai.toLocaleString('vi-VN') + 'đ (đã trừ vào Giá gốc)' : ''));
     if (items[0].img) dat('anh', '=IMAGE("' + items[0].img.replace(/"/g, '') + '")');
     sh.appendRow(row2);
     var r = sh.getLastRow(), L = function (key) { return chu_(D[key]) + r; };
@@ -277,9 +278,9 @@ function datDon_(p) {
       ['Giày', items.map(function (it) { return it.name + ' | size ' + it.size + ' × ' + it.qty; }).join('\n')],
       ['Khách', ten + ' · ' + sdt], ['Địa chỉ', [soNha, phuong, tinh].join(', ')], ['Ghi chú', String(k.note || '')],
       ['Hình thức', full ? 'Khách CK full cho shop (kiểm tra tiền rồi mới Duyệt)' : 'COD — shipper thu ' + thu.toLocaleString('vi-VN') + 'đ'],
-      ['Thu của khách', thu.toLocaleString('vi-VN') + 'đ'], ['Giá gốc', goc.toLocaleString('vi-VN') + 'đ'], ['Lãi dự kiến CTV', (thu - goc - PHI_SHIP).toLocaleString('vi-VN') + 'đ'],
+      ['Thu của khách', thu.toLocaleString('vi-VN') + 'đ'], ['Giá gốc', goc.toLocaleString('vi-VN') + 'đ' + (uuDai ? ' (đã trừ ưu đãi CTV ' + uuDai.toLocaleString('vi-VN') + 'đ)' : '')], ['Lãi dự kiến CTV', (thu - goc - PHI_SHIP).toLocaleString('vi-VN') + 'đ'],
       ['Việc cần làm', 'Mở Sheet → kiểm tra → tick "Duyệt" để gửi GHTK']]);
-    return { ok: true, maDon: maDon, goc: goc, thu: thu, ship: PHI_SHIP, lai: thu - goc - PHI_SHIP, cod: full ? 0 : thu };
+    return { ok: true, maDon: maDon, uuDai: uuDai, goc: goc, thu: thu, ship: PHI_SHIP, lai: thu - goc - PHI_SHIP, cod: full ? 0 : thu };
   } finally { lock.releaseLock(); }
 }
 
