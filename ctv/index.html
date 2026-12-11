@@ -711,7 +711,7 @@ function szHtml(p, max){
 function render(){
   const q = norm(st.q);
   const L = P.filter(p => (!st.brand || p.brand === st.brand) && (!st.size || p.sizes.some(z => z.s === st.size)) && (!q || norm(p.name + ' ' + p.brand).includes(q)))
-    .sort((a, b) => (!a.imgs.length - !b.imgs.length) || (b.added || '').localeCompare(a.added || ''));
+    .sort((a, b) => (!a.imgs.length - !b.imgs.length) || ((b.tag === 'Hàng mới về') - (a.tag === 'Hàng mới về')) || (b.added || '').localeCompare(a.added || ''));
   $('#count').textContent = P.length ? `${L.length} mẫu${st.size ? ' có size ' + st.size : ''}` : '';
   $('#grid').innerHTML = L.length ? L.map(p => `<article class="card" data-id="${esc(p.id)}">
       <div class="ph">${p.imgs[0] ? im(p.imgs[0], 400, `alt="${esc(p.name)}" loading="lazy"`) : ''}${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ''}${p.onlyCtv ? '<span class="tag only">Chỉ CTV</span>' : ''}${p.imgs.length > 1 ? `<span class="nphoto">📷 ${p.imgs.length} ảnh</span>` : ''}</div>
