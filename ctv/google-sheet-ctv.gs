@@ -42,8 +42,8 @@ var H_DON = ['Thời gian', 'Mã đơn', 'Mã CTV', 'Tên CTV', 'Ảnh', 'Sản 
 var K_DON = ['thoiGian', 'maDon', 'maCtv', 'tenCtv', 'anh', 'sanPham', 'soDoi', 'tenKhach', 'sdtKhach', 'tinh', 'phuong', 'soNha',
   'ghiChu', 'hinhThuc', 'thu', 'goc', 'freeship', 'shipTru', 'laiDuKien', 'thuCod', 'duyet', 'maVanDon',
   'phiGhtk', 'trangThai', 'giaoTC', 'laiTinh', 'daTra', 'ngayTra', 'huy', 'heThong', 'anhDon'];
-var H_CTV = ['Mã CTV', 'Họ và tên', 'Loại CTV', 'SĐT', 'Số Zalo', 'Tên Zalo', 'Ngày đăng ký', 'Số đơn', 'Lãi chưa nhận', 'Lãi đã nhận', 'Khoá', 'Ghi chú', 'Trả hết lãi (tick)'];
-var K_CTV = ['ma', 'ten', 'loai', 'sdt', 'zalo', 'tenZalo', 'ngay', 'soDon', 'laiChua', 'laiDa', 'khoa', 'ghiChu', 'traHet'];
+var H_CTV = ['Mã CTV', 'Họ và tên', 'Loại CTV', 'SĐT', 'Số Zalo', 'Tên Zalo', 'Ngày đăng ký', 'Số đơn', 'Lãi chưa nhận', 'Lãi đã nhận', 'Khoá', 'Ghi chú', 'Trả hết lãi (tick)', 'Giảm giá gốc/đôi'];
+var K_CTV = ['ma', 'ten', 'loai', 'sdt', 'zalo', 'tenZalo', 'ngay', 'soDon', 'laiChua', 'laiDa', 'khoa', 'ghiChu', 'traHet', 'giam'];
 
 /* ---------- Tìm cột theo tiêu đề (đổi chỗ cột không hỏng) ---------- */
 function cot_(sh, heads, keys) {
@@ -170,11 +170,11 @@ function dsCtv_() {
   for (var i = 1; i < v.length; i++) {
     if (!v[i][C.ma - 1]) continue;
     var o = { row: i + 1 }; K_CTV.forEach(function (k) { if (C[k]) o[k] = v[i][C[k] - 1]; });
-    o.ma = String(o.ma).trim().toUpperCase(); o.sdt = sdt_(o.sdt); out.push(o);
+    o.ma = String(o.ma).trim().toUpperCase(); o.sdt = sdt_(o.sdt); o.giam = Math.max(0, giaSo_(o.giam || 0)); out.push(o);
   }
   return out;
 }
-function congKhai_(c) { return { ma: c.ma, ten: c.ten, loai: c.loai, sdt: c.sdt, zalo: sdt_(c.zalo), tenZalo: c.tenZalo }; }
+function congKhai_(c) { return { ma: c.ma, ten: c.ten, loai: c.loai, sdt: c.sdt, zalo: sdt_(c.zalo), tenZalo: c.tenZalo, giam: c.giam || 0 }; }
 function xacThuc_(p) {
   var ma = String(p.ma || '').trim().toUpperCase(), sdt = sdt_(p.sdt);
   if (/^\d+$/.test(ma)) ma = 'CTV' + ('00' + ma).slice(-3);
@@ -247,6 +247,8 @@ function datDon_(p) {
       goc += gia * qty; soDoi += qty;
       return { id: kh.ma >= 0 ? String(row[kh.ma]).trim() : '', name: String(row[kh.ten]).trim(), size: String(it.size), qty: qty, price: gia, img: anhUrl_(row[kh.anh]) };
     });
+    // Ưu đãi riêng CTV (cột "Giảm giá gốc/đôi" tab CTV): trừ vào tổng giá gốc lúc thanh toán
+    var uuDai = Math.min(goc, (c.giam || 0) * soDoi); goc -= uuDai;
     var loi = capNhatSL_(items, -1);
     if (loi) throw new Error('Hết hàng:\n' + loi + '\nTải lại trang để xem số lượng mới nhé.');
 
@@ -258,7 +260,7 @@ function datDon_(p) {
     dat('sanPham', items.map(function (it, n) { return (n + 1) + ') ' + it.name + ' | size ' + it.size + ' | SL ' + it.qty; }).join('\n'));
     dat('soDoi', soDoi); dat('tenKhach', ten); dat('sdtKhach', "'" + sdt); dat('tinh', tinh); dat('phuong', phuong); dat('soNha', soNha);
     dat('ghiChu', String(k.note || '').trim()); dat('hinhThuc', full ? 'CK full' : 'COD'); dat('thu', thu); dat('goc', goc);
-    dat('trangThai', full ? 'Chờ shop kiểm tra tiền CK' : 'Chờ shop duyệt'); dat('heThong', 'uid:' + (p.uid || maDon));
+    dat('trangThai', full ? 'Chờ shop kiểm tra tiền CK' : 'Chờ shop duyệt'); dat('heThong', 'uid:' + (p.uid || maDon) + (uuDai ? ' | Ưu đãi CTV −' + uuDai.toLocaleString('vi-VN') + 'đ (đã trừ vào Giá gốc)' : ''));
     if (items[0].img) dat('anh', '=IMAGE("' + items[0].img.replace(/"/g, '') + '")');
     sh.appendRow(row2);
     var r = sh.getLastRow(), L = function (key) { return chu_(D[key]) + r; };
@@ -276,9 +278,9 @@ function datDon_(p) {
       ['Giày', items.map(function (it) { return it.name + ' | size ' + it.size + ' × ' + it.qty; }).join('\n')],
       ['Khách', ten + ' · ' + sdt], ['Địa chỉ', [soNha, phuong, tinh].join(', ')], ['Ghi chú', String(k.note || '')],
       ['Hình thức', full ? 'Khách CK full cho shop (kiểm tra tiền rồi mới Duyệt)' : 'COD — shipper thu ' + thu.toLocaleString('vi-VN') + 'đ'],
-      ['Thu của khách', thu.toLocaleString('vi-VN') + 'đ'], ['Giá gốc', goc.toLocaleString('vi-VN') + 'đ'], ['Lãi dự kiến CTV', (thu - goc - PHI_SHIP).toLocaleString('vi-VN') + 'đ'],
+      ['Thu của khách', thu.toLocaleString('vi-VN') + 'đ'], ['Giá gốc', goc.toLocaleString('vi-VN') + 'đ' + (uuDai ? ' (đã trừ ưu đãi CTV ' + uuDai.toLocaleString('vi-VN') + 'đ)' : '')], ['Lãi dự kiến CTV', (thu - goc - PHI_SHIP).toLocaleString('vi-VN') + 'đ'],
       ['Việc cần làm', 'Mở Sheet → kiểm tra → tick "Duyệt" để gửi GHTK']]);
-    return { ok: true, maDon: maDon, goc: goc, thu: thu, ship: PHI_SHIP, lai: thu - goc - PHI_SHIP, cod: full ? 0 : thu };
+    return { ok: true, maDon: maDon, uuDai: uuDai, goc: goc, thu: thu, ship: PHI_SHIP, lai: thu - goc - PHI_SHIP, cod: full ? 0 : thu };
   } finally { lock.releaseLock(); }
 }
 
